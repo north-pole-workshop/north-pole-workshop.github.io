@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- 1. Change the page title -->
+  <title>Tap the present</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0d2620">
+  <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+  <link rel="preload" href="../../assets/fonts/grandstander.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../css/style.css">
+  <style>
+    /* Game-specific styles can live here, or in their own .css file like games/memory does */
+    .tap-target {
+      all: unset;
+      width: min(60vw, 260px);
+      aspect-ratio: 1;
+      cursor: pointer;
+      touch-action: manipulation;
+      border-radius: 24px;
+      background-color: var(--cranberry);
+      background-image:
+        linear-gradient(90deg, transparent 43%, var(--gold) 43% 57%, transparent 57%),
+        linear-gradient(0deg, transparent 43%, var(--gold) 43% 57%, transparent 57%);
+      box-shadow: 0 8px 0 var(--cranberry-dark);
+      transition: transform 80ms ease;
+    }
+
+    .tap-target:active {
+      transform: translateY(6px) scale(0.97);
+      box-shadow: 0 2px 0 var(--cranberry-dark);
+    }
+
+    .tap-target:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 6px;
+    }
+  </style>
+</head>
+<body class="game-page">
+  <!-- The header bar is shared by every game. data-back makes the link go to the hub. -->
+  <header class="game-bar">
+    <a class="btn btn--quiet btn--small" href="../../" data-back aria-label="Back to presents">Back</a>
+    <!-- 2. Change the visible title -->
+    <h1 class="game-title">Tap the present</h1>
+    <p class="game-stat" id="score" aria-live="polite">0 / 10</p>
+  </header>
+
+  <!-- 3. Replace this with your game. .game-stage centers its contents. -->
+  <main class="game-stage">
+    <p class="game-hint">Tap the present 10 times to open it.</p>
+    <button class="tap-target" id="target" type="button" aria-label="Tap the present"></button>
+  </main>
+
+  <script type="module" src="game.js"></script>
+</body>
+</html>

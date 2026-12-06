@@ -2,20 +2,64 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Your Secret Santa Quest</title>
-  <style>
-    body { font-family: system-ui, sans-serif; background: #0b3d2e; color: #fff;
-           display: grid; place-items: center; min-height: 100vh; margin: 0; text-align: center; }
-    button { font-size: 1.2rem; padding: .8rem 1.6rem; border: 0; border-radius: 8px;
-             background: #c0392b; color: #fff; cursor: pointer; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>A Secret Santa quest</title>
+  <meta name="description" content="Some presents are waiting for you. Win the games to unwrap them.">
+
+  <!-- Keep the site out of search engines -->
+  <meta name="robots" content="noindex, nofollow">
+
+  <!-- Phone browser chrome color and home-screen setup -->
+  <meta name="theme-color" content="#0d2620">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+
+  <!-- Link preview when you send the URL in WhatsApp, iMessage, etc.
+       Preview images need a full URL, so update it if your site address changes. -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="A Secret Santa quest">
+  <meta property="og:description" content="Some presents are waiting for you. Win the games to unwrap them.">
+  <meta property="og:image" content="https://north-pole-workshop.github.io/assets/share.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="preload" href="assets/fonts/grandstander.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/caveat.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <main>
-    <h1>🎄 Ho ho ho! 🎁</h1>
-    <p>Your presents are locked away. Beat the games to unlock them.</p>
-    <button onclick="alert('Coming soon!')">Start</button>
-  </main>
+  <div class="hub">
+    <header class="hub-head">
+      <h1 id="greeting">Ho ho ho!</h1>
+      <p class="lede">Each present is locked behind a game. Win the game to unwrap the present.</p>
+      <p class="progress" id="progress" aria-live="polite"></p>
+    </header>
+
+    <main>
+      <h2 class="visually-hidden">Your presents</h2>
+      <ul class="shelf" id="shelf"></ul>
+      <noscript>
+        <p>This quest needs JavaScript turned on to play.</p>
+      </noscript>
+    </main>
+
+    <footer class="hub-foot" id="signoff"></footer>
+  </div>
+
+  <dialog class="note" id="reveal" aria-labelledby="reveal-heading">
+    <form method="dialog">
+      <p class="note__from" id="reveal-from"></p>
+      <h2 class="note__heading" id="reveal-heading"></h2>
+      <p class="note__message" id="reveal-message"></p>
+      <div class="note__actions">
+        <button class="btn">Close</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/hub.js"></script>
 </body>
 </html>

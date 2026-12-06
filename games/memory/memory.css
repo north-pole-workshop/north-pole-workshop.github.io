@@ -1,0 +1,105 @@
+/* Memory match: a board that always fits the screen without scrolling.
+   Portrait shows 3 x 4 cards, landscape shows 4 x 3. */
+
+.board {
+  --cols: 3;
+  --rows: 4;
+  --chrome: 200px; /* room taken by the header, hint and padding */
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  gap: clamp(8px, 2vw, 14px);
+  width: min(100%, 560px, calc((100vh - var(--chrome)) * var(--cols) / var(--rows) * 0.72));
+  width: min(100%, 560px, calc((100dvh - var(--chrome)) * var(--cols) / var(--rows) * 0.72));
+}
+
+@media (orientation: landscape) {
+  .board {
+    --cols: 4;
+    --rows: 3;
+    max-width: 640px;
+  }
+}
+
+/* Landscape phones: very little height, so trim the extras */
+@media (max-height: 500px) {
+  .board {
+    --chrome: 120px;
+  }
+
+  .game-hint {
+    display: none;
+  }
+
+  .game-stage {
+    padding-block: 8px 12px;
+  }
+}
+
+.card {
+  all: unset;
+  position: relative;
+  aspect-ratio: 3 / 4;
+  perspective: 700px;
+  container-type: inline-size;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.card:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+
+.card__inner {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 380ms cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+
+.card.is-flipped .card__inner,
+.card.is-matched .card__inner {
+  transform: rotateY(180deg);
+}
+
+.card__face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  box-shadow: 0 4px 0 rgb(0 0 0 / 0.3);
+}
+
+/* Card backs are tiny wrapped presents */
+.card__back {
+  background-color: var(--cranberry);
+  background-image:
+    linear-gradient(90deg, transparent 43%, var(--gold) 43% 57%, transparent 57%),
+    linear-gradient(0deg, transparent 43%, var(--gold) 43% 57%, transparent 57%),
+    radial-gradient(circle, rgb(255 255 255 / 0.16) 2.4cqw, transparent 2.8cqw);
+  background-size: 100% 100%, 100% 100%, 20cqw 20cqw;
+}
+
+.card__front {
+  background: var(--paper);
+  transform: rotateY(180deg);
+  font-size: 52cqw;
+  line-height: 1;
+}
+
+.card.is-matched .card__front {
+  box-shadow: inset 0 0 0 4px var(--gold), 0 4px 0 rgb(0 0 0 / 0.3);
+}
+
+.card.is-matched {
+  animation: matched 420ms ease 200ms;
+  cursor: default;
+}
+
+@keyframes matched {
+  50% { transform: scale(1.07); }
+}

@@ -1,0 +1,678 @@
+/* ==========================================================================
+   Shared styles for the hub and every game.
+   Colors, fonts and sizes live in :root so you can retheme in one place.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Grandstander";
+  src: url("../assets/fonts/grandstander.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Caveat";
+  src: url("../assets/fonts/caveat.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+:root {
+  /* Palette */
+  --night: #0d2620;
+  --night-deep: #081a15;
+  --pine: #17402f;
+  --cranberry: #b8283f;
+  --cranberry-dark: #7e1a2b;
+  --gold: #e2a73a;
+  --frost: #5b8db8;
+  --plum: #7a3b6b;
+  --holly: #2f7a55;
+  --kraft: #d2a979;
+  --paper: #f7eedf;
+  --ink: #2e1e12;
+  --snow: #f3f6f2;
+  --muted: #a9c2b5;
+
+  /* Type */
+  --font-display: "Grandstander", "Trebuchet MS", system-ui, sans-serif;
+  --font-hand: "Caveat", "Segoe Print", "Bradley Hand", cursive;
+
+  /* Sizing */
+  --tap: 48px;                 /* minimum touch target */
+  --gutter: 16px;
+  --page-max: 920px;
+
+  color-scheme: dark;
+}
+
+/* ---------- Base ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  color: var(--snow);
+  background-color: var(--night);
+  /* Three layers of scattered snow dots over a soft night gradient */
+  background-image:
+    radial-gradient(circle at 20% 30%, rgb(255 255 255 / 0.16) 1.2px, transparent 1.8px),
+    radial-gradient(circle at 75% 65%, rgb(255 255 255 / 0.1) 1px, transparent 1.6px),
+    radial-gradient(circle at 45% 85%, rgb(255 255 255 / 0.08) 1.6px, transparent 2.2px),
+    linear-gradient(180deg, #123429 0%, var(--night) 45%, var(--night-deep) 100%);
+  background-size: 90px 90px, 130px 130px, 170px 170px, 100% 100%;
+  background-attachment: scroll;
+  -webkit-tap-highlight-color: transparent;
+  /* Keep content clear of notches and the iPhone home bar */
+  padding:
+    env(safe-area-inset-top)
+    env(safe-area-inset-right)
+    env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.1;
+  margin: 0;
+}
+
+a {
+  color: var(--gold);
+}
+
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-height: var(--tap);
+  padding: 0.75rem 1.5rem;
+  border: 0;
+  border-radius: 999px;
+  font: 700 1.125rem/1 var(--font-display);
+  color: #fff;
+  background: var(--cranberry);
+  box-shadow: 0 4px 0 var(--cranberry-dark);
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;   /* no double-tap zoom delay */
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 80ms ease, box-shadow 80ms ease;
+}
+
+.btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--cranberry-dark);
+}
+
+.btn--quiet {
+  background: transparent;
+  color: var(--snow);
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.3);
+}
+
+.btn--quiet:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.5);
+}
+
+.btn--small {
+  min-height: 40px;
+  padding: 0.5rem 1rem;
+  font-size: 0.95rem;
+}
+
+/* ==========================================================================
+   Hub page
+   ========================================================================== */
+
+.hub {
+  /* fill the screen and center the shelf vertically on tall tablets */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: min(100% - 2 * var(--gutter), var(--page-max));
+  margin-inline: auto;
+  padding-block: clamp(28px, 6vh, 64px) 40px;
+  text-align: center;
+}
+
+.hub-head h1 {
+  font-size: clamp(2.4rem, 9vw, 4.25rem);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.hub-head .lede {
+  max-width: 34ch;
+  margin: 0.9rem auto 0;
+  font-size: clamp(1.05rem, 2.6vw, 1.25rem);
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.progress {
+  display: inline-block;
+  margin: 1.25rem 0 0;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--snow);
+  background: rgb(255 255 255 / 0.08);
+}
+
+.shelf {
+  list-style: none;
+  margin: clamp(32px, 6vh, 56px) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, 40vw), 1fr));
+  gap: clamp(28px, 4vw, 44px) clamp(16px, 3vw, 32px);
+  align-items: start;
+}
+
+.hub-foot {
+  margin-top: 56px;
+  font-family: var(--font-hand);
+  font-size: 1.5rem;
+  color: var(--muted);
+}
+
+/* ---------- A single present ---------- */
+
+.present__btn {
+  all: unset;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.present__btn:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 6px;
+  border-radius: 12px;
+}
+
+.present[data-state="locked"] .present__btn,
+.present[data-state="wrapping"] .present__btn {
+  cursor: default;
+}
+
+/* The gift is drawn entirely in CSS. Sizes use cqw (percent of the gift's
+   own width) so it scales cleanly from phone to laptop. */
+.gift {
+  --wrap: var(--cranberry);
+  --ribbon: var(--gold);
+  position: relative;
+  display: block;
+  width: min(100%, 210px);
+  aspect-ratio: 1;
+  container-type: inline-size;
+  transition: transform 160ms ease;
+}
+
+.present[data-state="ready"] .present__btn:hover .gift,
+.present[data-state="unwrapped"] .present__btn:hover .gift {
+  transform: translateY(-4px);
+}
+
+.present__btn:active .gift {
+  transform: translateY(1px) scale(0.98);
+}
+
+.gift__box,
+.gift__lid {
+  position: absolute;
+  background-color: var(--wrap);
+  /* vertical ribbon, then a faint polka-dot wrapping paper */
+  background-image:
+    linear-gradient(90deg, transparent 43%, var(--ribbon) 43% 57%, transparent 57%),
+    radial-gradient(circle, rgb(255 255 255 / 0.16) 1.6cqw, transparent 1.9cqw);
+  background-size: 100% 100%, 14cqw 14cqw;
+}
+
+.gift__box {
+  left: 8%;
+  right: 8%;
+  bottom: 0;
+  height: 66%;
+  border-radius: 2cqw 2cqw 3cqw 3cqw;
+  /* horizontal ribbon + inner shade under the lid */
+  box-shadow:
+    inset 0 7cqw 0 -2cqw rgb(0 0 0 / 0.22),
+    0 3cqw 0 rgb(0 0 0 / 0.25);
+}
+
+.gift__box::after {
+  /* horizontal ribbon across the box */
+  content: "";
+  position: absolute;
+  inset: 44% 0 auto;
+  height: 12cqw;
+  background: var(--ribbon);
+  opacity: 0.95;
+}
+
+.gift__lid {
+  left: 3%;
+  right: 3%;
+  top: 24%;
+  height: 17%;
+  border-radius: 2cqw;
+  z-index: 2;
+  box-shadow: 0 1.5cqw 0 rgb(0 0 0 / 0.2);
+  transform-origin: 20% 100%;
+  transition: transform 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* The bow: two loops and a knot sitting on top of the lid */
+.gift__bow {
+  position: absolute;
+  left: 50%;
+  bottom: 88%;
+  width: 0;
+  height: 0;
+}
+
+.gift__bow::before,
+.gift__bow::after {
+  content: "";
+  position: absolute;
+  bottom: -3cqw;
+  width: 22cqw;
+  height: 16cqw;
+  border: 4cqw solid var(--ribbon);
+  border-radius: 50% 50% 40% 40% / 60% 60% 40% 40%;
+}
+
+.gift__bow::before {
+  right: 0;
+  transform: rotate(-24deg);
+  transform-origin: 100% 100%;
+}
+
+.gift__bow::after {
+  left: 0;
+  transform: rotate(24deg);
+  transform-origin: 0 100%;
+}
+
+.gift__knot {
+  position: absolute;
+  left: 50%;
+  bottom: 74%;
+  width: 9cqw;
+  height: 8cqw;
+  margin-left: -4.5cqw;
+  border-radius: 2.5cqw;
+  background: var(--ribbon);
+  box-shadow: inset 0 -1.2cqw 0 rgb(0 0 0 / 0.18);
+}
+
+/* Unwrapped: lid lifted and tipped, warm glow from inside */
+.present[data-state="unwrapped"] .gift__lid {
+  transform: translate(-6%, -42%) rotate(-16deg);
+}
+
+.present[data-state="unwrapped"] .gift__box {
+  box-shadow:
+    inset 0 7cqw 0 -2cqw rgb(0 0 0 / 0.35),
+    0 3cqw 0 rgb(0 0 0 / 0.25),
+    0 -6cqw 12cqw -2cqw rgb(255 214 120 / 0.55);
+}
+
+/* Locked or still being wrapped: quiet and desaturated */
+.present[data-state="locked"] .gift,
+.present[data-state="wrapping"] .gift {
+  filter: saturate(0.25) brightness(0.7);
+}
+
+/* A gentle wiggle on presents that can be played, to say "tap me" */
+.present[data-state="ready"] .gift {
+  animation: wiggle 4.5s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+
+.present[data-state="ready"]:nth-child(2n) .gift {
+  animation-delay: 1.3s;
+}
+
+@keyframes wiggle {
+  0%, 84%, 100% { transform: rotate(0); }
+  88% { transform: rotate(-4deg); }
+  92% { transform: rotate(3deg); }
+  96% { transform: rotate(-1.5deg); }
+}
+
+/* The moment a present is unwrapped (played once on return from a game) */
+.present.is-unwrapping .gift__lid {
+  animation: pop-lid 900ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.present.is-unwrapping .gift {
+  animation: shake 420ms ease-in-out both;
+}
+
+@keyframes shake {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-6deg); }
+  40% { transform: rotate(5deg); }
+  60% { transform: rotate(-4deg); }
+  80% { transform: rotate(2deg); }
+}
+
+@keyframes pop-lid {
+  0%, 40% { transform: none; }
+  70% { transform: translate(-10%, -120%) rotate(-28deg); }
+  100% { transform: translate(-6%, -42%) rotate(-16deg); }
+}
+
+/* ---------- Gift tag ---------- */
+
+.tag {
+  position: relative;
+  display: block;
+  margin-top: 18px;
+  min-width: min(100%, 150px);
+  max-width: 100%;
+  padding: 0.45rem 0.9rem 0.5rem 1.7rem;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 0.8rem 50%, var(--night) 0 4px, transparent 4.5px),
+    var(--kraft);
+  clip-path: polygon(0.55rem 0, 100% 0, 100% 100%, 0.55rem 100%, 0 50%);
+  transform: rotate(-2deg);
+  text-align: left;
+}
+
+.present:nth-child(2n) .tag {
+  transform: rotate(1.5deg);
+}
+
+.tag__title {
+  display: block;
+  font-family: var(--font-hand);
+  font-size: 1.65rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.tag__status {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  opacity: 0.8;
+}
+
+.present[data-state="locked"] .tag,
+.present[data-state="wrapping"] .tag {
+  background:
+    radial-gradient(circle at 0.8rem 50%, var(--night) 0 4px, transparent 4.5px),
+    #9c8a72;
+}
+
+.present[data-state="unwrapped"] .tag {
+  background:
+    radial-gradient(circle at 0.8rem 50%, var(--night) 0 4px, transparent 4.5px),
+    var(--paper);
+}
+
+/* ==========================================================================
+   Reveal note and win dialogs (both use <dialog>)
+   ========================================================================== */
+
+dialog {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  max-width: min(100vw - 32px, 440px);
+  width: 100%;
+  overflow: visible;
+}
+
+dialog::backdrop {
+  background: rgb(4 14 11 / 0.72);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+
+.note {
+  position: relative;
+  padding: 2rem 1.75rem 1.5rem;
+  color: var(--ink);
+  background:
+    repeating-linear-gradient(180deg, transparent 0 2.1rem, rgb(46 30 18 / 0.08) 2.1rem calc(2.1rem + 1px)),
+    var(--paper);
+  border-radius: 6px;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.45);
+  transform: rotate(-1deg);
+  text-align: left;
+}
+
+.note::before {
+  /* a strip of ribbon across the top of the note */
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 92px;
+  height: 22px;
+  margin-left: -46px;
+  background: var(--cranberry);
+  border-radius: 3px;
+  transform: rotate(2deg);
+}
+
+.note__from {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-hand);
+  font-size: 1.4rem;
+  color: var(--cranberry-dark);
+}
+
+.note__heading {
+  font-size: clamp(1.6rem, 6vw, 2rem);
+  font-weight: 800;
+  text-wrap: balance;
+}
+
+.note__message {
+  margin: 0.75rem 0 1.5rem;
+  font-family: var(--font-hand);
+  font-size: clamp(1.6rem, 6vw, 1.9rem);
+  line-height: 1.15;
+  white-space: pre-line;
+}
+
+.note__actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.win {
+  padding: 2rem 1.5rem 1.6rem;
+  text-align: center;
+  background: var(--pine);
+  border-radius: 20px;
+  box-shadow: 0 0 0 3px var(--gold), 0 24px 60px rgb(0 0 0 / 0.5);
+}
+
+.win h2 {
+  font-size: clamp(2rem, 8vw, 2.6rem);
+  font-weight: 800;
+}
+
+.win p {
+  margin: 0.6rem 0 1.5rem;
+  color: var(--muted);
+}
+
+dialog[open] {
+  animation: dialog-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes dialog-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.96); }
+}
+
+/* ==========================================================================
+   Game pages
+   ========================================================================== */
+
+.game-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  /* stop accidental text selection and callouts while tapping fast */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.game-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  width: min(100% - 2 * var(--gutter), var(--page-max));
+  margin: 12px auto 0;
+}
+
+.game-bar .btn {
+  justify-self: start;
+}
+
+.game-title {
+  font-size: clamp(1.25rem, 4.5vw, 1.75rem);
+  font-weight: 800;
+  text-align: center;
+}
+
+.game-stat {
+  justify-self: end;
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.game-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: min(100% - 2 * var(--gutter), var(--page-max));
+  margin: 0 auto;
+  padding-block: 16px 24px;
+}
+
+.game-hint {
+  margin: 0;
+  color: var(--muted);
+  text-align: center;
+}
+
+
+/* ==========================================================================
+   Dev tools (only visible with ?dev in the URL)
+   ========================================================================== */
+
+.dev-bar {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  z-index: 50;
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 14px;
+  background: rgb(0 0 0 / 0.6);
+  font-size: 0.85rem;
+}
+
+.dev-bar .btn {
+  min-height: 36px;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.85rem;
+  background: #444;
+  box-shadow: none;
+}
+
+/* ==========================================================================
+   Confetti canvas and motion preferences
+   ========================================================================== */
+
+.confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 100;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}

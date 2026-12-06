@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Memory match</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0d2620">
+  <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+  <link rel="preload" href="../../assets/fonts/grandstander.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="memory.css">
+</head>
+<body class="game-page">
+  <header class="game-bar">
+    <a class="btn btn--quiet btn--small" href="../../" data-back aria-label="Back to presents">Back</a>
+    <h1 class="game-title">Memory match</h1>
+    <p class="game-stat" id="moves" aria-live="polite">0 moves</p>
+  </header>
+
+  <main class="game-stage">
+    <p class="game-hint">Find all six pairs.</p>
+    <div class="board" id="board" role="group" aria-label="Memory cards"></div>
+  </main>
+
+  <script type="module" src="memory.js"></script>
+</body>
+</html>
