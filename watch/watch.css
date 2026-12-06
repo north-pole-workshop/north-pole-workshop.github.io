@@ -1,0 +1,370 @@
+/* The family's watch page: her live screen in a phone frame, plus a side
+   panel with what she's doing. Sized for a laptop or a TV across the room. */
+
+.watch {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* ---------- Header ---------- */
+
+.watch-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+}
+
+.watch-head h1 {
+  flex: 1;
+  font-size: clamp(1.3rem, 2.2vw, 1.9rem);
+  font-weight: 800;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 6px 14px 6px 12px;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  white-space: nowrap;
+  background: rgb(255 255 255 / 0.08);
+}
+
+.status__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.status[data-state="live"] {
+  background: rgb(255 77 94 / 0.16);
+}
+
+.status[data-state="live"] .status__dot {
+  background: #ff4d5e;
+  animation: live-pulse 2s ease-out infinite;
+}
+
+.status[data-state="offline"] .status__dot,
+.status[data-state="taken"] .status__dot {
+  background: var(--gold);
+}
+
+/* ---------- Layout ---------- */
+
+.watch-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 380px);
+  gap: 24px;
+  min-height: 0;
+  padding: 0 24px 24px;
+}
+
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* ---------- The phone frame ---------- */
+
+.device {
+  padding: 12px;
+  border-radius: 42px;
+  background: #050f0c;
+  box-shadow:
+    0 0 0 2px rgb(255 255 255 / 0.07),
+    0 30px 80px rgb(0 0 0 / 0.55);
+  transition: border-radius 200ms ease;
+}
+
+.device__screen {
+  position: relative;
+  width: 300px;   /* real size is set by watch.js to match her screen */
+  height: 650px;
+  overflow: hidden;
+  border-radius: 30px;
+  background: var(--night);
+}
+
+/* Landscape phones and tablets get tighter corners */
+.device.is-wide {
+  border-radius: 30px;
+}
+
+.device.is-wide .device__screen {
+  border-radius: 18px;
+}
+
+/* Each page she opens gets its own layer; the new one replaces the old
+   once it has drawn, so page changes don't flash empty */
+.screen__layer {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+
+.screen__layer.is-shown {
+  visibility: visible;
+}
+
+.screen__layer .replayer-wrapper {
+  transform-origin: 0 0;
+}
+
+.screen__layer iframe {
+  display: block;
+  border: 0;
+  background: var(--night);
+}
+
+/* Her taps, shown as gold rings */
+.replayer-mouse.touch-device {
+  border-width: 5px;
+}
+
+.replayer-mouse.touch-device.touch-active {
+  border-color: rgb(226 167 58 / 0.95);
+}
+
+.replayer-mouse::after {
+  background: var(--gold);
+}
+
+/* While she moves between pages: dim the last frame and say so */
+.device.is-between .screen__layer.is-shown {
+  opacity: 0.45;
+  transition: opacity 300ms ease;
+}
+
+.screen-note {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  z-index: 5;
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+  background: rgb(0 0 0 / 0.6);
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+.device.is-between .screen-note {
+  opacity: 1;
+}
+
+/* Waiting / problem message inside the frame */
+.screen-message {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+  background: var(--night);
+}
+
+.screen-message[hidden] {
+  display: none;
+}
+
+.screen-message .gift {
+  width: 96px;
+  margin-bottom: 12px;
+  animation: wiggle 4.5s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+
+.screen-message__title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  text-wrap: balance;
+}
+
+.screen-message__text {
+  max-width: 26ch;
+  margin: 0;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+/* ---------- Side panel ---------- */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  min-height: 0;
+  padding-top: 8px;
+}
+
+.now__label {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.now__title {
+  margin: 0.1rem 0 0;
+  font-family: var(--font-hand);
+  font-size: clamp(2.4rem, 3.6vw, 3.4rem);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--kraft);
+  text-wrap: balance;
+}
+
+.mini-shelf {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 18px;
+}
+
+.mini-shelf .present {
+  width: 64px;
+  text-align: center;
+}
+
+.mini-shelf .gift {
+  width: 64px;
+}
+
+.mini-shelf .present[data-state="wrapped"] .gift {
+  filter: saturate(0.6) brightness(0.8);
+}
+
+.tally__text {
+  margin: 12px 0 0;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.story {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+
+.story h2 {
+  margin-bottom: 10px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.feed {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.feed li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 10px;
+  padding: 10px 0;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+  font-size: 1.15rem;
+  line-height: 1.3;
+}
+
+.feed li:first-child {
+  border-top: 0;
+}
+
+.feed time {
+  min-width: 3.2rem;
+  padding-top: 0.2rem;
+  white-space: nowrap;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+
+.feed__detail {
+  grid-column: 2;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.feed li.is-big {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.feed li.is-new {
+  animation: feed-in 400ms ease;
+}
+
+@keyframes feed-in {
+  from { opacity: 0; transform: translateY(-6px); }
+}
+
+.feed .feed__empty {
+  display: block;
+  color: var(--muted);
+  font-family: var(--font-hand);
+  font-size: 1.5rem;
+}
+
+.panel__hint {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+/* ---------- Narrow screens (watching on a tablet or phone) ---------- */
+
+@media (max-width: 760px) {
+  .watch {
+    height: auto;
+    overflow: visible;
+  }
+
+  .watch-head {
+    flex-wrap: wrap;
+  }
+
+  .watch-head h1 {
+    order: 3;
+    flex-basis: 100%;
+  }
+
+  .watch-main {
+    grid-template-columns: 1fr;
+  }
+
+  .stage {
+    height: 75vh;
+    height: 75dvh;
+  }
+}

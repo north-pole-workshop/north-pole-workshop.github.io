@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Watching the quest</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0d2620">
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/grandstander.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/caveat.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../js/vendor/rrweb-replay.min.css">
+  <link rel="stylesheet" href="watch.css">
+</head>
+<body class="watch">
+  <!--
+    The family's screen. Open this on the laptop and leave it open.
+    When she opens the quest on her phone, her screen appears in the frame.
+  -->
+  <header class="watch-head">
+    <p class="status" id="status" data-state="starting" role="status">
+      <span class="status__dot" aria-hidden="true"></span>
+      <span id="status-text">Starting up</span>
+    </p>
+    <h1 id="watch-title">Watching the quest</h1>
+    <button class="btn btn--quiet btn--small" id="fullscreen" type="button">Full screen</button>
+  </header>
+
+  <main class="watch-main">
+    <section class="stage" id="stage" aria-label="Her screen">
+      <div class="device" id="device">
+        <div class="device__screen" id="screen">
+          <div class="screen-message" id="screen-message">
+            <span class="gift" style="--wrap:var(--cranberry);--ribbon:var(--gold)" aria-hidden="true">
+              <span class="gift__box"></span>
+              <span class="gift__lid"><span class="gift__bow"></span><span class="gift__knot"></span></span>
+            </span>
+            <p class="screen-message__title" id="message-title">Waiting for her</p>
+            <p class="screen-message__text" id="message-text">Her screen shows up here as soon as she opens the quest.</p>
+          </div>
+          <p class="screen-note" id="screen-note">Changing page</p>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel">
+      <section class="now" aria-live="polite">
+        <p class="now__label" id="now-label">Not here yet</p>
+        <p class="now__title" id="now-title">The quest is ready</p>
+      </section>
+
+      <section class="tally">
+        <ul class="mini-shelf" id="mini-shelf"></ul>
+        <p class="tally__text" id="tally-text"></p>
+      </section>
+
+      <section class="story">
+        <h2>So far</h2>
+        <ol class="feed" id="feed">
+          <li class="feed__empty">Nothing yet. Pass the popcorn.</li>
+        </ol>
+      </section>
+
+      <p class="panel__hint">Keep this tab open and visible. Press F for full screen.</p>
+    </aside>
+  </main>
+
+  <script defer src="../js/vendor/peerjs.min.js"></script>
+  <script defer src="../js/vendor/rrweb-replay.min.js"></script>
+  <script type="module" src="watch.js"></script>
+</body>
+</html>

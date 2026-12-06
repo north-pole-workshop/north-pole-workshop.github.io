@@ -17,6 +17,10 @@ js/hub.js              draws the presents and plays the unwrap moment
 js/progress.js         saves progress in the browser (localStorage)
 js/game-kit.js         what every game imports: setupGame(), win(), shuffle()
 js/confetti.js         the confetti burst
+js/live.js             sends her screen to the watch page (live view)
+js/vendor/             PeerJS and rrweb, the two free libraries the live view uses
+
+watch/                 the family's watch page: open this on the laptop
 
 games/memory/          a finished example game
 games/template/        a starter to copy for each new game
@@ -49,6 +53,7 @@ and open `http://<your-computer's-local-IP>:8000` on the phone. Or just push and
 | `?dev` | Dev mode for this tab: a **Win now** button in games, plus **Reset progress** and **Unwrap all** on the hub. It also lets you open locked games. |
 | `?dev=off` | Leave dev mode. |
 | `?reset` | Clear all progress on this device. |
+| `?live=off` | Stop this device from sending to the watch page, remembered on this device. Use it on your own phone while testing. `?live=on` undoes it. |
 
 ## Setting up the quest
 
@@ -83,6 +88,57 @@ Tips for phone-friendly games:
 - `.game-page` already stops accidental text selection and double-tap zoom on buttons.
 - For drawing or physics games, a `<canvas>` sized to its container works well.
 
+## Live view for the family
+
+Open `https://north-pole-workshop.github.io/watch/` on your laptop and leave it open. As soon as
+she opens the quest on her phone, her screen appears in a phone frame: every card flip, tap,
+win dialog and unwrap, with confetti on the laptop and a running "so far" list next to it.
+Connect the laptop to a TV if you can.
+
+While the watch page is connected, her screen shows a small "Live with the family" badge,
+so she knows. Only the quest's own pages are shared, never the rest of her phone.
+
+**How it works.** Her page and the watch page connect directly with WebRTC through
+[PeerJS](https://peerjs.com). PeerJS's free cloud service only introduces the two devices.
+If a direct connection isn't possible, it relays through PeerJS's free TURN server. Nothing
+passes through a server you'd need to sign up for, and nothing is stored. [rrweb](https://github.com/rrweb-io/rrweb)
+sends the page's HTML and each change to it, and the watch page rebuilds it, so it's sharp at
+any size and uses very little data. New games you add are watchable automatically.
+
+The connection name is `live.room` in `js/config.js`. Only one watch page can hold it at a time.
+
+**Practice before the day:**
+
+1. On the laptop, open the watch page in one window and the quest in another. Resize the quest
+   window narrow like a phone. Your play should show up in the watch page.
+2. Then try your phone on **mobile data** (Wi-Fi off) with the laptop on Wi-Fi. That's the
+   hardest case for the connection. If it works there, it'll work from her house.
+3. Afterwards, open `?reset` on your phone, and `?live=off` if you'll keep playing on it.
+
+**If the phone never connects** on some network, add a free TURN relay in `js/config.js`.
+For example, sign up at [ExpressTURN](https://www.expressturn.com) (free tier), then:
+
+```js
+iceServers: [
+  { urls: "stun:stun.l.google.com:19302" },
+  {
+    urls: [
+      "turn:relay1.expressturn.com:3478?transport=udp",
+      "turns:relay1.expressturn.com:443?transport=tcp",
+    ],
+    username: "YOUR_USERNAME",
+    credential: "YOUR_PASSWORD",
+  },
+],
+```
+
+**Plan B on the day:** if anything acts up, she can share her screen in a WhatsApp, FaceTime
+or Google Meet video call instead.
+
+**Testing the live view without the internet** (optional): run your own PeerJS server with
+`npx peer --port 9000`, and add `server: { host: "localhost", port: 9000, path: "/", secure: false }`
+to the `live` block in `js/config.js`. Remove it again before pushing.
+
 ## Publishing changes
 
 ```bash
@@ -103,3 +159,4 @@ a change doesn't show up.
   Update it if the organization name changes.
 - Fonts are Grandstander and Caveat from Google Fonts, self-hosted under the
   SIL Open Font License (see `assets/fonts/`).
+- PeerJS and rrweb are MIT licensed (see `js/vendor/LICENSES.txt`).

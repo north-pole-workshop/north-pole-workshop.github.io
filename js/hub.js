@@ -3,8 +3,9 @@
 //  unwrap moment when she comes back from a won game.
 //
 //  URL extras (handy while building):
-//    ?dev     show dev tools on every page (reset, unwrap all, win now)
-//    ?reset   clear all progress
+//    ?dev       show dev tools on every page (reset, unwrap all, win now)
+//    ?reset     clear all progress
+//    ?live=off  stop this device sending to the watch page (?live=on undoes it)
 // ==========================================================================
 
 import { config } from "./config.js";
@@ -19,6 +20,7 @@ import {
 } from "./progress.js";
 import { burstFrom } from "./confetti.js";
 import { addDevBar } from "./game-kit.js";
+import { startLive, liveReady, liveEvent } from "./live.js";
 
 // Wrapping paper and ribbon for each color name in config.js
 const WRAPS = {
@@ -122,6 +124,7 @@ function openReveal(present) {
   document.getElementById("reveal-heading").textContent = present.reveal?.heading ?? present.title;
   document.getElementById("reveal-message").textContent = present.reveal?.message ?? "";
   reveal.showModal();
+  liveEvent("reveal", { id: present.id, title: present.title, heading: present.reveal?.heading ?? "" });
 }
 
 // Tapping outside the note closes it
@@ -131,10 +134,17 @@ reveal.addEventListener("click", (event) => {
 
 // ---------- The unwrap moment ----------
 
-function playUnwrap(id) {
+async function playUnwrap(id) {
   const item = shelf.querySelector(`[data-id="${CSS.escape(id)}"]`);
   const present = findPresent(id);
   if (!item || !present) return;
+
+  // Keep the present closed for a moment while the watch page connects,
+  // so the family sees it pop open too
+  item.classList.add("is-waiting");
+  await liveReady();
+  item.classList.remove("is-waiting");
+  liveEvent("unwrap", { id, title: present.title });
 
   if (reducedMotion) {
     openReveal(present);
@@ -153,6 +163,7 @@ function playUnwrap(id) {
 // ---------- Go ----------
 
 render();
+startLive({ page: "Presents", kind: "hub" });
 if (justUnwrapped) playUnwrap(justUnwrapped);
 
 if (dev) {

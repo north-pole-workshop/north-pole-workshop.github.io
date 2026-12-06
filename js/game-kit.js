@@ -10,6 +10,7 @@
 //    - sends her back to the hub if this game is still locked
 //    - points any link with a data-back attribute at the hub
 //    - adds a "Win now" button in dev mode (?dev in the URL)
+//    - starts the live view, so the family can watch on the laptop
 // ==========================================================================
 
 import {
@@ -21,6 +22,7 @@ import {
   HUB_URL,
 } from "./progress.js";
 import { burst } from "./confetti.js";
+import { startLive, liveEvent } from "./live.js";
 
 export function setupGame(id) {
   const present = findPresent(id);
@@ -36,6 +38,8 @@ export function setupGame(id) {
     link.href = HUB_URL.href;
   }
 
+  startLive({ page: present?.title ?? document.title, kind: "game" });
+
   let won = false;
 
   function win({ heading = "You did it!", message = "Your present is ready to unwrap." } = {}) {
@@ -43,6 +47,7 @@ export function setupGame(id) {
     won = true;
     const replay = isUnwrapped(id);
     markUnwrapped(id);
+    liveEvent("win", { id, title: present?.title ?? document.title, heading, message });
     showWinDialog({ id, heading, message, replay });
     burst();
   }

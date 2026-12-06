@@ -19,6 +19,18 @@ export const config = {
   // false: every finished game can be played in any order.
   sequential: true,
 
+  // Live view: the family watches her screen on your laptop.
+  // Open <your site>/watch/ on the laptop and keep it open; her pages connect to it.
+  live: {
+    enabled: true,
+    // Private name for the connection. Letters, digits and dashes only.
+    // It must be unique on PeerJS's free service, so keep it random.
+    room: "npw-92c8wtwfm7yp",
+    // Extra relay servers, only if the connection fails on some network
+    // (see the README). null uses the free ones PeerJS provides.
+    iceServers: null,
+  },
+
   presents: [
     {
       id: "memory",
