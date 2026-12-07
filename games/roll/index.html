@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Roll and cut</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0d2620">
+  <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+  <link rel="preload" href="../../assets/fonts/grandstander.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../kitchen/kitchen.css">
+  <style>
+    .kitchen-page { --chrome: 300px; }
+    .k-stamp { transform-box: fill-box; transform-origin: 50% 50%; animation: stamp 320ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+    @keyframes stamp { from { transform: scale(1.25); opacity: 0.4; } }
+    .is-lifted { transition: filter 400ms ease; filter: drop-shadow(0 6px 4px rgb(0 0 0 / 0.3)); }
+    #ghost.is-bad { opacity: 0.9; }
+    #ghost.is-bad g { fill: #ff6b6b; }
+  </style>
+</head>
+<body class="game-page kitchen-page">
+  <header class="game-bar">
+    <a class="btn btn--quiet btn--small" href="../../" data-back aria-label="Back to the living room">Back</a>
+    <h1 class="game-title">Roll and cut</h1>
+    <p class="game-stat" data-step></p>
+  </header>
+
+  <main class="kitchen">
+    <div id="chef"></div>
+
+    <svg class="kitchen-stage" id="stage" viewBox="0 0 600 640" aria-label="A pastry board with a ball of dough and a rolling pin">
+      <rect width="600" height="640" rx="28" fill="url(#k-wood)"/>
+      <rect x="40" y="48" width="532" height="560" rx="28" fill="#000" opacity="0.2"/>
+      <rect x="34" y="40" width="532" height="560" rx="28" fill="url(#k-board)"/>
+      <rect x="34" y="40" width="532" height="560" rx="28" fill="url(#k-flour)"/>
+      <g id="photo-spot"></g>
+
+      <rect id="target" x="90" y="160" width="420" height="320" rx="26" fill="none"
+            stroke="#ffffff" stroke-width="4" stroke-dasharray="14 12" opacity="0.8" class="k-fade"/>
+
+      <g id="dough-layer" class="k-fade">
+        <rect id="dough" x="225" y="245" width="150" height="150" rx="75" fill="url(#k-dough)"/>
+      </g>
+      <g id="cookies"></g>
+      <g id="ghost" opacity="0" pointer-events="none"></g>
+      <g id="puffs"></g>
+
+      <!-- wooden rolling pin -->
+      <g id="pin" transform="translate(300 556)">
+        <rect x="-240" y="-12" width="84" height="24" rx="12" fill="#b88049"/>
+        <rect x="156" y="-12" width="84" height="24" rx="12" fill="#b88049"/>
+        <circle cx="-240" r="13" fill="#9a6535"/><circle cx="240" r="13" fill="#9a6535"/>
+        <clipPath id="pin-clip"><rect x="-160" y="-30" width="320" height="60" rx="30"/></clipPath>
+        <rect x="-160" y="-30" width="320" height="60" rx="30" fill="url(#k-pin)"/>
+        <g clip-path="url(#pin-clip)">
+          <path id="pin-grain" d="M -160 -42 H 160 M -160 -28 H 160 M -160 -14 H 160 M -160 0 H 160 M -160 14 H 160 M -160 28 H 160 M -160 42 H 160"
+                stroke="#b97a3e" stroke-width="2" opacity="0.55"/>
+        </g>
+        <rect x="-150" y="-24" width="300" height="8" rx="4" fill="#fff" opacity="0.25"/>
+      </g>
+    </svg>
+
+    <div class="kitchen-meter" id="meter"><span></span></div>
+
+    <div class="kitchen-controls" id="cutters" hidden>
+      <button class="tool-btn" type="button" data-shape="person" aria-pressed="true" aria-label="Gingerbread person cutter"></button>
+      <button class="tool-btn" type="button" data-shape="star" aria-pressed="false" aria-label="Star cutter"></button>
+      <button class="tool-btn" type="button" data-shape="tree" aria-pressed="false" aria-label="Christmas tree cutter"></button>
+    </div>
+  </main>
+
+  <script type="module" src="roll.js"></script>
+</body>
+</html>

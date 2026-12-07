@@ -570,6 +570,33 @@ dialog::backdrop {
   color: var(--muted);
 }
 
+.win__photo {
+  width: fit-content;
+  margin: -0.4rem auto 1.1rem;
+  padding: 8px 8px 6px;
+  border-radius: 3px;
+  background: #fbf8f1;
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.35);
+  rotate: -2deg;
+}
+
+.win__photo img {
+  display: block;
+  max-width: min(64vw, 260px);
+  max-height: 30vh;
+  max-height: 30dvh;
+  object-fit: cover;
+  border-radius: 2px;
+}
+
+.win__photo figcaption {
+  margin-top: 4px;
+  font-family: var(--font-hand);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
 dialog[open] {
   animation: dialog-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -733,4 +760,111 @@ dialog[open] {
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;
   }
+}
+
+/* ==========================================================================
+   Sound button (room HUD and game bar)
+   ========================================================================== */
+
+.sound-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--snow);
+  background: rgb(0 0 0 / 0.35);
+  cursor: pointer;
+  touch-action: manipulation;
+  pointer-events: auto;
+}
+
+.sound-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.sound-btn[aria-pressed="false"] {
+  color: var(--muted);
+}
+
+.game-bar__left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+}
+
+/* ==========================================================================
+   Cheers from the family (sent from the watch page), shown on every page
+   ========================================================================== */
+
+.cheers {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cheer-emoji {
+  position: absolute;
+  bottom: -60px;
+  font-size: 44px;
+  line-height: 1;
+  animation: cheer-float var(--d, 2.6s) cubic-bezier(0.3, 0.6, 0.4, 1) var(--delay, 0s) forwards;
+}
+
+@keyframes cheer-float {
+  0% { transform: translate(0, 0) scale(0.6); opacity: 0; }
+  12% { opacity: 1; transform: translate(0, -60px) scale(1.1); }
+  100% { transform: translate(var(--drift, 0), -70vh) scale(0.9); opacity: 0; }
+}
+
+.cheer-message {
+  position: absolute;
+  left: 50%;
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + 64px);
+  width: max-content;
+  max-width: min(86vw, 420px);
+  padding: 10px 18px 12px;
+  border-radius: 18px;
+  text-align: center;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 0 0 3px var(--gold), 0 14px 34px rgb(0 0 0 / 0.45);
+  transform: translateX(-50%);
+  animation: cheer-in 500ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.cheer-message.is-leaving {
+  opacity: 0;
+  transform: translate(-50%, 14px);
+  transition: opacity 400ms ease, transform 400ms ease;
+}
+
+.cheer-message small {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--cranberry-dark);
+}
+
+.cheer-message p {
+  margin: 2px 0 0;
+  font-family: var(--font-hand);
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+@keyframes cheer-in {
+  from { opacity: 0; transform: translate(-50%, 30px) scale(0.8); }
+}
+
+.hug-btn[hidden] {
+  display: none;
 }

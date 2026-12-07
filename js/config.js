@@ -6,6 +6,8 @@
 //            once she's started playing, or that present re-locks)
 //    title   what the gift tag says
 //    color   wrapping paper: "cranberry", "frost", "gold", "plum" or "holly"
+//    spot    where it hides in the living room: "couch", "tree", "stocking",
+//            "armchair", "curtain" or "table" (one present per spot, up to 6)
 //    game    folder of the game that unlocks it, or null while you're still
 //            building it (the present then shows "Still being wrapped")
 //    reveal  what she sees when she unwraps it. Use "\n" for a new line.
@@ -14,6 +16,13 @@
 export const config = {
   recipientName: "cousin",
   fromName: "your Secret Santa",
+
+  // The cat on the armchair, who is also the chef in the baking games
+  catName: "Nutmeg",
+
+  // Names on the three stockings over the fireplace, left to right.
+  // "{name}" is her name. Leave a name empty ("") for a plain stocking.
+  stockings: ["", "{name}", ""],
 
   // true: presents unlock one after another, in the order below.
   // false: every finished game can be played in any order.
@@ -31,45 +40,85 @@ export const config = {
     iceServers: null,
   },
 
+  // Her photos. Drop image files with these names into the photos/ folder
+  // (or change the names here). Any that are missing show a painted winter
+  // scene instead, so nothing breaks. Captions are optional.
+  photos: {
+    // In the living room. Tapping any of them opens the photo album.
+    wall: { src: "photos/wall.jpg", caption: "" },       // the big frame above the couch
+    mantel: { src: "photos/mantel.jpg", caption: "" },   // the little frame on the mantel
+    globe: { src: "photos/globe.jpg", caption: "" },     // inside the snow globe on the windowsill
+
+    // A pinned photo in each baking game, also shown when she wins it
+    mix: { src: "photos/mix.jpg", caption: "" },
+    roll: { src: "photos/roll.jpg", caption: "" },
+    bake: { src: "photos/bake.jpg", caption: "" },
+    decorate: { src: "photos/decorate.jpg", caption: "" },
+
+    // Extra photos that only appear in the album. Add as many as you like.
+    album: [
+      { src: "photos/album-1.jpg", caption: "" },
+      { src: "photos/album-2.jpg", caption: "" },
+      { src: "photos/album-3.jpg", caption: "" },
+    ],
+  },
+
+  // The surprise: at the end of the photo album, the big frame swings aside
+  // and she finds an envelope with this note. Add a video too if you like,
+  // e.g. the family saying Merry Christmas (an .mp4 in the photos/ folder).
+  secret: {
+    afterAllPresents: true, // only reveal it once every present is unwrapped
+    heading: "A secret, just for you",
+    message: "Write your secret message here.",
+    video: null, // e.g. "photos/message.mp4"
+  },
+
+  // The four baking games make one batch of gingerbread, in recipe order.
+  // Write each reveal for the present she should open (the wooden utensils!).
   presents: [
     {
-      id: "memory",
-      title: "Memory match",
+      id: "mix",
+      spot: "couch",
+      title: "Mix the dough",
       color: "cranberry",
-      game: "games/memory/",
+      game: "games/mix/",
       reveal: {
-        heading: "Present one is yours!",
-        message: "Find the box with the red ribbon\nand open it now.",
+        heading: "Dough: done!",
+        // e.g. "Every baker needs a trusty spoon.\nOpen the long, thin present!"
+        message: "Write which present to open here.",
       },
     },
     {
-      id: "present-2",
-      title: "Game two",
+      id: "roll",
+      spot: "tree",
+      title: "Roll and cut",
       color: "frost",
-      game: null,
+      game: "games/roll/",
       reveal: {
-        heading: "Present two is yours!",
-        message: "Write what she should open here.",
+        heading: "Rolled to perfection!",
+        message: "Write which present to open here.",
       },
     },
     {
-      id: "present-3",
-      title: "Game three",
+      id: "bake",
+      spot: "stocking",
+      title: "Bake",
       color: "gold",
-      game: null,
+      game: "games/bake/",
       reveal: {
-        heading: "Present three is yours!",
-        message: "Write what she should open here.",
+        heading: "Golden brown!",
+        message: "Write which present to open here.",
       },
     },
     {
-      id: "finale",
-      title: "Grand finale",
+      id: "decorate",
+      spot: "armchair",
+      title: "Decorate",
       color: "plum",
-      game: null,
+      game: "games/decorate/",
       reveal: {
-        heading: "The last one!",
-        message: "Merry Christmas.\nWrite the big reveal here.",
+        heading: "The grand finale!",
+        message: "Merry Christmas!\nWrite the big reveal here.",
       },
     },
   ],

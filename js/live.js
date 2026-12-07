@@ -36,6 +36,23 @@ let chunkCounter = 0;
 let pageInfo = {};
 let badge = null;
 let readyWaiters = [];
+const familyHandlers = new Set();
+const watchHandlers = new Set();
+
+/** fn(kind, text) runs when the family sends a cheer from the watch page ("react" or "message"). */
+export function onFamilyMessage(fn) {
+  familyHandlers.add(fn);
+}
+
+/** fn(watching) runs now and whenever the watch page connects or disconnects. */
+export function onWatchChange(fn) {
+  watchHandlers.add(fn);
+  fn(familyWatching());
+}
+
+export function familyWatching() {
+  return Boolean(conn?.open && recording);
+}
 
 // Read the on/off switch right away, before the hub tidies the address bar
 const liveAllowed = (() => {
@@ -89,6 +106,11 @@ function markWatcherSeen(seen) {
   } catch {
     // ignore
   }
+}
+
+/** Update what the watch page is told about this page (e.g. at the front door, then inside). */
+export function setLivePage(changes) {
+  pageInfo = { ...pageInfo, ...changes };
 }
 
 /**
@@ -184,7 +206,10 @@ function connect() {
     onConnected();
   });
   next.on("data", (message) => {
+    if (typeof message !== "string") return;
     if (message === "snapshot") takeSnapshot();
+    else if (message[0] === "R") familyHandlers.forEach((fn) => fn("react", message.slice(1, 16)));
+    else if (message[0] === "M") familyHandlers.forEach((fn) => fn("message", message.slice(1, 81)));
   });
   next.on("close", () => {
     clearTimeout(giveUp);
@@ -255,7 +280,7 @@ function onConnected() {
       emit: send,
       blockClass: "live-badge",           // don't mirror the "watching" badge itself
       recordCanvas: false,                // confetti is redrawn on the laptop instead
-      sampling: { mousemove: 40, scroll: 100, input: "last" },
+      sampling: { mousemove: 40, scroll: 50, input: "last" },
       inlineImages: false,
     });
     recording = true;
@@ -281,6 +306,7 @@ function sendHello() {
     ...pageInfo,
     name: config.recipientName,
     unwrapped: Object.keys(progress.unwrapped),
+    runaways: Object.keys(progress.runaways ?? {}).length,
     width: innerWidth,
     height: innerHeight,
   });
@@ -321,6 +347,8 @@ function splitSafely(text, size) {
 // ---------- Badge on her screen while the family is watching ----------
 
 function setBadge(on) {
+  // let the page know (e.g. to show the "Send a hug" button)
+  queueMicrotask(() => watchHandlers.forEach((fn) => fn(familyWatching())));
   if (on && !badge) {
     badge = document.createElement("div");
     badge.className = "live-badge";

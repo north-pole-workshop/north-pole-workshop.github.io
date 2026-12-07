@@ -9,13 +9,13 @@ const STORAGE_KEY = "secret-santa-progress-v1";
 const DEV_KEY = "secret-santa-dev";
 
 function emptyProgress() {
-  return { unwrapped: {} };
+  return { unwrapped: {}, found: {}, runaways: {}, stars: {}, introSeen: false };
 }
 
 export function loadProgress() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (saved && typeof saved.unwrapped === "object") return saved;
+    if (saved && typeof saved.unwrapped === "object") return { ...emptyProgress(), ...saved };
   } catch {
     // Storage blocked or corrupt: start fresh
   }
@@ -38,8 +38,75 @@ export function markUnwrapped(id) {
   const progress = loadProgress();
   if (!progress.unwrapped[id]) {
     progress.unwrapped[id] = new Date().toISOString();
+    progress.found[id] ??= progress.unwrapped[id];
     saveProgress(progress);
   }
+}
+
+/** Found = she has pulled the present out of its hiding spot in the room. */
+export function isFound(id) {
+  return Boolean(loadProgress().found[id]);
+}
+
+export function markFound(id) {
+  const progress = loadProgress();
+  if (!progress.found[id]) {
+    progress.found[id] = new Date().toISOString();
+    saveProgress(progress);
+  }
+}
+
+/** Whether she has already seen the "your presents are hidden" note. */
+export function introSeen() {
+  return loadProgress().introSeen === true;
+}
+
+export function markIntroSeen() {
+  const progress = loadProgress();
+  progress.introSeen = true;
+  saveProgress(progress);
+}
+
+/** Whether she has found the secret behind the picture frame. */
+export function secretSeen() {
+  return loadProgress().secretSeen === true;
+}
+
+export function markSecretSeen() {
+  const progress = loadProgress();
+  progress.secretSeen = true;
+  saveProgress(progress);
+}
+
+/** Runaway gingerbread cookies she has caught in the living room. */
+export function markRunaway(id) {
+  const progress = loadProgress();
+  progress.runaways = { ...progress.runaways, [id]: true };
+  saveProgress(progress);
+}
+
+/** Best star rating (1 to 3) for a game, or 0 if not played yet. */
+export function starsOf(id) {
+  return loadProgress().stars?.[id] ?? 0;
+}
+
+export function saveStars(id, stars) {
+  const progress = loadProgress();
+  if (stars > (progress.stars?.[id] ?? 0)) {
+    progress.stars = { ...progress.stars, [id]: stars };
+    saveProgress(progress);
+  }
+}
+
+/** The grand finale: the year it happened (shown on the certificate), or null. */
+export function finaleYear() {
+  return loadProgress().finale ?? null;
+}
+
+export function markFinale() {
+  const progress = loadProgress();
+  progress.finale ??= new Date().getFullYear();
+  saveProgress(progress);
 }
 
 export function resetProgress() {

@@ -1,0 +1,1504 @@
+/* ==========================================================================
+   The living room hub. The room is one SVG drawing (1600 x 1000 units).
+   On wide screens it fits the screen; on phones it fills the height and
+   she swipes sideways to look around.
+   ========================================================================== */
+
+.room-page {
+  position: relative;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  background: #14302a;
+}
+
+.room {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  container-type: size;
+  -webkit-overflow-scrolling: touch;
+  /* keep presents clear of the iPhone home bar; the strip below matches the floor */
+  padding-bottom: env(safe-area-inset-bottom);
+  background: #835a3a;
+}
+
+.room::-webkit-scrollbar {
+  display: none;
+}
+
+.scene {
+  display: block;
+  height: 100cqh;
+  /* tall screens: the room fills the height and is wider than the screen (swipe to look) */
+  width: max(100cqw, 160cqh);
+  max-width: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* wide-ish screens: show the whole room, with a little extra wall and floor */
+@container (min-aspect-ratio: 128 / 100) {
+  .scene {
+    width: 100cqw;
+  }
+}
+
+/* ---------- Greeting and progress over the top of the room ---------- */
+
+.room-hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding:
+    max(12px, env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-right))
+    36px
+    max(16px, env(safe-area-inset-left));
+  background: linear-gradient(180deg, rgb(8 26 21 / 0.82) 0%, rgb(8 26 21 / 0.5) 55%, rgb(8 26 21 / 0) 100%);
+  pointer-events: none;
+}
+
+.room-hud h1 {
+  font-size: clamp(1.2rem, min(4.6vw, 5.5vh), 2.3rem);
+  font-weight: 800;
+  text-shadow: 0 2px 12px rgb(0 0 0 / 0.45);
+  text-wrap: balance;
+}
+
+.room-hud .progress {
+  flex: none;
+  margin: 0;
+  font-size: clamp(0.8rem, 2.6vw, 0.95rem);
+  background: rgb(0 0 0 / 0.35);
+}
+
+/* The "Live with the family" badge sits under the greeting here, away from the presents */
+.room-page .live-badge {
+  top: calc(max(12px, env(safe-area-inset-top)) + 54px);
+  bottom: auto;
+  transform: translate(-50%, -160%);
+}
+
+.room-page .live-badge.is-on {
+  transform: translate(-50%, 0);
+}
+
+/* ---------- "Swipe to look around" (phones and tall screens only) ---------- */
+
+.room-hint {
+  position: absolute;
+  left: 50%;
+  bottom: calc(max(14px, env(safe-area-inset-bottom)) + 48px);
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  width: max-content;
+  white-space: nowrap;
+  color: var(--snow);
+  background: rgb(0 0 0 / 0.55);
+  transform: translateX(-50%);
+  pointer-events: none;
+  transition: opacity 400ms ease;
+}
+
+.room-hint.is-hidden {
+  opacity: 0;
+}
+
+.room-hint svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  animation: hint-nudge 1.6s ease-in-out infinite;
+}
+
+.room-hint svg:first-child {
+  animation-direction: reverse;
+}
+
+@keyframes hint-nudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(4px); }
+}
+
+/* ---------- Speech bubble next to a present ("It's stuck!") ---------- */
+
+.room-bubble {
+  position: absolute;
+  z-index: 8;
+  width: max-content;
+  max-width: 220px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 8px 22px rgb(0 0 0 / 0.35);
+  transform: translate(-50%, calc(-100% - 12px));
+  pointer-events: none;
+  animation: bubble-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.room-bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  border: 8px solid transparent;
+  border-top-color: var(--paper);
+  border-bottom: 0;
+  transform: translateX(-50%);
+}
+
+.room-bubble.is-leaving {
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+
+@keyframes bubble-in {
+  from { opacity: 0; transform: translate(-50%, calc(-100% - 4px)) scale(0.9); }
+}
+
+/* ==========================================================================
+   Room drawing details
+   ========================================================================== */
+
+.r-sign__text {
+  font-family: var(--font-hand);
+  font-size: 31px;
+  font-weight: 700;
+  fill: #9b2639;
+}
+
+.r-snow {
+  animation: r-snow var(--d, 7s) linear var(--delay, 0s) infinite;
+}
+
+@keyframes r-snow {
+  from { transform: translateY(0); }
+  to { transform: translateY(330px); }
+}
+
+.r-bulb__glow,
+.r-twinkle {
+  animation: r-twinkle 2.6s ease-in-out var(--delay, 0s) infinite;
+}
+
+@keyframes r-twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.r-star-glow {
+  animation: r-twinkle 3.4s ease-in-out infinite;
+}
+
+.r-flame,
+.r-candle {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: r-flicker 0.9s ease-in-out infinite alternate;
+}
+
+.r-flame--2 { animation-duration: 1.2s; animation-delay: -0.4s; }
+.r-flame--3 { animation-duration: 0.7s; animation-delay: -0.2s; }
+.r-candle { animation-duration: 1.4s; }
+
+@keyframes r-flicker {
+  from { transform: scale(1, 1); }
+  to { transform: scale(0.9, 1.1); }
+}
+
+.r-cat__tail {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  animation: r-tail 6s ease-in-out infinite;
+}
+
+@keyframes r-tail {
+  0%, 80%, 100% { transform: rotate(0); }
+  86% { transform: rotate(-14deg); }
+  92% { transform: rotate(6deg); }
+}
+
+/* ==========================================================================
+   Presents in the room
+   States (data-state): hidden, stuck, found, unwrapped
+   ========================================================================== */
+
+.room-gift {
+  cursor: grab;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.room-gift[data-state="found"],
+.room-gift[data-state="unwrapped"] {
+  cursor: pointer;
+}
+
+.room-gift.is-held {
+  cursor: grabbing;
+}
+
+.grab-zone {
+  cursor: grab;
+  touch-action: none;
+}
+
+.room-gift[data-state="hidden"],
+.room-gift[data-state="stuck"] {
+  touch-action: none;
+}
+
+.room-gift__body {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.room-gift:focus-visible .g-box__paper {
+  stroke: var(--gold);
+  stroke-width: 6;
+}
+
+/* parts that only show once she has the present */
+.g-tag,
+.g-glow,
+.g-inside {
+  display: none;
+}
+
+.room-gift[data-state="found"] .g-tag,
+.room-gift[data-state="unwrapped"] .g-tag,
+.room-gift[data-state="unwrapped"] .g-glow,
+.room-gift[data-state="unwrapped"] .g-inside {
+  display: inline;
+}
+
+.g-tag__title {
+  font-family: var(--font-hand);
+  font-size: 28px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+
+.g-tag__status {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--ink);
+  opacity: 0.75;
+}
+
+/* the hint sparkle on presents she can pull out */
+.g-sparkle {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.room-gift[data-state="hidden"] .g-sparkle {
+  animation: g-sparkle 5s ease-in-out var(--sparkle-delay, 0s) infinite;
+}
+
+@keyframes g-sparkle {
+  0%, 72%, 100% { opacity: 0; transform: scale(0.2) rotate(0deg); }
+  80% { opacity: 1; transform: scale(1.15) rotate(45deg); }
+  88% { opacity: 0; transform: scale(0.5) rotate(90deg); }
+}
+
+/* found presents hop now and then: "tap me" */
+.room-gift[data-state="found"] .room-gift__body {
+  animation: g-hop 3.6s ease-in-out var(--sparkle-delay, 0s) infinite;
+}
+
+@keyframes g-hop {
+  0%, 78%, 100% { transform: translateY(0); }
+  84% { transform: translateY(-14px); }
+  90% { transform: translateY(0); }
+  94% { transform: translateY(-5px); }
+}
+
+/* the lid of an unwrapped present rests on the floor beside it */
+.g-lid {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.room-gift[data-state="unwrapped"] .g-lid {
+  transform: translate(-96px, 84px) rotate(-10deg);
+}
+
+/* tapped without pulling: a little tug */
+.room-gift.is-tug .room-gift__body {
+  animation: g-tug 480ms ease-in-out;
+}
+
+@keyframes g-tug {
+  0%, 100% { transform: translate(0, 0); }
+  30% { transform: translate(0, -10px) rotate(-3deg); }
+  60% { transform: translate(0, -4px) rotate(2deg); }
+}
+
+/* won't come out yet */
+.room-gift.is-stuck .room-gift__body {
+  animation: g-shake 420ms ease-in-out;
+}
+
+@keyframes g-shake {
+  0%, 100% { transform: rotate(0); }
+  20% { transform: rotate(-5deg); }
+  40% { transform: rotate(4deg); }
+  60% { transform: rotate(-3deg); }
+  80% { transform: rotate(2deg); }
+}
+
+/* landing after being pulled out */
+.room-gift.is-landing .room-gift__body {
+  animation: g-land 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes g-land {
+  0% { transform: scale(1.12, 0.84); }
+  60% { transform: scale(0.96, 1.05); }
+  100% { transform: scale(1, 1); }
+}
+
+/* the unwrap moment, back from a won game */
+.room-gift.is-unwrapping .room-gift__body {
+  animation: g-shake 420ms ease-in-out both;
+}
+
+.room-gift.is-unwrapping .g-lid {
+  animation: g-pop-lid 1000ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes g-pop-lid {
+  0%, 35% { transform: none; }
+  65% { transform: translate(-40px, -170px) rotate(-50deg); }
+  100% { transform: translate(-96px, 84px) rotate(-10deg); }
+}
+
+.room-gift.is-unwrapping .g-glow {
+  animation: g-glow-in 900ms ease 400ms both;
+}
+
+@keyframes g-glow-in {
+  from { opacity: 0; }
+}
+
+
+/* ==========================================================================
+   Photos and little surprises in the room
+   ========================================================================== */
+
+.r-tappable {
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.r-tappable:focus-visible {
+  outline: 3px solid var(--gold);
+}
+
+/* a glint of light sliding over the glass of the big frame now and then */
+.r-glint {
+  animation: r-glint 7s ease-in-out infinite;
+}
+
+@keyframes r-glint {
+  0%, 70% { transform: translateX(0) rotate(25deg); opacity: 0; }
+  74% { opacity: 0.22; }
+  86% { transform: translateX(300px) rotate(25deg); opacity: 0; }
+  100% { transform: translateX(300px) rotate(25deg); opacity: 0; }
+}
+
+/* the big frame swings on its nail */
+.r-frame {
+  transform-box: view-box;
+  transform-origin: 870px 270px;
+  transition: transform 900ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.r-frame.is-swung {
+  transform: rotate(-14deg);
+}
+
+.r-frame.is-wiggling {
+  animation: r-frame-wiggle 2.2s ease-in-out infinite;
+}
+
+@keyframes r-frame-wiggle {
+  0%, 60%, 100% { transform: rotate(0); }
+  68% { transform: rotate(-5deg); }
+  76% { transform: rotate(4deg); }
+  84% { transform: rotate(-2deg); }
+}
+
+/* the envelope behind it */
+.r-secret {
+  pointer-events: none;
+}
+
+.r-secret.is-revealed {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.r-secret.is-revealed .r-secret__body {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: r-envelope 2.4s ease-in-out infinite;
+}
+
+@keyframes r-envelope {
+  0%, 70%, 100% { transform: scale(1); }
+  80% { transform: scale(1.08) rotate(-3deg); }
+  90% { transform: scale(1) rotate(2deg); }
+}
+
+/* snow inside the little globe */
+.r-globe-snow {
+  animation: r-globe-snow var(--d, 5s) linear var(--delay, 0s) infinite;
+}
+
+@keyframes r-globe-snow {
+  from { transform: translateY(0); }
+  to { transform: translateY(64px); }
+}
+
+/* the cat opens her eyes when poked */
+.r-cat__awake {
+  display: none;
+}
+
+.r-cat.is-awake .r-cat__awake {
+  display: inline;
+}
+
+.r-cat.is-awake .r-cat__asleep {
+  display: none;
+}
+
+.r-cat.is-awake .r-cat__tail {
+  animation: r-tail 700ms ease-in-out 3;
+}
+
+/* dev mode: which file a photo spot is waiting for */
+.photo-label text {
+  font-weight: 700;
+}
+
+/* ---------- The photo album ---------- */
+
+.album {
+  width: min(100vw - 24px, 560px);
+  max-width: none;
+}
+
+.album__card {
+  position: relative;
+  padding: 14px 14px 10px;
+  border-radius: 6px;
+  color: var(--ink);
+  text-align: center;
+  background: #fbf8f1;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.5);
+  rotate: -1.2deg;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.album__card.is-turning-left {
+  animation: album-in-left 320ms ease-out;
+}
+
+.album__card.is-turning-right {
+  animation: album-in-right 320ms ease-out;
+}
+
+@keyframes album-in-left {
+  from { opacity: 0; translate: 40px 0; }
+}
+
+@keyframes album-in-right {
+  from { opacity: 0; translate: -40px 0; }
+}
+
+.album__photo {
+  display: block;
+  width: 100%;
+  height: min(58vh, 440px);
+  height: min(58dvh, 440px);
+  object-fit: contain;
+  border-radius: 2px;
+  background: #efe7d8;
+  pointer-events: none;
+}
+
+.album__photo[hidden] {
+  display: none;
+}
+
+.album__caption {
+  min-height: 1.2em;
+  margin: 10px 0 2px;
+  font-family: var(--font-hand);
+  font-size: clamp(1.6rem, 6vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.album__secret {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 12px;
+  min-height: min(48vh, 360px);
+  min-height: min(48dvh, 360px);
+  padding: 24px 18px;
+  border-radius: 4px;
+  background:
+    radial-gradient(circle at 50% 30%, rgb(255 255 255 / 0.35), transparent 60%),
+    var(--kraft);
+}
+
+.album__secret[hidden] {
+  display: none;
+}
+
+.album__secret-title {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: clamp(2.2rem, 8vw, 2.8rem);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.album__secret-text {
+  max-width: 28ch;
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.album__secret .btn[hidden] {
+  display: none;
+}
+
+.album__nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.album__arrow {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 4px 0 rgb(0 0 0 / 0.25);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.album__arrow svg {
+  width: 24px;
+  height: 24px;
+}
+
+.album__arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.album__count {
+  margin: 0;
+  font-weight: 700;
+  color: var(--snow);
+}
+
+.album__close {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+/* ---------- The snow globe up close ---------- */
+
+.globe-view {
+  width: min(100vw - 24px, 420px);
+  text-align: center;
+}
+
+.globe-view__svg {
+  display: block;
+  width: min(86vw, 380px, 56vh);
+  width: min(86vw, 380px, 56dvh);
+  margin: 0 auto;
+  cursor: pointer;
+}
+
+.globe-view__body {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.globe-view__svg.is-shaken .globe-view__body {
+  animation: globe-shake 700ms ease-in-out;
+}
+
+@keyframes globe-shake {
+  15% { transform: rotate(-9deg) translateX(-8px); }
+  35% { transform: rotate(8deg) translateX(8px); }
+  55% { transform: rotate(-6deg) translateX(-5px); }
+  75% { transform: rotate(3deg); }
+}
+
+.flake {
+  animation: flake-fall var(--d, 7s) linear var(--delay, 0s) infinite;
+}
+
+.globe-view__svg.is-shaken .flake {
+  animation:
+    flake-swirl 1.4s cubic-bezier(0.2, 0.7, 0.3, 1) both,
+    flake-fall var(--d, 7s) linear 1.4s infinite;
+}
+
+@keyframes flake-fall {
+  from { transform: translate(0, -60px); }
+  50% { transform: translate(8px, 90px); }
+  to { transform: translate(-4px, 240px); }
+}
+
+@keyframes flake-swirl {
+  0% { transform: translate(0, 200px); }
+  35% { transform: translate(var(--sx), var(--sy)); }
+  100% { transform: translate(0, -60px); }
+}
+
+.globe-view__plaque {
+  font-family: var(--font-hand);
+  font-size: 22px;
+  font-weight: 700;
+  fill: #5a2a12;
+}
+
+.globe-view__caption {
+  min-height: 1.1em;
+  margin: 8px 0 12px;
+  font-family: var(--font-hand);
+  font-size: clamp(1.6rem, 6vw, 2rem);
+  font-weight: 700;
+  color: var(--snow);
+}
+
+.globe-view__actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* ---------- The secret letter's video ---------- */
+
+.note__video {
+  display: block;
+  width: 100%;
+  max-height: 46vh;
+  max-height: 46dvh;
+  margin: 0 0 1.2rem;
+  border-radius: 8px;
+  background: #000;
+}
+
+.note__video[hidden] {
+  display: none;
+}
+
+/* ---------- Landscape phones: album and snow globe side by side ---------- */
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .album {
+    width: min(100vw - 24px, 760px);
+  }
+
+  .album[open] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 1fr auto;
+    align-items: center;
+    column-gap: 18px;
+  }
+
+  .album__card {
+    grid-row: 1 / span 2;
+    padding: 10px 10px 6px;
+  }
+
+  .album__photo {
+    height: calc(100vh - 116px);
+    height: calc(100dvh - 116px);
+  }
+
+  .album__secret {
+    min-height: calc(100vh - 116px);
+    min-height: calc(100dvh - 116px);
+    padding: 14px;
+  }
+
+  .album__caption {
+    margin-top: 6px;
+    font-size: 1.5rem;
+  }
+
+  .album__nav {
+    flex-direction: column;
+    margin-top: 0;
+  }
+
+  .album__close {
+    margin-top: 0;
+  }
+
+  .globe-view {
+    width: auto;
+  }
+
+  .globe-view[open] {
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-rows: 1fr auto;
+    align-items: center;
+    column-gap: 22px;
+  }
+
+  .globe-view__svg {
+    grid-row: 1 / span 2;
+    width: calc((100vh - 48px) * 360 / 430);
+    width: calc((100dvh - 48px) * 360 / 430);
+  }
+
+  .globe-view__caption {
+    align-self: end;
+    margin: 0 0 12px;
+  }
+
+  .globe-view__actions {
+    flex-direction: column;
+    align-self: start;
+  }
+}
+
+/* ==========================================================================
+   The new HUD pills: presents unwrapped, runaways caught, sound
+   ========================================================================== */
+
+.room-hud__tools {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+.hud-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  padding: 5px 10px 5px 7px;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--snow);
+  background: rgb(0 0 0 / 0.35);
+}
+
+.hud-pill svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.hud-pill.is-complete {
+  color: #2a1a10;
+  background: var(--gold);
+}
+
+.hud-pill.is-bumped {
+  animation: pill-bump 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes pill-bump {
+  40% { transform: scale(1.25); }
+}
+
+/* ==========================================================================
+   Runaway gingerbread cookies
+   ========================================================================== */
+
+.runaway__body {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: runaway-wiggle 3.2s ease-in-out infinite;
+}
+
+.runaway:nth-of-type(2n) .runaway__body {
+  animation-delay: -1.4s;
+}
+
+@keyframes runaway-wiggle {
+  0%, 70%, 100% { transform: rotate(0); }
+  76% { transform: rotate(-9deg); }
+  84% { transform: rotate(8deg); }
+  92% { transform: rotate(-3deg); }
+}
+
+.runaway.is-caught .runaway__body {
+  animation: runaway-caught 850ms cubic-bezier(0.3, 0.7, 0.4, 1) forwards;
+}
+
+@keyframes runaway-caught {
+  0% { transform: translateY(0) rotate(0) scale(1); }
+  35% { transform: translateY(-60px) rotate(200deg) scale(1.2); }
+  100% { transform: translateY(-140px) rotate(540deg) scale(0); opacity: 0; }
+}
+
+.runaway-hit {
+  cursor: pointer;
+  outline: none;
+}
+
+.runaway-hit:focus-visible {
+  stroke: var(--gold);
+  stroke-width: 4;
+}
+
+/* back home on the mantel */
+.r-lineup {
+  display: none;
+}
+
+.is-lineup .r-lineup {
+  display: inline;
+}
+
+.r-lineup__cookie {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.is-lineup-new .r-lineup__cookie {
+  animation: lineup-hop 600ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--i) * 120ms) both;
+}
+
+@keyframes lineup-hop {
+  from { transform: translateY(-120px) scale(0.4); opacity: 0; }
+}
+
+/* ==========================================================================
+   A room that reacts
+   ========================================================================== */
+
+/* the lamp: evening light when it's off */
+.r-night {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 1.2s ease, visibility 0s linear 1.2s;
+}
+
+.is-night .r-night {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1.2s ease, visibility 0s;
+}
+
+.r-lamp__glow {
+  transition: opacity 600ms ease;
+}
+
+.is-night .r-lamp__glow {
+  opacity: 0;
+}
+
+.r-lampshade {
+  transition: fill 600ms ease;
+}
+
+.is-night .r-lampshade {
+  fill: #b9a98a;
+}
+
+/* Santa's sleigh across the window */
+.r-sleigh {
+  visibility: hidden;
+  transform: translate(40px, 300px);
+}
+
+.r-sleigh.is-flying {
+  visibility: visible;
+  animation: sleigh-fly 4.2s linear forwards;
+}
+
+@keyframes sleigh-fly {
+  from { transform: translate(30px, 300px) rotate(-10deg); }
+  to { transform: translate(340px, 170px) rotate(-10deg); }
+}
+
+.r-sleigh__spark {
+  animation: r-twinkle 0.6s ease-in-out calc(var(--k) * -0.15s) infinite;
+}
+
+/* the fire roars when poked */
+.r-flames {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition: transform 400ms ease;
+}
+
+.r-fireplace.is-roaring .r-flames,
+.is-roaring-night .r-night .r-flames {
+  transform: scale(1.35, 1.5);
+}
+
+.r-spark {
+  animation: spark-rise var(--d, 1s) ease-out forwards;
+}
+
+@keyframes spark-rise {
+  from { transform: translate(0, 0); opacity: 1; }
+  to { transform: translate(var(--dx), var(--dy)); opacity: 0; }
+}
+
+/* ornaments swing when played */
+.r-ornament__swing {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+}
+
+.r-ornament.is-ringing .r-ornament__swing {
+  animation: ornament-swing 900ms ease-out;
+}
+
+@keyframes ornament-swing {
+  20% { transform: rotate(-18deg); }
+  45% { transform: rotate(12deg); }
+  70% { transform: rotate(-6deg); }
+}
+
+/* the music box: little notes float up while music plays */
+.r-musicbox__notes {
+  display: none;
+}
+
+.is-music-on .r-musicbox__notes {
+  display: inline;
+}
+
+.r-musicbox__note {
+  animation: note-float 2.4s ease-out calc(var(--n) * 1.2s) infinite;
+}
+
+@keyframes note-float {
+  0% { transform: translate(0, 10px); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translate(6px, -26px); opacity: 0; }
+}
+
+/* names on the stockings */
+.r-stocking__name {
+  font-family: var(--font-hand);
+  font-size: 17px;
+  font-weight: 700;
+  fill: #9b2639;
+  pointer-events: none;
+}
+
+/* the certificate on the wall */
+.r-certificate {
+  display: none;
+}
+
+.is-certified .r-certificate {
+  display: inline;
+}
+
+.r-certificate__body {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+}
+
+.is-certifying .r-certificate__body {
+  animation: cert-in 900ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes cert-in {
+  from { transform: translateY(-40px) scale(0.3); opacity: 0; }
+}
+
+/* ==========================================================================
+   The front door (start of each visit)
+   ========================================================================== */
+
+.door-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  overflow: hidden;
+  background: #071422;
+}
+
+.door-screen[hidden] {
+  display: none;
+}
+
+.door-scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.door-hit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.door-hit:focus-visible {
+  outline: none;
+}
+
+.door-hit:focus-visible .door-hint {
+  outline: 3px solid var(--gold);
+  outline-offset: 3px;
+}
+
+.door-hint {
+  position: absolute;
+  left: 50%;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  padding: 11px 22px;
+  border-radius: 999px;
+  font: 700 1.1rem/1 var(--font-display);
+  color: var(--snow);
+  background: rgb(0 0 0 / 0.55);
+  transform: translateX(-50%);
+  animation: door-hint-bob 1.8s ease-in-out infinite;
+}
+
+.is-knocking .door-hint {
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+@keyframes door-hint-bob {
+  50% { transform: translate(-50%, -6px); }
+}
+
+.door-greeting {
+  font-family: var(--font-hand);
+  font-size: 58px;
+  font-weight: 700;
+  fill: #fff6e0;
+  paint-order: stroke;
+  stroke: rgb(40 10 10 / 0.35);
+  stroke-width: 6px;
+}
+
+.door-mat {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 800;
+  fill: #5a3414;
+}
+
+.d-snow {
+  animation: d-snow var(--d, 8s) linear var(--delay, 0s) infinite;
+}
+
+@keyframes d-snow {
+  from { transform: translate(0, 0); }
+  to { transform: translate(var(--drift, 0), 1050px); }
+}
+
+.d-lantern-glow {
+  animation: r-twinkle 3.2s ease-in-out infinite;
+}
+
+/* knock, knock */
+.door-panel {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.is-knocking .door-panel {
+  animation: door-knock 520ms ease-in-out;
+}
+
+@keyframes door-knock {
+  0%, 40%, 100% { transform: none; }
+  6% { transform: translateX(4px); }
+  14% { transform: translateX(-3px); }
+  46% { transform: translateX(4px); }
+  54% { transform: translateX(-3px); }
+}
+
+.door-knock-word {
+  opacity: 0;
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 800;
+  fill: #fff6e0;
+  paint-order: stroke;
+  stroke: #5a2020;
+  stroke-width: 6px;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.is-knocking .door-knock-word {
+  animation: knock-word 800ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--k) * 240ms) both;
+}
+
+@keyframes knock-word {
+  0% { opacity: 0; transform: scale(0.4) rotate(-10deg); }
+  30% { opacity: 1; transform: scale(1.1) rotate(4deg); }
+  80% { opacity: 1; transform: scale(1) rotate(0); }
+  100% { opacity: 0; transform: scale(1) translateY(-10px); }
+}
+
+/* the door swings open (a 3D copy of the drawn door takes over) */
+.is-opening .door-panel {
+  visibility: hidden;
+}
+
+.door-flap {
+  position: fixed;
+  transform-origin: 0% 50%;
+  transform: perspective(1100px) rotateY(0deg);
+  transition: transform 950ms cubic-bezier(0.55, 0, 0.3, 1), filter 950ms ease;
+  pointer-events: none;
+}
+
+.door-flap.is-open {
+  transform: perspective(1100px) rotateY(82deg);
+  filter: brightness(0.55);
+}
+
+/* walk in */
+.door-scene {
+  transition: transform 1150ms cubic-bezier(0.55, 0, 0.8, 0.2);
+}
+
+.is-entering .door-scene {
+  transform-origin: var(--ox, 50%) var(--oy, 50%);
+  transform: scale(4.5);
+}
+
+.door-screen.is-entering {
+  opacity: 0;
+  transition: opacity 600ms ease 550ms;
+}
+
+.is-entering .door-flap {
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+
+/* ==========================================================================
+   The grand finale: snow indoors and a banner
+   ========================================================================== */
+
+.indoor-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  overflow: hidden;
+  pointer-events: none;
+  transition: opacity 2s ease;
+}
+
+.indoor-snow[hidden] {
+  display: none;
+}
+
+.indoor-snow.is-fading {
+  opacity: 0;
+}
+
+.indoor-snow span {
+  position: absolute;
+  top: -12px;
+  width: var(--s, 6px);
+  height: var(--s, 6px);
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.9;
+  animation: indoor-fall var(--d, 7s) linear var(--delay, 0s) infinite;
+}
+
+@keyframes indoor-fall {
+  from { transform: translate(0, 0); }
+  to { transform: translate(var(--drift, 0), 105vh); }
+}
+
+.finale-banner {
+  position: fixed;
+  left: 50%;
+  top: 22%;
+  z-index: 31;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  padding: 18px 30px 20px;
+  border-radius: 18px;
+  text-align: center;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 0 0 4px var(--gold), 0 24px 60px rgb(0 0 0 / 0.5);
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: banner-in 900ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.finale-banner[hidden] {
+  display: none;
+}
+
+.finale-banner.is-leaving {
+  opacity: 0;
+  transform: translate(-50%, -20px);
+  transition: opacity 700ms ease, transform 700ms ease;
+}
+
+.finale-banner__line {
+  margin: 0;
+  font-size: clamp(1.1rem, 4vw, 1.4rem);
+  font-weight: 700;
+}
+
+.finale-banner__name {
+  margin: 0;
+  font-family: var(--font-hand);
+  font-size: clamp(2.6rem, 11vw, 4rem);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--cranberry-dark);
+}
+
+@keyframes banner-in {
+  from { opacity: 0; transform: translate(-50%, 30px) scale(0.7); }
+}
+
+/* ==========================================================================
+   The certificate
+   ========================================================================== */
+
+.certificate {
+  width: min(100vw - 24px, 460px);
+  max-width: none;
+}
+
+.certificate__paper {
+  position: relative;
+  padding: 26px 22px 20px;
+  border-radius: 6px;
+  text-align: center;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 50% 0%, rgb(255 255 255 / 0.7), transparent 60%),
+    #fbf6ea;
+  box-shadow: inset 0 0 0 6px #fbf6ea, inset 0 0 0 8px var(--gold), inset 0 0 0 12px #fbf6ea, inset 0 0 0 13px var(--cranberry),
+    0 24px 60px rgb(0 0 0 / 0.5);
+}
+
+.certificate__kicker {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--cranberry-dark);
+}
+
+.certificate__title {
+  margin: 2px 0 10px;
+  font-size: clamp(1.6rem, 7vw, 2.1rem);
+  font-weight: 800;
+  line-height: 1.05;
+  color: #9b2639;
+  text-wrap: balance;
+}
+
+.certificate__awarded {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.certificate__name {
+  margin: 0 0 4px;
+  font-family: var(--font-hand);
+  font-size: clamp(2.6rem, 12vw, 3.4rem);
+  font-weight: 700;
+  line-height: 1;
+}
+
+.certificate__text {
+  max-width: 30ch;
+  margin: 0 auto 12px;
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+.certificate__steps {
+  display: grid;
+  gap: 4px;
+  max-width: 300px;
+  margin: 0 auto 10px;
+  padding: 0;
+  list-style: none;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.certificate__steps li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 3px 0;
+  border-bottom: 1px dashed rgb(46 30 18 / 0.2);
+}
+
+.certificate__stars {
+  letter-spacing: 2px;
+  color: #d4952a;
+  white-space: nowrap;
+}
+
+.certificate__runaways {
+  margin: 6px 0 14px;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.certificate__signatures {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: 8px;
+}
+
+.certificate__sig {
+  display: grid;
+  gap: 2px;
+  font-size: 0.8rem;
+}
+
+.certificate__sig strong {
+  font-family: var(--font-hand);
+  font-size: 1.6rem;
+  line-height: 1;
+  border-bottom: 1.5px solid var(--ink);
+}
+
+.certificate__seal {
+  width: 64px;
+  height: 64px;
+}
+
+.certificate__actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+/* ==========================================================================
+   Notes: best stars, play again, send a hug
+   ========================================================================== */
+
+.note__stars {
+  margin: -0.8rem 0 1.2rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.note__stars span {
+  letter-spacing: 2px;
+  color: #d4952a;
+}
+
+.note__stars[hidden] {
+  display: none;
+}
+
+.note__actions {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.note .btn--quiet {
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px rgb(46 30 18 / 0.25);
+}
+
+.note__ps {
+  margin: -0.8rem 0 1.4rem;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* Landscape phones: the certificate scrolls if it must */
+@media (orientation: landscape) and (max-height: 500px) {
+  .certificate[open] {
+    max-height: calc(100dvh - 16px);
+    overflow-y: auto;
+  }
+}

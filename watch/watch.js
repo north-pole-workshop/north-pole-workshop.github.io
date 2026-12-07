@@ -7,7 +7,11 @@
 // ==========================================================================
 
 import { config } from "../js/config.js";
-import { burstFrom } from "../js/confetti.js";
+import { burstFrom, burst } from "../js/confetti.js";
+import { configureAudio, sfx, setSound, onSoundChange, soundSettings } from "../js/audio.js";
+
+// The laptop plays sound effects for her big moments (off until someone switches it on)
+configureAudio({ key: "secret-santa-watch-sound", defaults: { sound: false, music: false }, allowMusic: false });
 
 const BUFFER_MS = 300;          // small delay that smooths out network hiccups
 const QUIET_AFTER_MS = 20000;   // between pages this long = she's probably gone
@@ -37,6 +41,7 @@ let retries = 0;
 let retryTimer = null;
 let quietTimer = null;
 const unwrapped = new Set();
+let runaways = 0;
 
 // ==========================================================================
 //  Status and messages
@@ -141,7 +146,8 @@ function renderShelf() {
   const total = config.presents.length;
   const done = config.presents.filter((p) => unwrapped.has(p.id)).length;
   $("tally-text").textContent =
-    done === total ? `All ${total} presents unwrapped!` : `${done} of ${total} presents unwrapped`;
+    (done === total ? `All ${total} presents unwrapped!` : `${done} of ${total} presents unwrapped`) +
+    (runaways ? `, ${runaways} runaway cookie${runaways === 1 ? "" : "s"} caught` : "");
 }
 
 // ==========================================================================
@@ -154,21 +160,121 @@ function onHerEvent(tag, data = {}) {
       if (Array.isArray(data.unwrapped)) {
         unwrapped.clear();
         data.unwrapped.forEach((id) => unwrapped.add(id));
+        if (typeof data.runaways === "number") runaways = data.runaways;
         renderShelf();
       }
-      if (data.kind === "hub") {
-        setNow("She's looking at", "her presents");
-        addToFeed("Looking at her presents");
+      if (data.kind === "door") {
+        setNow("She's at", "the front door");
+        addToFeed("Standing at the front door");
+      } else if (data.kind === "hub") {
+        setNow("She's looking around", data.page ?? "the living room");
+        addToFeed(`Looking around ${data.page ?? "the living room"}`);
       } else {
         setNow("She's playing", data.page);
         addToFeed(`Playing ${data.page}`);
       }
       break;
 
+    case "found":
+      setNow("She found", data.title);
+      addToFeed(`Found ${data.title} ${data.spot}!`, { big: true });
+      burstFrom(device, 90);
+      sfx("pop");
+      break;
+
+    case "album":
+      setNow("She's looking at", "the photo album");
+      addToFeed("Looking through the photo album");
+      break;
+
+    case "globe":
+      setNow("She's shaking", "the snow globe");
+      addToFeed("Shaking the snow globe");
+      break;
+
+    case "secret":
+      setNow("She found", "the secret!");
+      addToFeed("Found a secret envelope behind the picture frame!", { big: true });
+      burstFrom(device, 160);
+      sfx("sparkle");
+      break;
+
+    case "letter":
+      setNow("She's reading", "the secret message");
+      addToFeed("Reading the secret message");
+      break;
+
+    case "cat":
+      addToFeed(`Woke up ${config.catName ?? "the cat"}`);
+      sfx("mrrp");
+      break;
+
+    case "door":
+      if (data.step === "outside") {
+        setNow("She's at", "the front door");
+        addToFeed("Standing at the front door");
+      } else if (data.step === "knock") {
+        setNow("She's knocking", "on the door");
+        addToFeed("Knock, knock!");
+        sfx("knock");
+      } else if (data.step === "inside") {
+        setNow("She came", "inside!");
+        addToFeed("Came inside", { big: true });
+        sfx("bells");
+      }
+      break;
+
+    case "runaway":
+      setNow("She caught", "a runaway cookie");
+      addToFeed(`Caught a runaway gingerbread cookie (${data.count} of ${data.total})`);
+      runaways = data.count;
+      renderShelf();
+      sfx("squeak");
+      break;
+
+    case "runaways-done":
+      addToFeed("Caught all the runaway gingerbread cookies!", { big: true });
+      burstFrom(device, 160);
+      sfx("fanfare");
+      break;
+
+    case "lamp":
+      addToFeed(data.on ? "Switched the lamp back on" : "Switched off the lamp for cozy evening light");
+      break;
+
+    case "sleigh":
+      addToFeed("Spotted Santa's sleigh!");
+      sfx("bells");
+      break;
+
+    case "hug":
+      setNow("She sent you", "a big hug!");
+      addToFeed("Sent the family a hug", { big: true });
+      hugHearts();
+      sfx("hug");
+      break;
+
+    case "finale":
+      setNow("It's", "the grand finale!");
+      addToFeed("The grand finale! Snow is falling inside", { big: true });
+      burst(innerWidth / 2, innerHeight / 3, 220);
+      sfx("fanfare");
+      break;
+
+    case "certificate":
+      setNow("She's admiring", "her certificate");
+      addToFeed("Looking at her Master Gingerbread Baker certificate");
+      break;
+
+    case "certificate-saved":
+      addToFeed("Saved her certificate");
+      break;
+
     case "win":
       setNow("She won", data.title);
       addToFeed(`Won ${data.title}!`, { detail: data.message, big: true });
       burstFrom(device, 260);
+      sfx("fanfare");
       break;
 
     case "unwrap":
@@ -176,7 +282,11 @@ function onHerEvent(tag, data = {}) {
       renderShelf();
       setNow("She's unwrapping", data.title);
       addToFeed(`Unwrapped ${data.title}`, { big: true });
-      setTimeout(() => burstFrom(device, 260), 500);
+      sfx("rip");
+      setTimeout(() => {
+        burstFrom(device, 260);
+        sfx("chime");
+      }, 500);
       break;
 
     case "reveal":
@@ -387,6 +497,7 @@ function accept(conn) {
     // Newest page wins; an older connection still open is closed
     const previous = current;
     current = conn;
+    setCheerable(true);
     if (previous && previous !== conn) previous.close();
     clearTimeout(quietTimer);
     device.classList.remove("is-between");
@@ -401,6 +512,7 @@ function accept(conn) {
   conn.on("close", () => {
     if (conn !== current) return;
     current = null;
+    setCheerable(false);
     // Usually she's just moving to another page; keep the last frame up
     device.classList.add("is-between");
     setNow("She's moving to", "the next page");
@@ -415,8 +527,89 @@ function accept(conn) {
 }
 
 // ==========================================================================
-//  Laptop niceties: full screen, keep the screen awake
+//  Cheer her on: reactions and messages that pop up on her screen
 // ==========================================================================
+
+const cheer = $("cheer");
+
+function setCheerable(on) {
+  cheer.classList.toggle("is-off", !on);
+  $("cheer-hint").textContent = on
+    ? "Cheers pop up on her screen while she plays."
+    : `Cheers work once ${name} is on the site.`;
+}
+
+function sendToHer(text, button) {
+  if (!current?.open) return;
+  try {
+    current.send(text);
+  } catch {
+    return;
+  }
+  sfx("blip");
+  if (button) {
+    button.classList.remove("cheer__sent");
+    void button.offsetWidth;
+    button.classList.add("cheer__sent");
+  }
+}
+
+for (const button of cheer.querySelectorAll("[data-react]")) {
+  button.addEventListener("click", () => sendToHer(`R${button.dataset.react}`, button));
+}
+for (const button of cheer.querySelectorAll("[data-say]")) {
+  button.addEventListener("click", () => {
+    sendToHer(`M${button.dataset.say}`, button);
+    addToFeed(`You said: “${button.dataset.say}”`);
+  });
+}
+$("cheer-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const input = $("cheer-input");
+  const text = input.value.trim().slice(0, 60);
+  if (!text) return;
+  sendToHer(`M${text}`);
+  addToFeed(`You said: “${text}”`);
+  input.value = "";
+});
+
+function hugHearts() {
+  const layer = document.createElement("div");
+  layer.className = "hug-hearts";
+  for (let i = 0; i < 26; i++) {
+    const heart = document.createElement("span");
+    heart.textContent = "❤️";
+    heart.style.left = `${Math.random() * 100}%`;
+    heart.style.setProperty("--s", `${30 + Math.random() * 40}px`);
+    heart.style.setProperty("--d", `${2.4 + Math.random() * 1.6}s`);
+    heart.style.setProperty("--delay", `${Math.random() * 0.8}s`);
+    heart.style.setProperty("--drift", `${(Math.random() - 0.5) * 200}px`);
+    layer.append(heart);
+  }
+  const note = document.createElement("p");
+  note.className = "hug-note";
+  note.textContent = `A hug from ${name}!`;
+  document.body.append(layer, note);
+  setTimeout(() => {
+    layer.remove();
+    note.remove();
+  }, 4500);
+}
+
+// ==========================================================================
+//  Laptop niceties: sound, full screen, keep the screen awake
+// ==========================================================================
+
+const soundToggle = $("watch-sound");
+soundToggle.addEventListener("click", () => {
+  const on = !soundSettings().sound;
+  setSound(on);
+  if (on) sfx("chime");
+});
+onSoundChange(({ sound }) => {
+  soundToggle.textContent = sound ? "Sound on" : "Sound off";
+  soundToggle.setAttribute("aria-pressed", String(sound));
+});
 
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen?.();
@@ -425,6 +618,7 @@ function toggleFullscreen() {
 
 $("fullscreen").addEventListener("click", toggleFullscreen);
 document.addEventListener("keydown", (event) => {
+  if (event.target.closest?.("input, textarea")) return;
   if (event.key === "f" || event.key === "F") toggleFullscreen();
 });
 document.addEventListener("fullscreenchange", () => {
@@ -449,6 +643,7 @@ document.addEventListener("click", keepAwake, { once: true });
 
 renderShelf();
 renderFeed();
+setCheerable(false);
 keepAwake();
 
 if (!config.live?.enabled || !config.live.room) {

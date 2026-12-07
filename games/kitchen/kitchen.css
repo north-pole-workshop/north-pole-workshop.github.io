@@ -1,0 +1,276 @@
+/* ==========================================================================
+   Shared look for the baking games: the chef cat, the kitchen stage,
+   the progress meter and the controls under the stage.
+   ========================================================================== */
+
+.kitchen-page {
+  /* height used by everything except the stage; pages with extra controls raise it */
+  --chrome: 236px;
+}
+
+.kitchen {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  width: min(100% - 2 * var(--gutter), 640px);
+  margin: 0 auto;
+  padding: 8px 0 18px;
+}
+
+/* ---------- The chef cat and her speech bubble ---------- */
+
+.chef {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 560px;
+}
+
+.chef__face {
+  flex: none;
+  width: 70px;
+  height: 72px;
+  transform-origin: 50% 100%;
+}
+
+.chef.is-talking .chef__face {
+  animation: chef-bob 450ms ease-out;
+}
+
+@keyframes chef-bob {
+  30% { transform: translateY(-6px) rotate(-4deg); }
+  60% { transform: translateY(0) rotate(2deg); }
+}
+
+.chef__bubble {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  min-height: 54px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 6px 16px rgb(0 0 0 / 0.25);
+}
+
+.chef__bubble::before {
+  content: "";
+  position: absolute;
+  left: -9px;
+  top: 50%;
+  border: 9px solid transparent;
+  border-right-color: var(--paper);
+  border-left: 0;
+  transform: translateY(-50%);
+}
+
+.chef__text {
+  margin: 0;
+  font-size: clamp(1rem, 3.6vw, 1.15rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+/* moods: which eyes and mouth show */
+.chef__eyes,
+.chef__mouth,
+.chef__sweat {
+  display: none;
+}
+
+.chef__face[data-mood="neutral"] .chef__eyes--open,
+.chef__face[data-mood="neutral"] .chef__mouth--smile,
+.chef__face[data-mood="happy"] .chef__eyes--happy,
+.chef__face[data-mood="happy"] .chef__mouth--open,
+.chef__face[data-mood="wow"] .chef__eyes--wow,
+.chef__face[data-mood="wow"] .chef__mouth--open,
+.chef__face[data-mood="oops"] .chef__eyes--open,
+.chef__face[data-mood="oops"] .chef__mouth--oops,
+.chef__face[data-mood="oops"] .chef__sweat {
+  display: inline;
+}
+
+/* ---------- The stage ---------- */
+
+.kitchen-stage {
+  display: block;
+  width: min(100%, calc((100vh - var(--chrome)) * 600 / 640));
+  width: min(100%, calc((100dvh - var(--chrome)) * 600 / 640));
+  height: auto;
+  aspect-ratio: 600 / 640;
+  border-radius: 28px;
+  box-shadow: 0 18px 44px rgb(0 0 0 / 0.38);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.is-ready .kitchen-stage {
+  opacity: 1;
+}
+
+/* ---------- Progress meter ---------- */
+
+.kitchen-meter {
+  width: min(100%, 560px);
+  height: 14px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.12);
+  overflow: hidden;
+}
+
+.kitchen-meter span {
+  display: block;
+  width: calc(var(--p, 0) * 100%);
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--gold), #f6d27a);
+  transition: width 150ms linear;
+}
+
+/* ---------- Controls under the stage ---------- */
+
+.kitchen-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+}
+
+.kitchen-controls[hidden] {
+  display: none;
+}
+
+.tool-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  padding: 6px;
+  border: 0;
+  border-radius: 18px;
+  background: rgb(255 255 255 / 0.1);
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.15);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.tool-btn[aria-pressed="true"] {
+  background: rgb(226 167 58 / 0.25);
+  box-shadow: inset 0 0 0 3px var(--gold);
+}
+
+.tool-btn svg {
+  width: 100%;
+  height: 100%;
+}
+
+.btn--big {
+  min-height: 56px;
+  padding: 0.9rem 2rem;
+  font-size: 1.3rem;
+}
+
+/* ---------- Her photo, pinned in the kitchen ---------- */
+
+.polaroid__caption {
+  font-family: var(--font-hand);
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+
+/* ---------- Bits of motion shared by the games ---------- */
+
+.k-puff {
+  animation: k-puff 800ms ease-out forwards;
+}
+
+@keyframes k-puff {
+  from { opacity: 0.9; transform: scale(0.4); }
+  to { opacity: 0; transform: scale(1.6) translateY(-10px); }
+}
+
+.k-sparkle {
+  animation: k-sparkle 700ms ease-out forwards;
+}
+
+@keyframes k-sparkle {
+  from { opacity: 0; transform: scale(0.2) rotate(0deg); }
+  40% { opacity: 1; transform: scale(1.1) rotate(45deg); }
+  to { opacity: 0; transform: scale(0.6) rotate(90deg); }
+}
+
+.k-plop {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: k-plop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes k-plop {
+  from { transform: scale(0); }
+}
+
+.k-wiggle {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: k-wiggle 2.6s ease-in-out infinite;
+}
+
+@keyframes k-wiggle {
+  0%, 80%, 100% { transform: rotate(0); }
+  86% { transform: rotate(-6deg); }
+  92% { transform: rotate(5deg); }
+}
+
+.k-fade {
+  transition: opacity 500ms ease;
+}
+
+/* ---------- Landscape phones: chef on the left, stage on the right ---------- */
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .kitchen {
+    grid-template-columns: minmax(180px, 260px) auto;
+    grid-auto-flow: dense;
+    column-gap: 24px;
+    align-items: center;
+    width: min(100% - 2 * var(--gutter), 920px);
+    padding: 4px 0 10px;
+  }
+
+  .kitchen > * {
+    grid-column: 1;
+  }
+
+  .kitchen .kitchen-stage {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+    width: auto;
+    height: calc(100vh - 84px);
+    height: calc(100dvh - 84px);
+  }
+
+  .chef {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .chef__bubble::before {
+    left: 24px;
+    top: -9px;
+    border: 9px solid transparent;
+    border-bottom-color: var(--paper);
+    border-top: 0;
+    transform: none;
+  }
+}

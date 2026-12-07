@@ -24,6 +24,7 @@
       <span id="status-text">Starting up</span>
     </p>
     <h1 id="watch-title">Watching the quest</h1>
+    <button class="btn btn--quiet btn--small" id="watch-sound" type="button" aria-pressed="false">Sound off</button>
     <button class="btn btn--quiet btn--small" id="fullscreen" type="button">Full screen</button>
   </header>
 
@@ -53,6 +54,28 @@
       <section class="tally">
         <ul class="mini-shelf" id="mini-shelf"></ul>
         <p class="tally__text" id="tally-text"></p>
+      </section>
+
+      <section class="cheer" id="cheer" aria-labelledby="cheer-title">
+        <h2 id="cheer-title">Cheer her on</h2>
+        <div class="cheer__reactions">
+          <button type="button" data-react="❤️" aria-label="Send a heart">❤️</button>
+          <button type="button" data-react="👏" aria-label="Send applause">👏</button>
+          <button type="button" data-react="😂" aria-label="Send a laugh">😂</button>
+          <button type="button" data-react="🎉" aria-label="Send a party popper">🎉</button>
+          <button type="button" data-react="😮" aria-label="Send a wow">😮</button>
+        </div>
+        <div class="cheer__phrases">
+          <button type="button" data-say="You can do it!">You can do it!</button>
+          <button type="button" data-say="So close!">So close!</button>
+          <button type="button" data-say="Wow, amazing!">Wow, amazing!</button>
+          <button type="button" data-say="We love you!">We love you!</button>
+        </div>
+        <form class="cheer__form" id="cheer-form">
+          <input id="cheer-input" type="text" maxlength="60" autocomplete="off" placeholder="Type a message for her" aria-label="Message for her">
+          <button class="btn btn--small" type="submit">Send</button>
+        </form>
+        <p class="cheer__hint" id="cheer-hint">Cheers pop up on her screen while she plays.</p>
       </section>
 
       <section class="story">

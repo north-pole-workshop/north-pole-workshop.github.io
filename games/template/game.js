@@ -10,7 +10,7 @@
 
 import { setupGame } from "../../js/game-kit.js";
 
-const GAME_ID = "present-2";
+const GAME_ID = "my-game"; // change to your present's id
 const game = setupGame(GAME_ID);
 
 // ---- Demo game: tap the present 10 times ----

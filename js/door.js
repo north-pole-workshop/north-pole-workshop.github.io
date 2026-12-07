@@ -1,0 +1,119 @@
+// ==========================================================================
+//  The front door. At the start of each visit she arrives outside the house,
+//  knocks, and the door swings open into the living room. Her first tap
+//  also switches the sound on (browsers need a tap before playing sound).
+//
+//  Not shown when she comes back from a game. Add ?door to the address to
+//  see it again while testing.
+// ==========================================================================
+
+import { config } from "./config.js";
+import { sfx, buzz } from "./audio.js";
+import { liveEvent, setLivePage } from "./live.js";
+
+const ENTERED_KEY = "secret-santa-entered";
+
+export function doorNeeded({ force = false, returning = false } = {}) {
+  if (force) return true;
+  if (returning) return false;
+  try {
+    return sessionStorage.getItem(ENTERED_KEY) !== "1";
+  } catch {
+    return true;
+  }
+}
+
+export function showDoor(onEntered) {
+  const $ = (id) => document.getElementById(id);
+  const screen = $("door-screen");
+  const hit = $("door-hit");
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let busy = false;
+
+  // Fill a tall phone screen; show the whole scene on wide screens
+  const sceneSvg = screen.querySelector(".door-scene");
+  const fit = () => sceneSvg.setAttribute("preserveAspectRatio", innerWidth > innerHeight * 0.85 ? "xMidYMid meet" : "xMidYMid slice");
+  fit();
+  addEventListener("resize", fit);
+
+  $("door-name").textContent = `${config.recipientName}!`;
+  $("door-mat-text").textContent = `Welcome, ${config.recipientName}`;
+  screen.hidden = false;
+  document.fonts?.ready.then(() => {
+    squeeze($("door-name"), 420);
+    squeeze($("door-mat-text"), 196);
+  });
+  hit.focus({ preventScroll: true });
+  setLivePage({ kind: "door" });
+  liveEvent("door", { step: "outside" });
+
+  hit.addEventListener("click", async () => {
+    if (busy) return;
+    busy = true;
+    screen.classList.add("is-knocking");
+    sfx("knock");
+    buzz([20, 220, 20]);
+    liveEvent("door", { step: "knock" });
+    await wait(reducedMotion ? 300 : 950);
+    await open();
+  });
+
+  async function open() {
+    const panel = $("door-panel");
+    if (!reducedMotion) {
+      // a real 3D door, laid exactly over the drawn one
+      const box = panel.getBoundingClientRect();
+      const bb = panel.getBBox();
+      const flap = document.createElement("div");
+      flap.className = "door-flap";
+      Object.assign(flap.style, {
+        left: `${box.left}px`,
+        top: `${box.top}px`,
+        width: `${box.width}px`,
+        height: `${box.height}px`,
+      });
+      flap.innerHTML = `<svg viewBox="${bb.x} ${bb.y} ${bb.width} ${bb.height}" preserveAspectRatio="none" width="100%" height="100%" aria-hidden="true">${panel.innerHTML}</svg>`;
+      screen.append(flap);
+      screen.classList.add("is-opening");
+      void flap.offsetWidth;
+      flap.classList.add("is-open");
+    }
+    sfx("door");
+    await wait(reducedMotion ? 100 : 1000);
+
+    // walk in
+    const doorway = $("door-inside").getBoundingClientRect();
+    screen.style.setProperty("--ox", `${doorway.left + doorway.width / 2}px`);
+    screen.style.setProperty("--oy", `${doorway.top + doorway.height / 2}px`);
+    screen.classList.add("is-entering");
+    try {
+      sessionStorage.setItem(ENTERED_KEY, "1");
+    } catch {
+      // fine
+    }
+    setLivePage({ kind: "hub" });
+    liveEvent("door", { step: "inside" });
+    await wait(reducedMotion ? 300 : 1150);
+    screen.hidden = true;
+    removeEventListener("resize", fit);
+    screen.querySelector(".door-flap")?.remove();
+    screen.classList.remove("is-knocking", "is-opening", "is-entering");
+    onEntered();
+  }
+}
+
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function squeeze(text, max) {
+  text.removeAttribute("textLength");
+  try {
+    if (text.getComputedTextLength() > max) {
+      text.setAttribute("textLength", String(max));
+      text.setAttribute("lengthAdjust", "spacingAndGlyphs");
+    }
+  } catch {
+    // not rendered
+  }
+}

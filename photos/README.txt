@@ -1,0 +1,33 @@
+PUT HER PHOTOS IN THIS FOLDER
+=============================
+
+Name each photo like this, and it shows up in the right place by itself.
+Captions (and different file names, if you prefer) are set in js/config.js
+under "photos".
+
+In the living room (tapping any of them opens the photo album):
+  wall.jpg       the big framed photo above the couch (landscape works best)
+  mantel.jpg     the little frame on the mantel
+  globe.jpg      inside the snow globe on the windowsill (a face close-up looks great)
+
+In the baking games (pinned in the kitchen, and shown when she wins):
+  mix.jpg        Mix the dough
+  roll.jpg       Roll and cut
+  bake.jpg       Bake
+  decorate.jpg   Decorate
+
+Extra photos for the album only:
+  album-1.jpg, album-2.jpg, album-3.jpg   (add more in js/config.js)
+
+Optional video for the secret behind the frame:
+  message.mp4    then set  video: "photos/message.mp4"  in js/config.js
+
+Tips
+- Any photo that's missing just shows a painted winter scene.
+- Open the site with ?dev in the address to see which file each empty spot wants.
+- Keep photos around 1200 px wide and under ~500 KB so they load fast on her
+  phone. Most phones' "share" or "export" options do this.
+- Keep a video short (under a minute) and small (under ~25 MB).
+- .jpg, .png and .webp all work; change the name in js/config.js if it's not .jpg.
+- If a photo shows up sideways, rotate it in a photo app and save it again.
+- The repository is public, so anyone who finds it can see these photos.

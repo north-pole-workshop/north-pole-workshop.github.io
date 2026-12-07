@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bake</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0d2620">
+  <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+  <link rel="preload" href="../../assets/fonts/grandstander.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../kitchen/kitchen.css">
+  <style>
+    .kitchen-page { --chrome: 308px; }
+    .oven-temp { font-family: var(--font-display); font-size: 24px; font-weight: 800; fill: #ffb35c; text-anchor: middle; }
+    .stage-label {
+      font-family: var(--font-display); font-size: 21px; font-weight: 700; fill: #fff; text-anchor: middle;
+      stroke: rgb(40 20 8 / 0.55); stroke-width: 5px; paint-order: stroke;
+    }
+    .gauge-label { font-family: var(--font-display); font-size: 15px; font-weight: 700; fill: #fff; text-anchor: middle; }
+    .oven-glow { animation: oven-glow 1.6s ease-in-out infinite alternate; }
+    @keyframes oven-glow { from { opacity: 0.75; } to { opacity: 1; } }
+    .oven-off .oven-glow { animation: none; opacity: 0.15; transition: opacity 400ms ease; }
+    .cookies-hop { transform-box: fill-box; transform-origin: 50% 100%; animation: cookies-hop 500ms ease-out; }
+    @keyframes cookies-hop { 40% { transform: translateY(-10px); } }
+    .bake-cookie { cursor: grab; }
+    .bake-cookie.is-done { cursor: default; pointer-events: none; }
+    .scene-in { animation: scene-in 450ms ease both; }
+    @keyframes scene-in { from { opacity: 0; } }
+  </style>
+</head>
+<body class="game-page kitchen-page">
+  <header class="game-bar">
+    <a class="btn btn--quiet btn--small" href="../../" data-back aria-label="Back to the living room">Back</a>
+    <h1 class="game-title">Bake</h1>
+    <p class="game-stat" data-step></p>
+  </header>
+
+  <main class="kitchen">
+    <div id="chef"></div>
+
+    <svg class="kitchen-stage" id="stage" viewBox="0 0 600 640" aria-label="The oven, and later a cooling rack">
+      <!-- ===== The oven ===== -->
+      <g id="oven-scene">
+        <rect width="600" height="640" fill="url(#k-tile)"/>
+        <rect y="548" width="600" height="92" fill="url(#k-wood)"/>
+        <rect y="548" width="600" height="6" fill="#000" opacity="0.2"/>
+
+        <rect x="92" y="102" width="428" height="452" rx="30" fill="#000" opacity="0.22"/>
+        <rect x="86" y="92" width="428" height="452" rx="30" fill="#b8283f"/>
+        <path d="M 116 92 H 484 Q 514 92 514 122 V 178 H 86 V 122 Q 86 92 116 92 Z" fill="#9c2134"/>
+        <g fill="#f3ead8">
+          <circle cx="146" cy="135" r="18"/><circle cx="202" cy="135" r="18"/>
+          <circle cx="398" cy="135" r="18"/><circle cx="454" cy="135" r="18"/>
+        </g>
+        <g stroke="#9c2134" stroke-width="4" stroke-linecap="round">
+          <path d="M 146 135 L 146 121"/><path d="M 202 135 L 212 124"/><path d="M 398 135 L 388 124"/><path d="M 454 135 L 454 121"/>
+        </g>
+        <rect x="248" y="114" width="104" height="42" rx="10" fill="#1b0f0b"/>
+        <text class="oven-temp" x="300" y="144">180°</text>
+
+        <rect x="116" y="196" width="368" height="324" rx="22" fill="#a52437"/>
+        <rect x="170" y="210" width="260" height="16" rx="8" fill="#f3ead8"/>
+        <rect x="186" y="204" width="10" height="16" rx="3" fill="#d9ccb3"/><rect x="404" y="204" width="10" height="16" rx="3" fill="#d9ccb3"/>
+
+        <rect x="156" y="246" width="288" height="236" rx="16" fill="#1b0f0b"/>
+        <g id="glow-wrap"><rect class="oven-glow" x="164" y="254" width="272" height="220" rx="12" fill="url(#k-oven-glow)"/></g>
+        <path d="M 172 430 H 428" stroke="#5b3424" stroke-width="3"/>
+        <path d="M 184 396 H 416 L 440 462 H 160 Z" fill="#4b5058"/>
+        <path d="M 184 396 H 416 L 422 408 H 178 Z" fill="#6c727b"/>
+        <g id="oven-cookies" style="--gold: 0; --burn: 0"></g>
+        <rect x="156" y="246" width="288" height="236" rx="16" fill="url(#k-shine)" opacity="0.25"/>
+
+        <rect x="118" y="540" width="40" height="12" rx="4" fill="#3b2314"/><rect x="442" y="540" width="40" height="12" rx="4" fill="#3b2314"/>
+
+        <g id="photo-spot"></g>
+
+        <!-- doneness gauge -->
+        <g transform="translate(300 596)">
+          <rect x="-222" y="-16" width="444" height="32" rx="16" fill="#1b0f0b" opacity="0.5"/>
+          <rect x="-220" y="-14" width="242" height="28" rx="14" fill="#f3d9ad"/>
+          <rect x="22" y="-14" width="88" height="28" fill="#e2a73a"/>
+          <path d="M 110 -14 H 206 Q 220 -14 220 0 Q 220 14 206 14 H 110 Z" fill="#6b3a1a"/>
+          <rect x="22" y="-14" width="88" height="28" fill="none" stroke="#fff" stroke-width="3"/>
+          <text class="gauge-label" x="66" y="-24">golden</text>
+          <g id="needle" transform="translate(-220 0)">
+            <path d="M 0 -20 L 10 -34 L -10 -34 Z" fill="#fff"/>
+            <rect x="-3" y="-18" width="6" height="36" rx="3" fill="#fff"/>
+          </g>
+        </g>
+      </g>
+
+      <!-- ===== The cooling rack ===== -->
+      <g id="rack-scene" style="display: none">
+        <rect width="600" height="640" fill="url(#k-wood)"/>
+        <text class="stage-label" x="160" y="72">Baking tray</text>
+        <text class="stage-label" x="443" y="72">Cooling rack</text>
+        <rect x="32" y="96" width="262" height="476" rx="18" fill="#000" opacity="0.2"/>
+        <rect x="26" y="90" width="262" height="476" rx="18" fill="url(#k-metal)"/>
+        <rect x="38" y="102" width="238" height="452" rx="12" fill="none" stroke="#80868f" stroke-width="3"/>
+        <g id="rack-grid" stroke="#d0d4da" stroke-width="3"></g>
+        <rect x="312" y="90" width="262" height="476" rx="18" fill="none" stroke="#d9dde2" stroke-width="7"/>
+        <g id="slots"></g>
+        <g id="tray-cookies"></g>
+        <g id="spatula" opacity="0" pointer-events="none"></g>
+      </g>
+    </svg>
+
+    <div class="kitchen-meter" id="meter"><span></span></div>
+
+    <div class="kitchen-controls" id="controls">
+      <button class="btn btn--big" type="button" id="take-out" disabled>Take them out!</button>
+    </div>
+  </main>
+
+  <script type="module" src="bake.js"></script>
+</body>
+</html>
