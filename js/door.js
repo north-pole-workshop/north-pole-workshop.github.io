@@ -37,9 +37,10 @@ export function showDoor(onEntered) {
   addEventListener("resize", fit);
 
   $("door-name").textContent = `${config.recipientName}!`;
-  $("door-mat-text").textContent = `Welcome, ${config.recipientName}`;
+  $("door-mat-text").textContent = `Welkom, ${config.recipientName}`;
   screen.hidden = false;
   document.fonts?.ready.then(() => {
+    squeeze($("door-hello"), 440);
     squeeze($("door-name"), 420);
     squeeze($("door-mat-text"), 196);
   });

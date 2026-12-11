@@ -19,8 +19,10 @@ function ensureLayer() {
     layer = document.createElement("div");
     layer.className = "cheers";
     layer.setAttribute("aria-live", "polite");
-    document.body.append(layer);
   }
+  // During the big question at the end (a full-screen dialog), cheers go inside it, so she still sees them
+  const host = document.querySelector("dialog.question[open]") ?? document.body;
+  if (layer.parentNode !== host) host.append(layer);
   return layer;
 }
 
@@ -53,7 +55,7 @@ function showMessage(text) {
   box.className = "cheer-message";
   box.setAttribute("role", "status");
   const from = document.createElement("small");
-  from.textContent = "The family says";
+  from.textContent = "De familie zegt";
   const words = document.createElement("p");
   words.textContent = clean;
   box.append(from, words);
@@ -86,7 +88,7 @@ export function wireHugButtons(root = document) {
       liveEvent("hug", {});
       floatEmoji("❤️", 6);
       sfx("hug");
-      button.textContent = "Hug sent!";
+      button.textContent = "Knuffel verstuurd!";
       button.disabled = true;
       setTimeout(() => {
         button.textContent = label;

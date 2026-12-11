@@ -4,11 +4,12 @@
 //    - the snow globe on the windowsill: tap, then shake it
 //    - the secret: at the end of the album, the big frame tips crooked and an
 //      envelope with your secret note (and video) drops out onto the couch
+//      (once the big reveal is done, unless config.secret.afterReveal is false)
 //    - the cat on the armchair, who doesn't like being poked awake
 // ==========================================================================
 
 import { config } from "./config.js";
-import { isUnwrapped, secretSeen, markSecretSeen } from "./progress.js";
+import { secretSeen, markSecretSeen, revealedYear } from "./progress.js";
 import { albumPhotos, photoFor, loads } from "./photos.js";
 import { liveEvent } from "./live.js";
 import { burstFrom } from "./confetti.js";
@@ -22,9 +23,8 @@ export function setupMemories({ bubbleAt, scrollToSceneX, onLetterClosed = () =>
   const secret = $("secret");
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const allUnwrapped = () => config.presents.every((p) => isUnwrapped(p.id));
   const hasSecret = () => Boolean(config.secret?.message || config.secret?.video);
-  const secretUnlocked = () => hasSecret() && (!config.secret.afterAllPresents || allUnwrapped());
+  const secretUnlocked = () => hasSecret() && (config.secret.afterReveal === false || Boolean(revealedYear()));
 
   // ==========================================================================
   //  Photo album
@@ -56,22 +56,22 @@ export function setupMemories({ bubbleAt, scrollToSceneX, onLetterClosed = () =>
     $("album-secret").hidden = item.kind === "photo";
     if (isPhoto) {
       img.src = item.src;
-      img.alt = item.caption || "A photo";
+      img.alt = item.caption || "Een foto";
       $("album-caption").textContent = item.caption;
     } else if (item.kind === "secret") {
       const ready = secretUnlocked();
       const seen = secretSeen();
       $("album-caption").textContent = "";
-      $("album-secret-title").textContent = seen ? "Your secret note" : ready ? "One more thing..." : "Psst...";
+      $("album-secret-title").textContent = seen ? "Je geheime briefje" : ready ? "Nog één ding..." : "Psst...";
       $("album-secret-text").textContent = seen
-        ? "It's lying on the couch, where it fell."
+        ? "Het ligt op de bank, waar het neerviel."
         : ready
-          ? "There's something hidden behind the big picture frame."
-          : "Something is hidden behind the big picture frame. Unwrap all your presents, then come back!";
-      $("album-peek").textContent = seen ? "Read it again" : "Peek behind the frame";
+          ? "Er zit iets verstopt achter de grote fotolijst."
+          : "Er zit iets verstopt achter de grote fotolijst. Speel eerst al je spelletjes, dan mag je kijken!";
+      $("album-peek").textContent = seen ? "Nog eens lezen" : "Kijk achter de lijst";
       $("album-peek").hidden = !ready;
     } else {
-      $("album-caption").textContent = "Merry Christmas!";
+      $("album-caption").textContent = "Vrolijk kerstfeest!";
       $("album-secret-title").textContent = "";
       $("album-secret-text").textContent = "";
       $("album-peek").hidden = true;
@@ -146,7 +146,7 @@ export function setupMemories({ bubbleAt, scrollToSceneX, onLetterClosed = () =>
     sfx("sparkle");
     sfx("land");
     buzz(20);
-    bubbleAt(secret, "Something fell out! Tap the envelope.");
+    bubbleAt(secret, "Er viel iets uit! Tik op de envelop.");
     markSecretSeen();
     liveEvent("secret", {});
   }
@@ -205,8 +205,8 @@ export function setupMemories({ bubbleAt, scrollToSceneX, onLetterClosed = () =>
     sfx("paper");
     const letter = $("letter");
     const video = $("letter-video");
-    $("letter-from").textContent = `From ${config.fromName}`;
-    $("letter-heading").textContent = config.secret.heading ?? "A secret, just for you";
+    $("letter-from").textContent = `Van ${config.fromName}`;
+    $("letter-heading").textContent = config.secret.heading ?? "Een geheimpje, alleen voor jou";
     $("letter-message").textContent = config.secret.message ?? "";
     const clip = config.secret.video ? photoFor({ src: config.secret.video }) : null;
     video.hidden = !clip;
@@ -234,7 +234,7 @@ export function setupMemories({ bubbleAt, scrollToSceneX, onLetterClosed = () =>
     if (photo && (await loads(photo.src))) $("globe-photo").setAttribute("href", photo.src);
     $("globe-caption").textContent = photo?.caption ?? "";
     const plaque = $("globe-plaque");
-    plaque.textContent = `Merry Christmas, ${config.recipientName}`;
+    plaque.textContent = `Fijne kerst, ${config.recipientName}`;
     globeView.showModal();
     // squeeze a long name onto the plaque
     plaque.removeAttribute("textLength");
@@ -281,13 +281,13 @@ export function setupMemories({ bubbleAt, scrollToSceneX, onLetterClosed = () =>
   // ==========================================================================
 
   const cat = $("cat");
-  const catName = config.catName ?? "Nutmeg";
+  const catName = config.catName ?? "Kaneel";
   const CAT_LINES = [
-    `Mrrp? I'm ${catName}. Merry Christmas!`,
-    "Purr... five more minutes.",
-    "Mew! Did you catch the runaway cookies?",
-    "Have you tried the music box?",
-    "Zzz... dreaming of gingerbread.",
+    `Mrrp? Ik ben ${catName}. Vrolijk kerstfeest!`,
+    "Prrr... nog vijf minuutjes.",
+    "Miauw! Heb je de ontsnapte koekjes al gevangen?",
+    "Heb je de speeldoos al geprobeerd?",
+    "Zzz... ik droom van peperkoek.",
   ];
   let catLine = 0;
 
@@ -309,7 +309,7 @@ export function setupMemories({ bubbleAt, scrollToSceneX, onLetterClosed = () =>
     "photo-frame": () => {
       if (frame.classList.contains("is-swung")) {
         frame.classList.remove("is-swung"); // straighten it again
-      } else if (secretUnlocked() && !secretSeen() && allUnwrapped()) {
+      } else if (secretUnlocked() && !secretSeen()) {
         openAlbum(null, { atSecret: true }); // the big moment: straight to the surprise
       } else {
         openAlbum("wall");
@@ -334,13 +334,13 @@ export function setupMemories({ bubbleAt, scrollToSceneX, onLetterClosed = () =>
 
   return {
     hasSecret,
-    /** After the last present: point her at the frame, once. */
+    /** After the celebration: point her at the frame, once. */
     nudgeSecret() {
       if (!secretUnlocked() || secretSeen()) return;
       scrollToSceneX(870, true);
       setTimeout(() => {
         frame.classList.add("is-wiggling");
-        bubbleAt(frameBorder, "Psst... something's hiding behind this frame!");
+        bubbleAt(frameBorder, "Psst... er zit nog iets achter deze lijst!");
       }, 500);
     },
   };

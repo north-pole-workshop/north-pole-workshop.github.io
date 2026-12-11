@@ -36,7 +36,7 @@ export function setupRoomLife({ scene, bubbleAt }) {
 
   function setNight(on, { quiet = false } = {}) {
     scene.classList.toggle("is-night", on);
-    lamp.setAttribute("aria-label", on ? "A lamp, switched off. Tap to switch it on" : "A lamp. Tap to switch it off");
+    lamp.setAttribute("aria-label", on ? "Een lamp, uit. Tik om hem aan te doen" : "Een lamp. Tik om hem uit te doen");
     try {
       if (on) sessionStorage.setItem(NIGHT_KEY, "1");
       else sessionStorage.removeItem(NIGHT_KEY);
@@ -146,7 +146,7 @@ export function setupRoomLife({ scene, bubbleAt }) {
     }
     const now = soundSettings();
     sfx("click");
-    bubbleAt(box, now.sound && now.music ? "Music on" : "Music off");
+    bubbleAt(box, now.sound && now.music ? "Muziek aan" : "Muziek uit");
   });
   onSoundChange(() => scene.classList.toggle("is-music-on", musicPlaying()));
 

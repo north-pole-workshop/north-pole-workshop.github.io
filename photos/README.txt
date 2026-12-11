@@ -10,11 +10,15 @@ In the living room (tapping any of them opens the photo album):
   mantel.jpg     the little frame on the mantel
   globe.jpg      inside the snow globe on the windowsill (a face close-up looks great)
 
-In the baking games (pinned in the kitchen, and shown when she wins):
-  mix.jpg        Mix the dough
-  roll.jpg       Roll and cut
-  bake.jpg       Bake
-  decorate.jpg   Decorate
+In the four steps of the baking game (pinned in the kitchen):
+  mix.jpg        step 1, deeg maken (mix the dough)
+  roll.jpg       step 2, rollen & steken (roll and cut)
+  bake.jpg       step 3, bakken (bake)
+  decorate.jpg   step 4, versieren (decorate); also shown when she wins the game
+
+Optional, for the big reveal at the end (set reveal.photo / reveal.video in js/config.js):
+  onthulling.jpg   e.g. a photo of what she really gets
+  onthulling.mp4   e.g. the family showing it
 
 Extra photos for the album only:
   album-1.jpg, album-2.jpg, album-3.jpg   (add more in js/config.js)

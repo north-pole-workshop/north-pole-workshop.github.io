@@ -13,42 +13,42 @@
 
 export const SPOTS = {
   couch: {
-    label: "behind the couch",
+    label: "achter de bank",
     hide: { x: 930, y: 690, r: 6, s: 1 },
     zone: { x: 860, y: 548, w: 150, h: 92 },
     out: { x: 745, y: 945 },
     sparkle: { x: 34, y: -128 },
   },
   tree: {
-    label: "under the tree",
+    label: "onder de boom",
     hide: { x: 566, y: 816, r: -3, s: 1 },
     zone: { x: 494, y: 736, w: 140, h: 92 },
     out: { x: 455, y: 948 },
     sparkle: { x: 44, y: -16 },
   },
   stocking: {
-    label: "in a stocking",
+    label: "in een kerstsok",
     hide: { x: 1300, y: 532, r: -8, s: 0.42 },
     zone: { x: 1262, y: 446, w: 76, h: 100 },
     out: { x: 1225, y: 945 },
     sparkle: { x: 20, y: -130 },
   },
   armchair: {
-    label: "behind the armchair",
+    label: "achter de fauteuil",
     hide: { x: 1548, y: 712, r: -10, s: 0.9 },
     zone: { x: 1494, y: 574, w: 106, h: 80 },
     out: { x: 1460, y: 948 },
     sparkle: { x: 30, y: -126 },
   },
   curtain: {
-    label: "behind the curtain",
+    label: "achter het gordijn",
     hide: { x: 104, y: 812, r: 0, s: 1 },
     zone: { x: 96, y: 690, w: 92, h: 130 },
     out: { x: 170, y: 945 },
     sparkle: { x: 46, y: -60 },
   },
   table: {
-    label: "under the tablecloth",
+    label: "onder het tafelkleed",
     hide: { x: 1150, y: 810, r: 4, s: 0.9 },
     zone: { x: 1136, y: 714, w: 80, h: 106 },
     out: { x: 990, y: 948 },
@@ -93,7 +93,8 @@ export function assignSpots(presents) {
 
 /**
  * SVG for one present. Local coordinates: (0, 0) is the bottom-centre of the box.
- * Parts the page styles or animates: .g-box, .g-lid, .g-tag, .g-glow, .g-inside, .g-sparkle
+ * Parts the page styles or animates: .g-box, .g-lid, .g-tag, .g-glow, .g-inside,
+ * .g-hint (the question-mark card inside an opened present), .g-sparkle
  */
 export function giftMarkup(color, sparkle, size) {
   const [wrap, ribbon] = WRAPS[color] ?? WRAPS.cranberry;
@@ -101,6 +102,15 @@ export function giftMarkup(color, sparkle, size) {
   return `
     <ellipse class="g-shadow" cx="0" cy="2" rx="66" ry="10" fill="#000" opacity="0.28"/>
     <g class="g-glow"><ellipse cx="0" cy="-96" rx="86" ry="64" fill="url(#gift-glow)"/></g>
+    <g class="g-hint">
+      <g class="g-hint__card">
+        <g transform="rotate(7 0 -108)">
+          <rect x="-31" y="-156" width="62" height="96" rx="7" fill="#fffaf0"/>
+          <rect x="-31" y="-156" width="62" height="96" rx="7" fill="none" stroke="#e2a73a" stroke-width="3"/>
+          <text class="g-hint__q" x="0" y="-100" text-anchor="middle">?</text>
+        </g>
+      </g>
+    </g>
     <g class="g-box">
       <rect class="g-box__paper" x="-56" y="-88" width="112" height="88" rx="6" fill="${wrap}"/>
       <rect x="-56" y="-88" width="112" height="88" rx="6" fill="url(#gift-dots)"/>

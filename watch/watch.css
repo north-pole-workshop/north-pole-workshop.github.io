@@ -501,3 +501,65 @@
     height: 75dvh;
   }
 }
+
+/* ---------- The big moment: the family opens the big present ---------- */
+
+.unveil {
+  padding: 18px 18px 16px;
+  border-radius: 18px;
+  text-align: center;
+  background:
+    radial-gradient(circle at 50% 0%, rgb(255 225 150 / 0.22), transparent 70%),
+    rgb(255 255 255 / 0.06);
+  box-shadow: 0 0 0 3px var(--gold), 0 12px 30px rgb(0 0 0 / 0.35);
+  animation: unveil-in 600ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.unveil[hidden] {
+  display: none;
+}
+
+@keyframes unveil-in {
+  from { opacity: 0; transform: scale(0.9); }
+}
+
+.unveil__label {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.unveil__guess {
+  margin: 4px 0 12px;
+  font-family: var(--font-hand);
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.unveil__guess:empty {
+  display: none;
+}
+
+.unveil__btn {
+  width: 100%;
+  min-height: 60px;
+  font-size: 1.25rem;
+  animation: unveil-pulse 1.6s ease-in-out infinite;
+}
+
+.unveil__btn:disabled {
+  animation: none;
+  opacity: 0.7;
+}
+
+@keyframes unveil-pulse {
+  50% { transform: scale(1.04); box-shadow: 0 4px 0 var(--cranberry-dark), 0 0 28px rgb(255 214 120 / 0.55); }
+}
+
+.unveil__hint {
+  margin: 10px 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}

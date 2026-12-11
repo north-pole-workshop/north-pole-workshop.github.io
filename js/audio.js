@@ -78,6 +78,17 @@ export function musicPlaying() {
   return Boolean(music.timer);
 }
 
+let ducked = false;
+const musicLevel = () => (ducked ? MUSIC_LEVEL * 0.12 : MUSIC_LEVEL);
+
+/** Turn the music right down for a big moment (a drumroll), and back up after. */
+export function duckMusic(on) {
+  ducked = on;
+  if (!ac || !music.timer) return;
+  musicBus.gain.cancelScheduledValues(ac.currentTime);
+  musicBus.gain.setTargetAtTime(musicLevel(), ac.currentTime, on ? 0.12 : 0.8);
+}
+
 function apply() {
   const settings = soundSettings();
   if (ac) out.gain.setTargetAtTime(settings.sound ? 1 : 0, ac.currentTime, 0.05);
@@ -404,6 +415,25 @@ const SFX = {
     noise({ type: "highpass", freq: 3000, decay: 0.02, gain: 0.22 });
     tone(2000, { decay: 0.02, gain: 0.04 });
   },
+  // a curious "hmm?": two notes up and a little bend, like a question
+  wonder(t = 0) {
+    bell(hz("G5"), { t, decay: 0.9, gain: 0.11 });
+    bell(hz("C6"), { t: t + 0.13, decay: 0.9, gain: 0.11 });
+    tone(hz("E6"), { t: t + 0.28, to: hz("A6"), glide: 0.3, type: "triangle", attack: 0.02, hold: 0.12, decay: 0.5, gain: 0.06, vibrato: 7 });
+  },
+  // a snare roll that gets faster and louder, then a crash (2.4 seconds)
+  drumroll(t = 0) {
+    const length = 2.4;
+    let at = 0;
+    while (at < length) {
+      const k = at / length;
+      noise({ t: t + at, freq: 1700 + Math.random() * 500, q: 0.9, decay: 0.05, gain: 0.05 + 0.15 * k });
+      tone(170, { t: t + at, to: 120, glide: 0.04, decay: 0.05, gain: 0.03 + 0.07 * k });
+      at += 0.075 - 0.04 * k;
+    }
+    noise({ t: t + length, type: "highpass", freq: 3800, attack: 0.004, decay: 1.6, gain: 0.24 });
+    tone(95, { t: t + length, to: 48, glide: 0.25, decay: 0.6, gain: 0.45 });
+  },
 };
 
 /** Play a sound effect by name (see SFX above). Silent until the first tap or when sound is off. */
@@ -512,7 +542,7 @@ const music = {
     this.songStart = ac.currentTime + 0.3 - (events[this.index]?.beat ?? 0) * secondsPerBeat;
     musicBus.gain.cancelScheduledValues(ac.currentTime);
     musicBus.gain.setValueAtTime(0.0001, ac.currentTime);
-    musicBus.gain.exponentialRampToValueAtTime(MUSIC_LEVEL, ac.currentTime + 1.5);
+    musicBus.gain.exponentialRampToValueAtTime(musicLevel(), ac.currentTime + 1.5);
     this.timer = setInterval(() => this.schedule(), 60);
     this.schedule();
   },
@@ -575,8 +605,8 @@ export function soundButton(className = "sound-btn") {
   onSoundChange(({ sound }) => {
     button.innerHTML = sound ? ICON_ON : ICON_OFF;
     button.setAttribute("aria-pressed", String(sound));
-    button.setAttribute("aria-label", sound ? "Sound on. Tap to turn it off" : "Sound off. Tap to turn it on");
-    button.title = sound ? "Sound on" : "Sound off";
+    button.setAttribute("aria-label", sound ? "Geluid aan. Tik om het uit te zetten" : "Geluid uit. Tik om het aan te zetten");
+    button.title = sound ? "Geluid aan" : "Geluid uit";
   });
   return button;
 }

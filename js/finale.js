@@ -1,15 +1,15 @@
 // ==========================================================================
-//  The grand finale and the keepsake certificate.
+//  The celebration after the big reveal, and the keepsake certificate.
 //
-//  Once every present is unwrapped (and she has read the secret letter, if
-//  there is one), the lamp goes off, snow falls inside the room, a banner
-//  says Merry Christmas, and a framed "Master Gingerbread Baker" certificate
-//  appears on the wall above the armchair. Tapping it shows the certificate,
+//  Once the big present is open (js/question.js) and she closes it, the lamp
+//  goes off, snow falls inside the room, a banner says "Vrolijk kerstfeest",
+//  and a framed "Diploma Kerstkampioen" appears on the wall above the
+//  armchair. Tapping it shows the certificate (every game with her stars),
 //  which she can save to her phone as a picture.
 // ==========================================================================
 
 import { config } from "./config.js";
-import { isUnwrapped, starsOf, finaleYear, markFinale, loadProgress } from "./progress.js";
+import { isUnwrapped, starsOf, finaleYear, markFinale, revealedYear, loadProgress } from "./progress.js";
 import { sfx, buzz } from "./audio.js";
 import { liveEvent } from "./live.js";
 import { burst } from "./confetti.js";
@@ -21,15 +21,16 @@ export function setupFinale({ scene, bubbleAt, scrollToSceneX, roomLife, runaway
   const dialog = $("certificate");
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const allUnwrapped = () => config.presents.every((p) => isUnwrapped(p.id));
-  const catName = config.catName ?? "Nutmeg";
+  const catName = config.catName ?? "Kaneel";
   let picture = null; // the certificate as a PNG file, made when the dialog opens
 
   if (finaleYear()) scene.classList.add("is-certified");
 
   // ---------- the celebration ----------
 
+  /** Resolves once the certificate is on the wall (or straight away if it already happened). */
   async function celebrate() {
-    if (finaleYear() || !allUnwrapped()) return;
+    if (finaleYear() || !allUnwrapped() || !revealedYear()) return;
     markFinale();
     liveEvent("finale", {});
 
@@ -54,7 +55,7 @@ export function setupFinale({ scene, bubbleAt, scrollToSceneX, roomLife, runaway
     await wait(reducedMotion ? 0 : 600);
     scene.classList.add("is-certified", "is-certifying");
     sfx("chime");
-    bubbleAt(frame, "A certificate, just for you! Tap it.");
+    bubbleAt(frame, "Een diploma, speciaal voor jou! Tik erop.");
   }
 
   function letItSnow(ms) {
@@ -88,17 +89,17 @@ export function setupFinale({ scene, bubbleAt, scrollToSceneX, roomLife, runaway
       steps: config.presents.map((p) => ({ title: p.title, stars: starsOf(p.id) })),
       caught: Math.min(caught, runawayTotal),
       total: runawayTotal,
-      chef: `Chef ${catName}`,
-      from: config.fromName,
+      cat: catName,
+      from: config.fromName.charAt(0).toUpperCase() + config.fromName.slice(1),
     };
   }
 
-  const starText = (n) => (n ? "★".repeat(n) + "☆".repeat(3 - n) : "baked");
+  const starText = (n) => (n ? "★".repeat(n) + "☆".repeat(3 - n) : "gebakken");
 
   function openCertificate() {
     const d = details();
     $("cert-name").textContent = d.name;
-    $("cert-text").textContent = `baked a whole batch of gingerbread from scratch, Christmas ${d.year}.`;
+    $("cert-text").textContent = `met kerst ${d.year} alle kerstspelletjes heeft uitgespeeld.`;
     $("cert-steps").replaceChildren(...d.steps.map((step) => {
       const li = document.createElement("li");
       const title = document.createElement("span");
@@ -109,15 +110,15 @@ export function setupFinale({ scene, bubbleAt, scrollToSceneX, roomLife, runaway
       li.append(title, stars);
       return li;
     }));
-    $("cert-runaways").textContent = `Runaway cookies caught: ${d.caught} of ${d.total}`;
-    $("cert-chef").textContent = d.chef;
+    $("cert-runaways").textContent = `Ontsnapte koekjes gevangen: ${d.caught} van ${d.total}`;
+    $("cert-chef").textContent = d.cat;
     $("cert-from").textContent = d.from;
     dialog.showModal();
     sfx("paper");
     liveEvent("certificate", {});
     scene.classList.remove("is-certifying");
 
-    // make the picture now, so "Save picture" can share it straight away
+    // make the picture now, so "Opslaan als foto" can share it straight away
     picture = null;
     makePicture(d).then((file) => (picture = file)).catch(() => (picture = null));
   }
@@ -127,7 +128,7 @@ export function setupFinale({ scene, bubbleAt, scrollToSceneX, roomLife, runaway
     if (!file) return;
     if (navigator.canShare?.({ files: [file] })) {
       try {
-        await navigator.share({ files: [file], title: "My gingerbread certificate" });
+        await navigator.share({ files: [file], title: "Mijn kerstdiploma" });
         liveEvent("certificate-saved", {});
         return;
       } catch (error) {
@@ -207,37 +208,39 @@ async function makePicture(d) {
     ctx.fillText(text, W / 2, y, W - 200);
   };
 
-  center("The North Pole Bakery", 170, `700 36px ${display}`, "#7e1a2b");
-  center("Master Gingerbread", 270, `800 76px ${display}`, "#9b2639");
-  center("Baker", 352, `800 76px ${display}`, "#9b2639");
-  center("This certifies that", 440, `600 34px ${display}`, "#2e1e12");
+  center("De Werkplaats van de Kerstman", 170, `700 36px ${display}`, "#7e1a2b");
+  center("Diploma", 270, `800 76px ${display}`, "#9b2639");
+  center("Kerstkampioen", 352, `800 76px ${display}`, "#9b2639");
+  center("Hierbij verklaren wij dat", 440, `600 34px ${display}`, "#2e1e12");
   center(d.name, 580, `700 132px ${hand}`, "#2e1e12");
-  center("baked a whole batch of gingerbread from scratch,", 660, `500 32px ${display}`, "#2e1e12");
-  center(`Christmas ${d.year}.`, 708, `500 32px ${display}`, "#2e1e12");
+  center(`met kerst ${d.year} alle kerstspelletjes`, 660, `500 32px ${display}`, "#2e1e12");
+  center("heeft uitgespeeld.", 708, `500 32px ${display}`, "#2e1e12");
 
-  // the steps with their stars
+  // every game with its stars (closer together when there are many)
+  const gap = Math.min(66, 300 / Math.max(1, d.steps.length));
+  const size = gap < 56 ? 30 : 34;
   let y = 790;
   for (const step of d.steps) {
-    ctx.font = `700 34px ${display}`;
+    ctx.font = `700 ${size}px ${display}`;
     ctx.fillStyle = "#2e1e12";
     ctx.textAlign = "left";
     ctx.fillText(step.title, 230, y, 420);
-    for (let i = 0; i < 3; i++) star(ctx, 720 + i * 46, y - 12, 19, i < step.stars);
+    for (let i = 0; i < 3; i++) star(ctx, 720 + i * 46, y - 12, size === 34 ? 19 : 16, i < step.stars);
     ctx.strokeStyle = "rgba(46,30,18,0.18)";
     ctx.setLineDash([6, 6]);
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(230, y + 18);
-    ctx.lineTo(850, y + 18);
+    ctx.moveTo(230, y + gap * 0.27);
+    ctx.lineTo(850, y + gap * 0.27);
     ctx.stroke();
     ctx.setLineDash([]);
-    y += 66;
+    y += gap;
   }
-  center(`Runaway cookies caught: ${d.caught} of ${d.total}`, y + 26, `600 32px ${display}`, "#2e1e12");
+  center(`Ontsnapte koekjes gevangen: ${d.caught} van ${d.total}`, Math.max(y + 26, 1010), `600 32px ${display}`, "#2e1e12");
 
   // signatures and the seal
   const sigY = 1190;
-  for (const [x, name, role] of [[270, d.chef, "Head chef"], [810, d.from, "Secret Santa"]]) {
+  for (const [x, name, role] of [[270, d.cat, "Huiskat"], [810, d.from, "Secret Santa"]]) {
     ctx.font = `700 54px ${hand}`;
     ctx.fillStyle = "#2e1e12";
     ctx.textAlign = "center";
@@ -250,7 +253,7 @@ async function makePicture(d) {
 
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!blob) return null;
-  return new File([blob], "Gingerbread certificate.png", { type: "image/png" });
+  return new File([blob], "Kerstdiploma.png", { type: "image/png" });
 }
 
 function star(ctx, x, y, r, filled) {

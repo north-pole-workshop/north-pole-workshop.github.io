@@ -39,7 +39,10 @@ let readyWaiters = [];
 const familyHandlers = new Set();
 const watchHandlers = new Set();
 
-/** fn(kind, text) runs when the family sends a cheer from the watch page ("react" or "message"). */
+/**
+ * fn(kind, text) runs when the family sends something from the watch page:
+ * a cheer ("react" or "message"), or "unveil" when they open the big present.
+ */
 export function onFamilyMessage(fn) {
   familyHandlers.add(fn);
 }
@@ -69,7 +72,7 @@ const liveAllowed = (() => {
 
 /**
  * Start sending this page to the watch page.
- *   startLive({ page: "Memory match", kind: "game" })
+ *   startLive({ page: "Memory", kind: "game" })
  * page is shown to the family; kind is "hub" or "game".
  */
 export async function startLive({ page = document.title, kind = "game" } = {}) {
@@ -210,6 +213,7 @@ function connect() {
     if (message === "snapshot") takeSnapshot();
     else if (message[0] === "R") familyHandlers.forEach((fn) => fn("react", message.slice(1, 16)));
     else if (message[0] === "M") familyHandlers.forEach((fn) => fn("message", message.slice(1, 81)));
+    else if (message === "U") familyHandlers.forEach((fn) => fn("unveil", ""));
   });
   next.on("close", () => {
     clearTimeout(giveUp);
@@ -353,7 +357,7 @@ function setBadge(on) {
     badge = document.createElement("div");
     badge.className = "live-badge";
     badge.setAttribute("role", "status");
-    badge.innerHTML = `<span class="live-badge__dot" aria-hidden="true"></span>Live with the family`;
+    badge.innerHTML = `<span class="live-badge__dot" aria-hidden="true"></span>Live met de familie`;
     document.body.append(badge);
   }
   badge?.classList.toggle("is-on", on);

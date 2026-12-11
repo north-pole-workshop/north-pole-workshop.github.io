@@ -1,16 +1,16 @@
-// Memory match: flip two cards at a time, find all the pairs to win.
+// Memory: flip two cards at a time, find all the pairs to win.
 
 import { setupGame, shuffle } from "../../js/game-kit.js";
 
 const game = setupGame("memory");
 
 const PAIRS = [
-  ["🎄", "Christmas tree"],
-  ["⛄", "Snowman"],
-  ["🦌", "Reindeer"],
-  ["🔔", "Bell"],
-  ["🍪", "Cookie"],
-  ["⭐", "Star"],
+  ["🎄", "Kerstboom"],
+  ["⛄", "Sneeuwpop"],
+  ["🦌", "Rendier"],
+  ["🔔", "Bel"],
+  ["🍪", "Koekje"],
+  ["⭐", "Ster"],
 ];
 
 const board = document.getElementById("board");
@@ -23,17 +23,17 @@ let pairsFound = 0;
 
 function setMoves(n) {
   moves = n;
-  movesText.textContent = `${n} ${n === 1 ? "move" : "moves"}`;
+  movesText.textContent = `${n} ${n === 1 ? "beurt" : "beurten"}`;
 }
 
 function faceDown(card) {
   card.classList.remove("is-flipped");
-  card.setAttribute("aria-label", `Card ${card.dataset.position}, face down`);
+  card.setAttribute("aria-label", `Kaart ${card.dataset.position}, omgedraaid`);
 }
 
 function faceUp(card) {
   card.classList.add("is-flipped");
-  card.setAttribute("aria-label", `Card ${card.dataset.position}, ${card.dataset.name}`);
+  card.setAttribute("aria-label", `Kaart ${card.dataset.position}, ${card.dataset.name}`);
 }
 
 function onCardClick(card) {
@@ -59,7 +59,7 @@ function onCardClick(card) {
     pairsFound += 1;
     if (pairsFound === PAIRS.length) {
       setTimeout(() => {
-        game.win({ heading: "All pairs found!", message: `You did it in ${moves} moves.` });
+        game.win({ heading: "Alle paren gevonden!", message: `Het is je gelukt in ${moves} beurten.` });
       }, 700);
     }
   } else {

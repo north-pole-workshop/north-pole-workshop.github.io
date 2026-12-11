@@ -3,7 +3,10 @@
 //
 //  She spots a present peeking out, grabs it and pulls it free. It hops out
 //  into the open with a gift tag; tapping it starts its game. Winning brings
-//  her back here, where the present unwraps and the note opens.
+//  her back here, where the present unwraps... and inside is only a question
+//  mark and a hint. Her wish list (the list button at the top) collects the
+//  hints. Once every game is played, the big question (js/question.js)
+//  reveals what she really gets.
 //
 //  URL extras (handy while building):
 //    ?dev       dev tools on every page (reset, find all, unwrap all, win now)
@@ -26,6 +29,8 @@ import {
   markIntroSeen,
   starsOf,
   secretSeen,
+  revealedYear,
+  resetEnding,
 } from "./progress.js";
 import { burstFrom } from "./confetti.js";
 import { addDevBar } from "./game-kit.js";
@@ -39,6 +44,8 @@ import { setupRunaways } from "./runaways.js";
 import { setupFinale } from "./finale.js";
 import { doorNeeded, showDoor } from "./door.js";
 import { wireHugButtons } from "./cheers.js";
+import { setupQuestion } from "./question.js";
+import { setupWishlist } from "./wishlist.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const PULL_MAX = 90;   // how far a present stretches while pulled (room units)
@@ -75,8 +82,8 @@ if (location.search) history.replaceState(null, "", location.pathname);
 // ---------- Text from config ----------
 
 document.getElementById("greeting").textContent = `Ho ho ho, ${config.recipientName}!`;
-document.getElementById("reveal-from").textContent = `From ${config.fromName}`;
-document.getElementById("intro-from").textContent = `From ${config.fromName}`;
+document.getElementById("reveal-from").textContent = `Van ${config.fromName}`;
+document.getElementById("intro-from").textContent = `Van ${config.fromName}`;
 document.getElementById("hud-tools").append(soundButton());
 
 // ==========================================================================
@@ -94,24 +101,24 @@ function stateOf(present) {
 }
 
 function tagStatus(gift) {
-  if (gift.state === "unwrapped") return "Read the note";
+  if (gift.state === "unwrapped") return "Bekijk je hint";
   const state = presentState(gift.present.id);
-  if (state === "wrapping") return "Still being wrapped";
-  if (state === "locked") return "Not yet";
-  return "Tap to play";
+  if (state === "wrapping") return "Wordt nog ingepakt";
+  if (state === "locked") return "Nog niet";
+  return "Tik om te spelen";
 }
 
 function stuckText(gift) {
   return presentState(gift.present.id) === "wrapping"
-    ? "Still being wrapped. Try another one!"
-    : "It's stuck! Try another present first.";
+    ? "Wordt nog ingepakt. Probeer een andere!"
+    : "Hij zit vast! Probeer eerst een ander cadeau.";
 }
 
 function describe(gift) {
   const { present, spot, state } = gift;
-  if (state === "hidden") return `A present peeking out ${spot.label}. Pull it out.`;
-  if (state === "stuck") return `A present ${spot.label}. It's stuck for now.`;
-  if (state === "unwrapped") return `${present.title}, unwrapped. Read the note.`;
+  if (state === "hidden") return `Er zit een cadeau verstopt ${spot.label}. Trek het eruit.`;
+  if (state === "stuck") return `Een cadeau ${spot.label}. Het zit nog vast.`;
+  if (state === "unwrapped") return `${present.title}, gespeeld. Bekijk je hint.`;
   return `${present.title}. ${tagStatus(gift)}.`;
 }
 
@@ -162,6 +169,7 @@ function place(gift, at) {
 function setState(gift, state) {
   gift.state = state;
   gift.el.dataset.state = state;
+  gift.el.querySelector(".g-tag__status").textContent = tagStatus(gift);
 
   if (state === "hidden" || state === "stuck") {
     document.getElementById(`slot-${gift.spotKey}`).append(gift.el);
@@ -176,34 +184,35 @@ function setState(gift, state) {
     fitTag(gift);
   }
 
-  gift.el.querySelector(".g-tag__status").textContent = tagStatus(gift);
   gift.el.setAttribute("aria-label", describe(gift));
 }
 
-// Squeeze long titles to fit the tag
+// Squeeze long titles (and status lines) to fit the tag
 function fitTag(gift) {
-  const title = gift.el.querySelector(".g-tag__title");
-  title.removeAttribute("textLength");
-  title.removeAttribute("lengthAdjust");
-  try {
-    if (title.getComputedTextLength() > 132) {
-      title.setAttribute("textLength", "132");
-      title.setAttribute("lengthAdjust", "spacingAndGlyphs");
+  for (const line of gift.el.querySelectorAll(".g-tag__title, .g-tag__status")) {
+    line.removeAttribute("textLength");
+    line.removeAttribute("lengthAdjust");
+    try {
+      if (line.getComputedTextLength() > 132) {
+        line.setAttribute("textLength", "132");
+        line.setAttribute("lengthAdjust", "spacingAndGlyphs");
+      }
+    } catch {
+      // not rendered yet
     }
-  } catch {
-    // not rendered yet
   }
 }
 
-const GIFT_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="10" width="18" height="11" rx="2" fill="#b8283f"/><rect x="2" y="7" width="20" height="5" rx="1.5" fill="#d13a52"/><rect x="10.5" y="7" width="3" height="14" fill="#e2a73a"/><path d="M12 7c-2-4-6-4-6-1.5S10 7 12 7zm0 0c2-4 6-4 6-1.5S14 7 12 7z" fill="none" stroke="#e2a73a" stroke-width="1.8"/></svg>`;
+const LIST_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2.5" fill="#f7eedf"/><path d="M8 8h8M8 12h8M8 16h5" stroke="#7e1a2b" stroke-width="2" stroke-linecap="round"/><circle cx="18.5" cy="18.5" r="4.5" fill="#e2a73a"/><path d="M17.2 17.3a1.4 1.4 0 1 1 1.9 1.3c-.5.2-.6.5-.6.9" fill="none" stroke="#2e1e12" stroke-width="1.3" stroke-linecap="round"/><circle cx="18.5" cy="21" r=".75" fill="#2e1e12"/></svg>`;
 
+// The list button in the top bar: how many games she has played; tap for her wish list
 function updateProgress() {
   const total = config.presents.length;
   const done = config.presents.filter((p) => isUnwrapped(p.id)).length;
   const pill = document.getElementById("progress");
-  pill.innerHTML = `${GIFT_ICON}<span>${done}/${total}</span>`;
-  pill.setAttribute("aria-label", `${done} of ${total} presents unwrapped`);
-  pill.title = "Presents unwrapped";
+  pill.innerHTML = `${LIST_ICON}<span>${done}/${total}</span>`;
+  pill.setAttribute("aria-label", `Je verlanglijstje: ${done} van ${total} spelletjes gespeeld`);
+  pill.title = "Je verlanglijstje";
   pill.classList.toggle("is-complete", done === total);
 }
 
@@ -274,10 +283,10 @@ function endDrag(event, cancelled) {
     buzz([25, 40, 25]);
   } else if (moved < 8) {
     jiggle(gift, "is-tug");
-    bubble(gift, "Grab it and pull it out!");
+    bubble(gift, "Pak hem vast en trek hem eruit!");
     sfx("tug");
   } else {
-    bubble(gift, "Pull a bit further!");
+    bubble(gift, "Nog iets verder trekken!");
     sfx("tug");
   }
 }
@@ -325,7 +334,7 @@ function activate(gift) {
       setTimeout(() => (location.href = new URL(gift.present.game, location.href).href), 150);
     } else {
       jiggle(gift, "is-stuck");
-      bubble(gift, state === "wrapping" ? "Still being wrapped!" : "Not yet! Another present comes first.");
+      bubble(gift, state === "wrapping" ? "Wordt nog ingepakt!" : "Nog niet! Eerst een ander cadeau.");
       sfx("stuck");
     }
   }
@@ -516,23 +525,26 @@ function clearRoomMemory() {
 //  Notes: the intro and the reveal
 // ==========================================================================
 
+// After a game: not the real present, but a hint about the thing on her list
 function openReveal(present) {
-  document.getElementById("reveal-heading").textContent = present.reveal?.heading ?? present.title;
-  document.getElementById("reveal-message").textContent = present.reveal?.message ?? "";
+  document.getElementById("reveal-heading").textContent = present.hint?.heading ?? "Hmm... wat zou het zijn?";
+  document.getElementById("reveal-message").textContent = present.hint?.message ?? "";
+  document.getElementById("reveal-wish").hidden = !present.wish;
+  document.getElementById("reveal-wish-text").textContent = present.wish ?? "";
 
   // her best score, and a way to go for three stars
   const best = starsOf(present.id);
   const stars = document.getElementById("reveal-stars");
   stars.hidden = !best;
-  stars.innerHTML = best ? `Your best: <span>${"★".repeat(best)}${"☆".repeat(3 - best)}</span>` : "";
+  stars.innerHTML = best ? `Je beste score: <span>${"★".repeat(best)}${"☆".repeat(3 - best)}</span>` : "";
   const replay = document.getElementById("reveal-replay");
   replay.hidden = !present.game;
   if (present.game) replay.href = new URL(present.game, location.href).href;
-  replay.textContent = best && best < 3 ? "Go for three stars" : "Play again";
+  replay.textContent = best && best < 3 ? "Ga voor drie sterren" : "Nog een keer spelen";
 
   reveal.showModal();
   sfx("paper");
-  liveEvent("reveal", { id: present.id, title: present.title, heading: present.reveal?.heading ?? "" });
+  liveEvent("hint", { id: present.id, title: present.title, wish: present.wish ?? "", heading: present.hint?.heading ?? "" });
 }
 
 for (const dialog of [reveal, intro]) {
@@ -547,6 +559,47 @@ intro.addEventListener("close", () => {
   showSwipeHint();
 });
 
+const allPlayed = () => config.presents.every((p) => isUnwrapped(p.id));
+
+// After a hint: the big question once every game is played, otherwise point at her wish list
+reveal.addEventListener("close", () => {
+  if (revealedYear()) return;
+  if (allPlayed()) setTimeout(() => question.start(), reducedMotion ? 0 : 700);
+  else listTip();
+});
+
+// ---------- "Je hint staat op je verlanglijstje!" under the list button (once a visit) ----------
+
+const TIP_KEY = "secret-santa-list-tip";
+
+function listTip() {
+  try {
+    if (sessionStorage.getItem(TIP_KEY)) return;
+    sessionStorage.setItem(TIP_KEY, "1");
+  } catch {
+    // show it anyway
+  }
+  const pill = document.getElementById("progress");
+  pill.classList.remove("is-bumped");
+  void pill.offsetWidth;
+  pill.classList.add("is-bumped");
+  sfx("blip");
+
+  const box = pill.getBoundingClientRect();
+  const centre = box.left + box.width / 2;
+  const x = Math.min(Math.max(centre, 130), innerWidth - 130);
+  const tip = document.createElement("p");
+  tip.className = "hud-tip";
+  tip.setAttribute("role", "status");
+  tip.textContent = "Je hint staat op je verlanglijstje!";
+  tip.style.left = `${x}px`;
+  tip.style.top = `${box.bottom + 12}px`;
+  tip.style.setProperty("--arrow", `${centre - x}px`);
+  document.body.append(tip);
+  setTimeout(() => tip.classList.add("is-leaving"), 3800);
+  setTimeout(() => tip.remove(), 4300);
+}
+
 // ==========================================================================
 //  The unwrap moment, back from a won game
 // ==========================================================================
@@ -560,13 +613,12 @@ async function playUnwrap(id) {
   await liveReady();
   await new Promise((resolve) => setTimeout(resolve, reducedMotion ? 0 : 350));
 
-  liveEvent("unwrap", { id, title: gift.present.title });
+  liveEvent("unwrap", { id, title: gift.present.title, wish: gift.present.wish ?? "" });
   setState(gift, "unwrapped");
   updateProgress();
 
   if (reducedMotion) {
     openReveal(gift.present);
-    reveal.addEventListener("close", afterLastPresent, { once: true });
     return;
   }
   gift.el.classList.add("is-unwrapping");
@@ -576,18 +628,18 @@ async function playUnwrap(id) {
     burstFrom(gift.box);
     sfx("chime");
   }, 520);
+  // inside: not the present, just a question mark...
+  setTimeout(() => sfx("wonder"), 900);
   setTimeout(() => {
     gift.el.classList.remove("is-unwrapping");
     openReveal(gift.present);
-    reveal.addEventListener("close", afterLastPresent, { once: true });
-  }, 1500);
+  }, 1900);
 }
 
-// After the very last present: the surprise behind the frame, then the grand finale
-function afterLastPresent() {
-  if (!config.presents.every((p) => isUnwrapped(p.id))) return;
-  if (memories.hasSecret()) memories.nudgeSecret();
-  else finale.maybeCelebrate();
+// The end: the celebration once the big present is open, then the secret behind the frame
+async function celebrate() {
+  await finale.maybeCelebrate();
+  if (memories.hasSecret() && !secretSeen()) setTimeout(() => memories.nudgeSecret(), 4500);
 }
 
 // ==========================================================================
@@ -605,10 +657,16 @@ fillPhotos(scene);
 const roomLife = setupRoomLife({ scene, bubbleAt });
 const runaways = setupRunaways({ scene, bubbleAt, scrollToSceneX });
 const finale = setupFinale({ scene, bubbleAt, scrollToSceneX, roomLife, runawayTotal: runaways.total });
-const memories = setupMemories({ bubbleAt, scrollToSceneX, onLetterClosed: () => finale.maybeCelebrate() });
+const memories = setupMemories({ bubbleAt, scrollToSceneX });
+const question = setupQuestion({ onDone: celebrate });
+const wishlist = setupWishlist({
+  onBigQuestion: () => question.start(),
+  onRevealAgain: () => question.showAgain(),
+});
+document.getElementById("progress").addEventListener("click", () => wishlist.open());
 wireHugButtons(document);
 restoreScroll();
-startLive({ page: "the living room", kind: "hub" });
+startLive({ page: "de woonkamer", kind: "hub" });
 
 const anyProgress = config.presents.some((p) => isFound(p.id) || isUnwrapped(p.id));
 
@@ -619,10 +677,11 @@ function settleIn() {
     return;
   }
   showSwipeHint();
-  // everything's unwrapped but the surprise is still waiting: point her at it again
-  if (config.presents.every((p) => isUnwrapped(p.id))) {
-    if (memories.hasSecret() && !secretSeen()) setTimeout(() => memories.nudgeSecret(), 900);
-    else if (!finale.hasHappened() && !memories.hasSecret()) setTimeout(() => finale.maybeCelebrate(), 900);
+  // every game played: carry on with the ending, wherever she was
+  if (allPlayed()) {
+    if (!revealedYear()) setTimeout(() => question.start(), 900);
+    else if (!finale.hasHappened()) setTimeout(() => celebrate(), 900);
+    else if (memories.hasSecret() && !secretSeen()) setTimeout(() => memories.nudgeSecret(), 900);
   }
 }
 
@@ -637,7 +696,7 @@ if (justUnwrapped) {
 if (dev) {
   addDevBar([
     {
-      label: "Reset progress",
+      label: "Opnieuw beginnen",
       onClick: () => {
         resetProgress();
         clearRoomMemory();
@@ -645,14 +704,14 @@ if (dev) {
       },
     },
     {
-      label: "Find all",
+      label: "Alles vinden",
       onClick: () => {
         config.presents.forEach((p) => markFound(p.id));
         location.reload();
       },
     },
     {
-      label: "Unwrap all",
+      label: "Alles uitpakken",
       onClick: () => {
         config.presents.forEach((p) => markUnwrapped(p.id));
         location.reload();
@@ -661,10 +720,12 @@ if (dev) {
     {
       label: "Finale",
       onClick: () => {
+        // every game played, and the ending from the start: the big question
         config.presents.forEach((p) => markUnwrapped(p.id));
-        finale.maybeCelebrate();
+        resetEnding();
+        location.reload();
       },
     },
-    { label: "Exit dev", onClick: () => { location.search = "?dev=off"; } },
+    { label: "Dev-modus uit", onClick: () => { location.search = "?dev=off"; } },
   ]);
 }

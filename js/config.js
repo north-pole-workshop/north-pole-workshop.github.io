@@ -1,32 +1,44 @@
 // ==========================================================================
 //  The one file you edit to set up the quest.
 //
+//  How it works: every present in the room holds a minigame about something
+//  on her wish list. She can play them in any order. A won game doesn't give
+//  her the real present, only a hint ("Hmm... wat zou het zijn?"). Which
+//  things she actually gets stays a mystery until the big reveal at the end,
+//  after she has guessed. You decide when that moment comes (see `reveal`).
+//
 //  Each present has:
 //    id      a short unique name, also used to save progress (don't change it
-//            once she's started playing, or that present re-locks)
-//    title   what the gift tag says
+//            once she's started playing, or that present wraps itself up again)
+//    title   what the gift tag says: the name of the game
+//    wish    the thing on her wish list the game is about. She sees it on her
+//            list once she has played the game, and picks from these when she
+//            guesses at the end. Write it plainly or keep it vague.
+//    real    true if she actually gets this one. Only shown at the reveal.
 //    color   wrapping paper: "cranberry", "frost", "gold", "plum" or "holly"
 //    spot    where it hides in the living room: "couch", "tree", "stocking",
 //            "armchair", "curtain" or "table" (one present per spot, up to 6)
-//    game    folder of the game that unlocks it, or null while you're still
-//            building it (the present then shows "Still being wrapped")
-//    reveal  what she sees when she unwraps it. Use "\n" for a new line.
+//    game    folder of the game, or null while you're still making it (the
+//            present then stays stuck: "Wordt nog ingepakt")
+//    hint    the note she reads after winning: a teaser, not the answer.
+//            Use "\n" for a new line.
 // ==========================================================================
 
 export const config = {
-  recipientName: "cousin",
-  fromName: "your Secret Santa",
+  // All text on the site is in Dutch. These two names appear in it:
+  recipientName: "Mare",
+  fromName: "je Secret Santa",
 
-  // The cat on the armchair, who is also the chef in the baking games
-  catName: "Nutmeg",
+  // The cat on the armchair, who is also the chef in the baking game
+  catName: "Kaneel",
 
   // Names on the three stockings over the fireplace, left to right.
   // "{name}" is her name. Leave a name empty ("") for a plain stocking.
   stockings: ["", "{name}", ""],
 
-  // true: presents unlock one after another, in the order below.
-  // false: every finished game can be played in any order.
-  sequential: true,
+  // false: she can play the presents in any order.
+  // true: they unlock one after another, in the order below.
+  sequential: false,
 
   // Live view: the family watches her screen on your laptop.
   // Open <your site>/watch/ on the laptop and keep it open; her pages connect to it.
@@ -49,7 +61,7 @@ export const config = {
     mantel: { src: "photos/mantel.jpg", caption: "" },   // the little frame on the mantel
     globe: { src: "photos/globe.jpg", caption: "" },     // inside the snow globe on the windowsill
 
-    // A pinned photo in each baking game, also shown when she wins it
+    // Pinned in the four steps of the baking game (the last one also shows when she wins)
     mix: { src: "photos/mix.jpg", caption: "" },
     roll: { src: "photos/roll.jpg", caption: "" },
     bake: { src: "photos/bake.jpg", caption: "" },
@@ -63,63 +75,85 @@ export const config = {
     ],
   },
 
-  // The surprise: at the end of the photo album, the big frame swings aside
-  // and she finds an envelope with this note. Add a video too if you like,
-  // e.g. the family saying Merry Christmas (an .mp4 in the photos/ folder).
-  secret: {
-    afterAllPresents: true, // only reveal it once every present is unwrapped
-    heading: "A secret, just for you",
-    message: "Write your secret message here.",
-    video: null, // e.g. "photos/message.mp4"
-  },
-
-  // The four baking games make one batch of gingerbread, in recipe order.
-  // Write each reveal for the present she should open (the wooden utensils!).
   presents: [
     {
-      id: "mix",
-      spot: "couch",
-      title: "Mix the dough",
+      id: "bakken",
+      title: "Kerstbakkerij",
+      wish: "Houten keukengerei",
+      real: true,
       color: "cranberry",
-      game: "games/mix/",
-      reveal: {
-        heading: "Dough: done!",
-        // e.g. "Every baker needs a trusty spoon.\nOpen the long, thin present!"
-        message: "Write which present to open here.",
+      spot: "couch",
+      game: "games/bakken/",
+      hint: {
+        heading: "Hmm... wat zou het zijn?",
+        message: "Pollepels, spatels, een deegroller...\nZou je er echt een paar krijgen? Of was het alleen een spelletje?",
       },
     },
+
+    // Room for more games. Copy games/template/ to make one, set `game` to its
+    // folder and fill in the rest. Delete the ones you don't need.
     {
-      id: "roll",
-      spot: "tree",
-      title: "Roll and cut",
+      id: "spel-2",
+      title: "Spelletje 2",
+      wish: "Iets van je lijstje",
+      real: false,
       color: "frost",
-      game: "games/roll/",
-      reveal: {
-        heading: "Rolled to perfection!",
-        message: "Write which present to open here.",
+      spot: "tree",
+      game: null,
+      hint: {
+        heading: "Hmm... wat zou het zijn?",
+        message: "Schrijf hier een hint.",
       },
     },
     {
-      id: "bake",
-      spot: "stocking",
-      title: "Bake",
+      id: "spel-3",
+      title: "Spelletje 3",
+      wish: "Iets van je lijstje",
+      real: false,
       color: "gold",
-      game: "games/bake/",
-      reveal: {
-        heading: "Golden brown!",
-        message: "Write which present to open here.",
+      spot: "stocking",
+      game: null,
+      hint: {
+        heading: "Hmm... wat zou het zijn?",
+        message: "Schrijf hier een hint.",
       },
     },
     {
-      id: "decorate",
-      spot: "armchair",
-      title: "Decorate",
+      id: "spel-4",
+      title: "Spelletje 4",
+      wish: "Iets van je lijstje",
+      real: false,
       color: "plum",
-      game: "games/decorate/",
-      reveal: {
-        heading: "The grand finale!",
-        message: "Merry Christmas!\nWrite the big reveal here.",
+      spot: "armchair",
+      game: null,
+      hint: {
+        heading: "Hmm... wat zou het zijn?",
+        message: "Schrijf hier een hint.",
       },
     },
   ],
+
+  // The big reveal, once every game is played. First she guesses which
+  // things from her list she really gets; then the big present opens and
+  // shows this, plus the presents marked `real: true` above.
+  reveal: {
+    heading: "Dit krijg je écht!",
+    message: "Schrijf hier wat ze echt krijgt.",
+    photo: null, // e.g. "photos/onthulling.jpg", a picture of the real present
+    video: null, // e.g. "photos/onthulling.mp4", the family showing it
+    // true: you open it with the big button on the family's watch page, so
+    // you pick the moment. If the watch page isn't connected, she can open
+    // it herself. false: she always opens it herself.
+    familyButton: true,
+  },
+
+  // A last surprise after the reveal: the big frame tips crooked and an
+  // envelope with this note falls out. Add a video too if you like, e.g. the
+  // family saying "Vrolijk kerstfeest" (an .mp4 in the photos/ folder).
+  secret: {
+    afterReveal: true, // only once the big reveal is done (false: any time)
+    heading: "Een geheimpje, alleen voor jou",
+    message: "Schrijf hier je geheime bericht.",
+    video: null, // e.g. "photos/message.mp4"
+  },
 };

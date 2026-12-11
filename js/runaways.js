@@ -10,10 +10,10 @@ import { liveEvent } from "./live.js";
 import { burstFrom } from "./confetti.js";
 
 const LINES = [
-  "You caught me!",
-  "Hee hee! Okay, okay!",
-  "Run, run, as fast as... oh.",
-  "Back to the cookie jar!",
+  "Je hebt me te pakken!",
+  "Hihi! Oké, oké!",
+  "Ren maar, ren maar, zo hard als je... oh.",
+  "Terug naar de koektrommel!",
 ];
 
 export const COOKIE_ICON = `<svg viewBox="-50 -52 100 104" aria-hidden="true"><g fill="#d9a066" stroke="#7a4318" stroke-width="7" stroke-linejoin="round"><circle cx="0" cy="-31" r="17"/><rect x="-17" y="-19" width="34" height="43" rx="13"/><rect x="-43" y="-15" width="86" height="19" rx="9.5"/><rect x="-19" y="8" width="16" height="40" rx="8" transform="rotate(14 -11 10)"/><rect x="3" y="8" width="16" height="40" rx="8" transform="rotate(-14 11 10)"/></g></svg>`;
@@ -28,8 +28,8 @@ export function setupRunaways({ scene, bubbleAt, scrollToSceneX }) {
   function render(bump) {
     const n = caught().length;
     counter.innerHTML = `${COOKIE_ICON}<span>${n}/${total}</span>`;
-    counter.setAttribute("aria-label", `${n} of ${total} runaway gingerbread cookies caught`);
-    counter.title = "Runaway gingerbread cookies caught";
+    counter.setAttribute("aria-label", `${n} van ${total} ontsnapte peperkoekmannetjes gevangen`);
+    counter.title = "Ontsnapte peperkoekmannetjes gevangen";
     counter.classList.toggle("is-complete", n === total);
     if (bump) {
       counter.classList.remove("is-bumped");
@@ -65,7 +65,7 @@ export function setupRunaways({ scene, bubbleAt, scrollToSceneX }) {
 
     sfx("squeak");
     buzz(15);
-    if (cookie) bubbleAt(cookie.querySelector(".runaway__body"), n === total ? "That's all of us!" : LINES[(n - 1) % LINES.length]);
+    if (cookie) bubbleAt(cookie.querySelector(".runaway__body"), n === total ? "Nu heb je ons allemaal!" : LINES[(n - 1) % LINES.length]);
     cookie?.classList.add("is-caught");
     scene.querySelector(`.runaway-hit[data-runaway="${id}"]`)?.remove();
     setTimeout(() => cookie?.remove(), 900);
@@ -81,7 +81,7 @@ export function setupRunaways({ scene, bubbleAt, scrollToSceneX }) {
       sfx("fanfare");
       buzz([30, 40, 30]);
       burstFrom(lineup, 80);
-      bubbleAt(lineup, "All five runaways are back, safe on the mantel!");
+      bubbleAt(lineup, "Alle vijf staan weer veilig op de schoorsteenmantel!");
       liveEvent("runaways-done", { total });
     }, 500);
   }

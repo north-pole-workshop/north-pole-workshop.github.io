@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="nl">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Watching the quest</title>
+  <title>Meekijken met de speurtocht</title>
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#0d2620">
   <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
@@ -21,15 +21,15 @@
   <header class="watch-head">
     <p class="status" id="status" data-state="starting" role="status">
       <span class="status__dot" aria-hidden="true"></span>
-      <span id="status-text">Starting up</span>
+      <span id="status-text">Opstarten</span>
     </p>
-    <h1 id="watch-title">Watching the quest</h1>
-    <button class="btn btn--quiet btn--small" id="watch-sound" type="button" aria-pressed="false">Sound off</button>
-    <button class="btn btn--quiet btn--small" id="fullscreen" type="button">Full screen</button>
+    <h1 id="watch-title">We kijken mee</h1>
+    <button class="btn btn--quiet btn--small" id="watch-sound" type="button" aria-pressed="false">Geluid uit</button>
+    <button class="btn btn--quiet btn--small" id="fullscreen" type="button">Volledig scherm</button>
   </header>
 
   <main class="watch-main">
-    <section class="stage" id="stage" aria-label="Her screen">
+    <section class="stage" id="stage" aria-label="Haar scherm">
       <div class="device" id="device">
         <div class="device__screen" id="screen">
           <div class="screen-message" id="screen-message">
@@ -37,18 +37,26 @@
               <span class="gift__box"></span>
               <span class="gift__lid"><span class="gift__bow"></span><span class="gift__knot"></span></span>
             </span>
-            <p class="screen-message__title" id="message-title">Waiting for her</p>
-            <p class="screen-message__text" id="message-text">Her screen shows up here as soon as she opens the quest.</p>
+            <p class="screen-message__title" id="message-title">Even wachten</p>
+            <p class="screen-message__text" id="message-text">Haar scherm verschijnt hier zodra ze de speurtocht opent.</p>
           </div>
-          <p class="screen-note" id="screen-note">Changing page</p>
+          <p class="screen-note" id="screen-note">Ze gaat naar een andere pagina</p>
         </div>
       </div>
     </section>
 
     <aside class="panel">
+      <!-- The big moment: shows up when she's waiting for your sign at the end -->
+      <section class="unveil" id="unveil" hidden aria-live="polite">
+        <p class="unveil__label" id="unveil-label">Ze wacht op jullie teken!</p>
+        <p class="unveil__guess" id="unveil-guess"></p>
+        <button class="btn unveil__btn" id="unveil-btn" type="button">Maak het grote cadeau open</button>
+        <p class="unveil__hint">Druk wanneer jullie er klaar voor zijn. Op haar scherm klinkt eerst een tromgeroffel.</p>
+      </section>
+
       <section class="now" aria-live="polite">
-        <p class="now__label" id="now-label">Not here yet</p>
-        <p class="now__title" id="now-title">The quest is ready</p>
+        <p class="now__label" id="now-label">Nog niet binnen</p>
+        <p class="now__title" id="now-title">De speurtocht staat klaar</p>
       </section>
 
       <section class="tally">
@@ -57,35 +65,35 @@
       </section>
 
       <section class="cheer" id="cheer" aria-labelledby="cheer-title">
-        <h2 id="cheer-title">Cheer her on</h2>
+        <h2 id="cheer-title">Moedig haar aan</h2>
         <div class="cheer__reactions">
-          <button type="button" data-react="❤️" aria-label="Send a heart">❤️</button>
-          <button type="button" data-react="👏" aria-label="Send applause">👏</button>
-          <button type="button" data-react="😂" aria-label="Send a laugh">😂</button>
-          <button type="button" data-react="🎉" aria-label="Send a party popper">🎉</button>
-          <button type="button" data-react="😮" aria-label="Send a wow">😮</button>
+          <button type="button" data-react="❤️" aria-label="Stuur een hartje">❤️</button>
+          <button type="button" data-react="👏" aria-label="Stuur applaus">👏</button>
+          <button type="button" data-react="😂" aria-label="Stuur een lach">😂</button>
+          <button type="button" data-react="🎉" aria-label="Stuur een feesttoeter">🎉</button>
+          <button type="button" data-react="😮" aria-label="Stuur een wauw">😮</button>
         </div>
         <div class="cheer__phrases">
-          <button type="button" data-say="You can do it!">You can do it!</button>
-          <button type="button" data-say="So close!">So close!</button>
-          <button type="button" data-say="Wow, amazing!">Wow, amazing!</button>
-          <button type="button" data-say="We love you!">We love you!</button>
+          <button type="button" data-say="Je kunt het!">Je kunt het!</button>
+          <button type="button" data-say="Bijna!">Bijna!</button>
+          <button type="button" data-say="Wauw, geweldig!">Wauw, geweldig!</button>
+          <button type="button" data-say="We houden van je!">We houden van je!</button>
         </div>
         <form class="cheer__form" id="cheer-form">
-          <input id="cheer-input" type="text" maxlength="60" autocomplete="off" placeholder="Type a message for her" aria-label="Message for her">
-          <button class="btn btn--small" type="submit">Send</button>
+          <input id="cheer-input" type="text" maxlength="60" autocomplete="off" placeholder="Typ een berichtje voor haar" aria-label="Berichtje voor haar">
+          <button class="btn btn--small" type="submit">Stuur</button>
         </form>
-        <p class="cheer__hint" id="cheer-hint">Cheers pop up on her screen while she plays.</p>
+        <p class="cheer__hint" id="cheer-hint">Aanmoedigingen verschijnen op haar scherm terwijl ze speelt.</p>
       </section>
 
       <section class="story">
-        <h2>So far</h2>
+        <h2>Tot nu toe</h2>
         <ol class="feed" id="feed">
-          <li class="feed__empty">Nothing yet. Pass the popcorn.</li>
+          <li class="feed__empty">Nog niks. Geef de popcorn even door.</li>
         </ol>
       </section>
 
-      <p class="panel__hint">Keep this tab open and visible. Press F for full screen.</p>
+      <p class="panel__hint">Laat dit tabblad open en in beeld. Druk op F voor volledig scherm.</p>
     </aside>
   </main>
 

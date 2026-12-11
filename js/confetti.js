@@ -1,18 +1,19 @@
 // ==========================================================================
 //  A small confetti burst. burst() with no arguments fires from the middle
 //  of the screen; burst(x, y) fires from a point (in CSS pixels).
+//  To show it over a full-screen dialog, pass the dialog as `host`.
 //  Skipped automatically when the device asks for reduced motion.
 // ==========================================================================
 
 const COLORS = ["#b8283f", "#e2a73a", "#f3f6f2", "#5b8db8", "#2f7a55", "#f7eedf"];
 
-export function burst(x = innerWidth / 2, y = innerHeight / 2.5, count = 140) {
+export function burst(x = innerWidth / 2, y = innerHeight / 2.5, count = 140, host = document.body) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   const canvas = document.createElement("canvas");
   canvas.className = "confetti-canvas";
   canvas.setAttribute("aria-hidden", "true");
-  document.body.append(canvas);
+  host.append(canvas);
 
   const dpr = Math.min(devicePixelRatio || 1, 2);
   const ctx = canvas.getContext("2d");

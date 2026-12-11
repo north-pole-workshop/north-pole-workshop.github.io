@@ -98,7 +98,30 @@ export function saveStars(id, stars) {
   }
 }
 
-/** The grand finale: the year it happened (shown on the certificate), or null. */
+/** The big reveal at the end: the year it happened, or null if it hasn't yet. */
+export function revealedYear() {
+  return loadProgress().revealed ?? null;
+}
+
+export function markRevealed() {
+  const progress = loadProgress();
+  progress.revealed ??= new Date().getFullYear();
+  saveProgress(progress);
+}
+
+/** Her guess before the reveal: the ids of the presents she thinks are real (null: no guess yet). */
+export function savedGuess() {
+  const guess = loadProgress().guess;
+  return Array.isArray(guess) ? guess : null;
+}
+
+export function saveGuess(ids) {
+  const progress = loadProgress();
+  progress.guess = [...ids];
+  saveProgress(progress);
+}
+
+/** The celebration after the reveal: the year it happened (shown on the certificate), or null. */
 export function finaleYear() {
   return loadProgress().finale ?? null;
 }
@@ -106,6 +129,13 @@ export function finaleYear() {
 export function markFinale() {
   const progress = loadProgress();
   progress.finale ??= new Date().getFullYear();
+  saveProgress(progress);
+}
+
+/** Dev mode: forget the ending (guess, reveal, celebration, secret), keep the games. */
+export function resetEnding() {
+  const progress = loadProgress();
+  for (const key of ["guess", "revealed", "finale", "secretSeen"]) delete progress[key];
   saveProgress(progress);
 }
 

@@ -1,0 +1,142 @@
+/* ==========================================================================
+   The baking game: styles for its four steps, and the card between steps.
+   (The chef, stage, meter and buttons come from ../kitchen/kitchen.css.)
+   ========================================================================== */
+
+/* Steps with buttons under the stage leave room for them */
+.kitchen-page[data-scene="roll"] { --chrome: 300px; }
+.kitchen-page[data-scene="bake"] { --chrome: 308px; }
+
+/* A new step's drawing fades in */
+.kitchen-stage.is-entering {
+  animation: stage-in 450ms ease both;
+}
+
+@keyframes stage-in {
+  from { opacity: 0; transform: scale(0.97); }
+}
+
+/* ---------- Step 1: deeg maken ---------- */
+
+.ingredient { cursor: grab; }
+.ingredient.is-used { opacity: 0; pointer-events: none; transition: opacity 300ms ease; }
+.ingredient__label {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  fill: #fff;
+  stroke: rgb(40 20 8 / 0.55);
+  stroke-width: 5px;
+  paint-order: stroke;
+  text-anchor: middle;
+  pointer-events: none;
+}
+.spoon-rest { cursor: default; }
+.ball-in { transform-box: fill-box; transform-origin: 50% 50%; animation: ball-in 700ms cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+@keyframes ball-in { from { transform: scale(1.45); } }
+
+/* ---------- Step 2: rollen en steken ---------- */
+
+.k-stamp { transform-box: fill-box; transform-origin: 50% 50%; animation: stamp 320ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes stamp { from { transform: scale(1.25); opacity: 0.4; } }
+.is-lifted { transition: filter 400ms ease; filter: drop-shadow(0 6px 4px rgb(0 0 0 / 0.3)); }
+#ghost.is-bad { opacity: 0.9; }
+#ghost.is-bad g { fill: #ff6b6b; }
+
+/* ---------- Step 3: bakken ---------- */
+
+.oven-temp { font-family: var(--font-display); font-size: 24px; font-weight: 800; fill: #ffb35c; text-anchor: middle; }
+.stage-label {
+  font-family: var(--font-display); font-size: 21px; font-weight: 700; fill: #fff; text-anchor: middle;
+  stroke: rgb(40 20 8 / 0.55); stroke-width: 5px; paint-order: stroke;
+}
+.gauge-label { font-family: var(--font-display); font-size: 15px; font-weight: 700; fill: #fff; text-anchor: middle; }
+.oven-glow { animation: oven-glow 1.6s ease-in-out infinite alternate; }
+@keyframes oven-glow { from { opacity: 0.75; } to { opacity: 1; } }
+.oven-off .oven-glow { animation: none; opacity: 0.15; transition: opacity 400ms ease; }
+.cookies-hop { transform-box: fill-box; transform-origin: 50% 100%; animation: cookies-hop 500ms ease-out; }
+@keyframes cookies-hop { 40% { transform: translateY(-10px); } }
+.bake-cookie { cursor: grab; }
+.bake-cookie.is-done { cursor: default; pointer-events: none; }
+.scene-in { animation: scene-in 450ms ease both; }
+@keyframes scene-in { from { opacity: 0; } }
+
+/* ---------- Step 4: versieren ---------- */
+
+.guide-dot { transition: opacity 200ms ease, r 200ms ease; }
+.guide-dot.is-iced { opacity: 0; }
+.icing { fill: none; stroke: #fffaf0; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+.icing-clean { opacity: 0; transition: opacity 700ms ease; }
+.icing-clean.is-shown { opacity: 1; }
+.candy-target { animation: target-pulse 1.4s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 50%; }
+@keyframes target-pulse { 50% { transform: scale(1.18); } }
+.sprinkle { animation: sprinkle-fall 650ms cubic-bezier(0.3, 0.6, 0.4, 1) both; }
+@keyframes sprinkle-fall { from { transform: translate(var(--fx), var(--fy)) rotate(200deg); opacity: 0.4; } }
+.shake { transform-box: fill-box; transform-origin: 50% 100%; animation: shake-jar 360ms ease-in-out; }
+@keyframes shake-jar { 25% { transform: rotate(-16deg); } 75% { transform: rotate(14deg); } }
+#shaker { cursor: pointer; }
+
+/* ---------- The card between steps ---------- */
+
+.step-card {
+  padding: 1.6rem 1.5rem 1.5rem;
+  text-align: center;
+  background: var(--pine);
+  border-radius: 20px;
+  box-shadow: 0 0 0 3px var(--gold), 0 24px 60px rgb(0 0 0 / 0.5);
+}
+
+.step-card__kicker {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.step-card h2 {
+  margin: 0.2rem 0 0;
+  font-size: clamp(1.8rem, 7vw, 2.3rem);
+  font-weight: 800;
+}
+
+.step-card__stars {
+  margin: 0.4rem 0 0;
+  font-size: 2rem;
+  letter-spacing: 6px;
+  color: var(--gold);
+}
+
+.step-card__stars span {
+  display: inline-block;
+  animation: star-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes star-pop {
+  from { opacity: 0; transform: scale(0.2) rotate(-40deg); }
+}
+
+.step-card__detail {
+  margin: 0.3rem 0 1.3rem;
+  color: var(--muted);
+}
+
+/* the four steps as dots: done, now, still to come */
+.step-card__dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 0 1.2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.step-card__dots li {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.2);
+}
+
+.step-card__dots li.is-done {
+  background: var(--gold);
+}

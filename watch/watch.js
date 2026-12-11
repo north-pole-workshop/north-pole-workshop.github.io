@@ -30,8 +30,12 @@ const screen = $("screen");
 const feed = $("feed");
 
 const name = config.recipientName;
-document.title = `Watching ${name}`;
-$("watch-title").textContent = `Watching ${name}'s quest`;
+document.title = `Meekijken met ${name}`;
+$("watch-title").textContent = `We kijken mee met ${name}`;
+$("cheer-title").textContent = `Moedig ${name} aan`;
+$("cheer-input").placeholder = `Typ een berichtje voor ${name}`;
+$("cheer-input").setAttribute("aria-label", `Berichtje voor ${name}`);
+$("stage").setAttribute("aria-label", `Het scherm van ${name}`);
 
 let peer = null;
 let current = null;        // the open connection from her current page
@@ -48,12 +52,12 @@ let runaways = 0;
 // ==========================================================================
 
 const STATUS = {
-  starting: "Starting up",
-  waiting: "Waiting for her",
+  starting: "Opstarten",
+  waiting: `Wachten op ${name}`,
   live: "Live",
-  offline: "No connection, retrying",
-  taken: "Open somewhere else",
-  off: "Live view is off",
+  offline: "Geen verbinding, opnieuw proberen",
+  taken: "Ergens anders geopend",
+  off: "Meekijken staat uit",
 };
 
 function setStatus(state) {
@@ -61,11 +65,11 @@ function setStatus(state) {
   $("status-text").textContent = STATUS[state];
 
   const messages = {
-    starting: ["Getting ready", "Connecting to the free relay service."],
-    waiting: [`Waiting for ${name}`, "Her screen shows up here as soon as she opens the quest."],
-    offline: ["Can't reach the relay service", "Check this laptop's internet connection. Retrying on its own."],
-    taken: ["This room is open somewhere else", "Close the other watch tab or device, and this one takes over."],
-    off: ["Live view is turned off", "Set live.enabled to true in js/config.js."],
+    starting: ["Even geduld", "Verbinding maken met de gratis verbindingsdienst."],
+    waiting: [`Wachten op ${name}`, "Haar scherm verschijnt hier zodra ze de speurtocht opent."],
+    offline: ["Geen verbinding", "Controleer de internetverbinding van deze laptop. Hij probeert het vanzelf opnieuw."],
+    taken: ["Deze kamer is al ergens anders open", "Sluit het andere meekijk-tabblad of apparaat, dan neemt deze het over."],
+    off: ["Meekijken staat uit", "Zet live.enabled op true in js/config.js."],
   };
 
   const showMessage = state !== "live" && !shown;
@@ -92,7 +96,7 @@ try {
 
 function addToFeed(text, { detail = "", big = false } = {}) {
   if (text === feedItems[0]?.text && !detail) return; // skip repeats from reconnects
-  const time = new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const time = new Date().toLocaleTimeString("nl-NL", { hour: "numeric", minute: "2-digit" });
   feedItems.unshift({ time, text, detail, big });
   feedItems = feedItems.slice(0, 40);
   try {
@@ -146,8 +150,8 @@ function renderShelf() {
   const total = config.presents.length;
   const done = config.presents.filter((p) => unwrapped.has(p.id)).length;
   $("tally-text").textContent =
-    (done === total ? `All ${total} presents unwrapped!` : `${done} of ${total} presents unwrapped`) +
-    (runaways ? `, ${runaways} runaway cookie${runaways === 1 ? "" : "s"} caught` : "");
+    (done === total ? `Alle ${total} spelletjes gespeeld!` : `${done} van ${total} spelletjes gespeeld`) +
+    (runaways ? `, ${runaways} ${runaways === 1 ? "ontsnapt koekje" : "ontsnapte koekjes"} gevangen` : "");
 }
 
 // ==========================================================================
@@ -163,116 +167,118 @@ function onHerEvent(tag, data = {}) {
         if (typeof data.runaways === "number") runaways = data.runaways;
         renderShelf();
       }
+      if (data.question === "waiting") showUnveil(data.guess);
+      else hideUnveil();
       if (data.kind === "door") {
-        setNow("She's at", "the front door");
-        addToFeed("Standing at the front door");
+        setNow(`${name} staat`, "voor de voordeur");
+        addToFeed(`${name} staat voor de voordeur`);
       } else if (data.kind === "hub") {
-        setNow("She's looking around", data.page ?? "the living room");
-        addToFeed(`Looking around ${data.page ?? "the living room"}`);
+        setNow(`${name} kijkt rond in`, data.page ?? "de woonkamer");
+        addToFeed(`Ze kijkt rond in ${data.page ?? "de woonkamer"}`);
       } else {
-        setNow("She's playing", data.page);
-        addToFeed(`Playing ${data.page}`);
+        setNow(`${name} speelt`, data.page);
+        addToFeed(`Ze speelt „${data.page}”`);
       }
       break;
 
     case "found":
-      setNow("She found", data.title);
-      addToFeed(`Found ${data.title} ${data.spot}!`, { big: true });
+      setNow(`${name} vond het cadeau`, data.title);
+      addToFeed(`Cadeau „${data.title}” gevonden ${data.spot}!`, { big: true });
       burstFrom(device, 90);
       sfx("pop");
       break;
 
     case "album":
-      setNow("She's looking at", "the photo album");
-      addToFeed("Looking through the photo album");
+      setNow(`${name} bekijkt`, "het fotoalbum");
+      addToFeed("Ze bladert door het fotoalbum");
       break;
 
     case "globe":
-      setNow("She's shaking", "the snow globe");
-      addToFeed("Shaking the snow globe");
+      setNow(`${name} schudt`, "de sneeuwbol");
+      addToFeed("Ze schudt de sneeuwbol");
       break;
 
     case "secret":
-      setNow("She found", "the secret!");
-      addToFeed("Found a secret envelope behind the picture frame!", { big: true });
+      setNow(`${name} vond`, "het geheim!");
+      addToFeed("Ze vond een geheime envelop achter de fotolijst!", { big: true });
       burstFrom(device, 160);
       sfx("sparkle");
       break;
 
     case "letter":
-      setNow("She's reading", "the secret message");
-      addToFeed("Reading the secret message");
+      setNow(`${name} leest`, "het geheime bericht");
+      addToFeed("Ze leest het geheime bericht");
       break;
 
     case "cat":
-      addToFeed(`Woke up ${config.catName ?? "the cat"}`);
+      addToFeed(`Ze maakte ${config.catName ?? "de kat"} wakker`);
       sfx("mrrp");
       break;
 
     case "door":
       if (data.step === "outside") {
-        setNow("She's at", "the front door");
-        addToFeed("Standing at the front door");
+        setNow(`${name} staat`, "voor de voordeur");
+        addToFeed(`${name} staat voor de voordeur`);
       } else if (data.step === "knock") {
-        setNow("She's knocking", "on the door");
-        addToFeed("Knock, knock!");
+        setNow(`${name} klopt`, "op de deur");
+        addToFeed("Klop, klop!");
         sfx("knock");
       } else if (data.step === "inside") {
-        setNow("She came", "inside!");
-        addToFeed("Came inside", { big: true });
+        setNow(`${name} is`, "binnen!");
+        addToFeed(`${name} is binnen!`, { big: true });
         sfx("bells");
       }
       break;
 
     case "runaway":
-      setNow("She caught", "a runaway cookie");
-      addToFeed(`Caught a runaway gingerbread cookie (${data.count} of ${data.total})`);
+      setNow(`${name} ving`, "een ontsnapt koekje");
+      addToFeed(`Ze ving een ontsnapt peperkoekmannetje (${data.count} van ${data.total})`);
       runaways = data.count;
       renderShelf();
       sfx("squeak");
       break;
 
     case "runaways-done":
-      addToFeed("Caught all the runaway gingerbread cookies!", { big: true });
+      addToFeed("Alle ontsnapte peperkoekmannetjes zijn gevangen!", { big: true });
       burstFrom(device, 160);
       sfx("fanfare");
       break;
 
     case "lamp":
-      addToFeed(data.on ? "Switched the lamp back on" : "Switched off the lamp for cozy evening light");
+      addToFeed(data.on ? "Ze deed de lamp weer aan" : "Ze deed de lamp uit voor gezellig avondlicht");
       break;
 
     case "sleigh":
-      addToFeed("Spotted Santa's sleigh!");
+      addToFeed("Ze zag de slee van de Kerstman!");
       sfx("bells");
       break;
 
     case "hug":
-      setNow("She sent you", "a big hug!");
-      addToFeed("Sent the family a hug", { big: true });
+      setNow(`${name} stuurt jullie`, "een dikke knuffel!");
+      addToFeed(`${name} stuurde de familie een knuffel`, { big: true });
       hugHearts();
       sfx("hug");
       break;
 
     case "finale":
-      setNow("It's", "the grand finale!");
-      addToFeed("The grand finale! Snow is falling inside", { big: true });
+      setNow("Feest!", "Het sneeuwt binnen");
+      addToFeed("Feest! Het sneeuwt binnen in de woonkamer", { big: true });
       burst(innerWidth / 2, innerHeight / 3, 220);
       sfx("fanfare");
       break;
 
     case "certificate":
-      setNow("She's admiring", "her certificate");
-      addToFeed("Looking at her Master Gingerbread Baker certificate");
+      setNow(`${name} bewondert`, "haar diploma");
+      addToFeed("Ze bekijkt haar diploma Kerstkampioen");
       break;
 
     case "certificate-saved":
-      addToFeed("Saved her certificate");
+      addToFeed("Ze heeft haar diploma opgeslagen");
       break;
 
     case "win":
-      setNow("She won", data.title);
-      addToFeed(`Won ${data.title}!`, { detail: data.message, big: true });
+      setNow(`${name} heeft gewonnen`, data.title);
+      addToFeed(`${name} heeft „${data.title}” gewonnen!`, { detail: data.message, big: true });
       burstFrom(device, 260);
       sfx("fanfare");
       break;
@@ -280,8 +286,8 @@ function onHerEvent(tag, data = {}) {
     case "unwrap":
       unwrapped.add(data.id);
       renderShelf();
-      setNow("She's unwrapping", data.title);
-      addToFeed(`Unwrapped ${data.title}`, { big: true });
+      setNow(`${name} pakt uit`, data.title);
+      addToFeed(`Cadeau „${data.title}” open: er zit een hint in!`, { big: true });
       sfx("rip");
       setTimeout(() => {
         burstFrom(device, 260);
@@ -289,9 +295,65 @@ function onHerEvent(tag, data = {}) {
       }, 500);
       break;
 
-    case "reveal":
-      setNow("She's reading", "the note");
-      addToFeed(`Reading the note for ${data.title}`, { detail: data.heading });
+    case "hint":
+      setNow(`${name} leest de hint bij`, data.title);
+      addToFeed(`Ze leest de hint bij „${data.title}”`, { detail: data.wish ? `Van haar lijstje: ${data.wish}?` : data.heading });
+      break;
+
+    case "list":
+      setNow(`${name} bekijkt`, "haar verlanglijstje");
+      addToFeed("Ze bekijkt haar verlanglijstje");
+      break;
+
+    case "step":
+      setNow(`${name} is bij stap ${data.n} van ${data.total}:`, data.name);
+      if (data.n > 1) addToFeed(`Stap ${data.n} van ${data.total}: ${data.name}`);
+      break;
+
+    case "step-done":
+      addToFeed(`Stap ${data.n} klaar: ${"★".repeat(data.stars)}${"☆".repeat(3 - data.stars)}`, { detail: data.name });
+      sfx("chime");
+      break;
+
+    // ---------- the big question at the end ----------
+
+    case "question":
+      setNow("Alle spelletjes gespeeld!", "Wat krijgt ze écht?");
+      addToFeed("Alle spelletjes gespeeld! Tijd voor de grote vraag...", { big: true });
+      sfx("chime");
+      break;
+
+    case "guess": {
+      const guess = data.wishes?.length ? data.wishes.join(", ") : "geen idee!";
+      setNow(`${name} gokt`, guess);
+      addToFeed(`${name} gokt: ${guess}`, { big: true });
+      sfx("blip");
+      break;
+    }
+
+    case "waiting":
+      showUnveil(data.guess);
+      setNow(`${name} wacht op`, "jullie teken!");
+      addToFeed("Ze is klaar voor de onthulling. Druk op de grote knop!", { big: true });
+      sfx("bells");
+      break;
+
+    case "opening":
+      hideUnveil();
+      setNow("Tromgeroffel...", "het cadeau gaat open!");
+      sfx("drumroll");
+      break;
+
+    case "unveil":
+      hideUnveil();
+      setNow("Het grote cadeau", "is open!");
+      addToFeed(data.real?.length ? `Het grote cadeau is open: ${data.real.join(", ")}!` : "Het grote cadeau is open!", { detail: data.score, big: true });
+      burst(innerWidth / 2, innerHeight / 3, 260);
+      sfx("fanfare");
+      break;
+
+    case "unveil-again":
+      addToFeed("Ze bekijkt de onthulling nog eens");
       break;
   }
 }
@@ -472,11 +534,23 @@ function createPeer() {
       retry();
     } else if (error.type === "browser-incompatible") {
       setStatus("offline");
-      $("message-title").textContent = "This browser can't watch";
-      $("message-text").textContent = "Open this page in Chrome, Edge, Firefox or Safari.";
+      $("message-title").textContent = "Deze browser kan niet meekijken";
+      $("message-text").textContent = "Open deze pagina in Chrome, Edge, Firefox of Safari.";
     }
   });
 }
+
+// Say goodbye properly when the laptop closes this page, so her phone knows at once
+// (she can then open the big present herself instead of waiting for the button)
+addEventListener("pagehide", () => {
+  clearTimeout(retryTimer);
+  try {
+    current?.close();
+  } catch {
+    // already closed
+  }
+  peer?.destroy();
+});
 
 function retry(delay) {
   clearTimeout(retryTimer);
@@ -513,13 +587,14 @@ function accept(conn) {
     if (conn !== current) return;
     current = null;
     setCheerable(false);
+    hideUnveil();
     // Usually she's just moving to another page; keep the last frame up
     device.classList.add("is-between");
-    setNow("She's moving to", "the next page");
+    setNow(`${name} gaat naar`, "de volgende pagina");
     quietTimer = setTimeout(() => {
       device.classList.remove("is-between");
       setStatus("waiting");
-      setNow("Waiting for her", "to come back");
+      setNow(`Wachten tot ${name}`, "terugkomt");
     }, QUIET_AFTER_MS);
   });
 
@@ -535,8 +610,8 @@ const cheer = $("cheer");
 function setCheerable(on) {
   cheer.classList.toggle("is-off", !on);
   $("cheer-hint").textContent = on
-    ? "Cheers pop up on her screen while she plays."
-    : `Cheers work once ${name} is on the site.`;
+    ? "Aanmoedigingen verschijnen op haar scherm terwijl ze speelt."
+    : `Aanmoedigen werkt zodra ${name} op de site is.`;
 }
 
 function sendToHer(text, button) {
@@ -560,7 +635,7 @@ for (const button of cheer.querySelectorAll("[data-react]")) {
 for (const button of cheer.querySelectorAll("[data-say]")) {
   button.addEventListener("click", () => {
     sendToHer(`M${button.dataset.say}`, button);
-    addToFeed(`You said: “${button.dataset.say}”`);
+    addToFeed(`Jullie zeiden: „${button.dataset.say}”`);
   });
 }
 $("cheer-form").addEventListener("submit", (event) => {
@@ -569,8 +644,32 @@ $("cheer-form").addEventListener("submit", (event) => {
   const text = input.value.trim().slice(0, 60);
   if (!text) return;
   sendToHer(`M${text}`);
-  addToFeed(`You said: “${text}”`);
+  addToFeed(`Jullie zeiden: „${text}”`);
   input.value = "";
+});
+
+// ---------- The big moment: you open the big present when you're ready ----------
+
+const unveil = $("unveil");
+const unveilButton = $("unveil-btn");
+
+function showUnveil(guess) {
+  $("unveil-label").textContent = `${name} wacht op jullie teken!`;
+  $("unveil-guess").textContent = guess?.length ? `Haar gok: ${guess.join(", ")}` : guess ? "Haar gok: geen idee!" : "";
+  unveilButton.disabled = false;
+  unveilButton.textContent = "Maak het grote cadeau open";
+  unveil.hidden = false;
+}
+
+function hideUnveil() {
+  unveil.hidden = true;
+}
+
+unveilButton.addEventListener("click", () => {
+  if (!current?.open) return;
+  sendToHer("U");
+  unveilButton.disabled = true;
+  unveilButton.textContent = "Daar gaat ie...";
 });
 
 function hugHearts() {
@@ -588,7 +687,7 @@ function hugHearts() {
   }
   const note = document.createElement("p");
   note.className = "hug-note";
-  note.textContent = `A hug from ${name}!`;
+  note.textContent = `Een knuffel van ${name}!`;
   document.body.append(layer, note);
   setTimeout(() => {
     layer.remove();
@@ -607,7 +706,7 @@ soundToggle.addEventListener("click", () => {
   if (on) sfx("chime");
 });
 onSoundChange(({ sound }) => {
-  soundToggle.textContent = sound ? "Sound on" : "Sound off";
+  soundToggle.textContent = sound ? "Geluid aan" : "Geluid uit";
   soundToggle.setAttribute("aria-pressed", String(sound));
 });
 
@@ -622,7 +721,7 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "f" || event.key === "F") toggleFullscreen();
 });
 document.addEventListener("fullscreenchange", () => {
-  $("fullscreen").textContent = document.fullscreenElement ? "Exit full screen" : "Full screen";
+  $("fullscreen").textContent = document.fullscreenElement ? "Volledig scherm sluiten" : "Volledig scherm";
 });
 
 async function keepAwake() {
@@ -650,8 +749,8 @@ if (!config.live?.enabled || !config.live.room) {
   setStatus("off");
 } else if (!window.Peer || !window.rrwebReplay) {
   setStatus("offline");
-  $("message-title").textContent = "Couldn't load the live view";
-  $("message-text").textContent = "Reload the page. If it keeps happening, check js/vendor/ was uploaded.";
+  $("message-title").textContent = "Meekijken kon niet laden";
+  $("message-text").textContent = "Herlaad de pagina. Blijft het gebeuren? Kijk dan of de map js/vendor/ is geüpload.";
 } else {
   createPeer();
 }

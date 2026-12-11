@@ -189,7 +189,7 @@
 
 .r-sign__text {
   font-family: var(--font-hand);
-  font-size: 31px;
+  font-size: 28px;
   font-weight: 700;
   fill: #9b2639;
 }
@@ -288,15 +288,40 @@
 /* parts that only show once she has the present */
 .g-tag,
 .g-glow,
-.g-inside {
+.g-inside,
+.g-hint {
   display: none;
 }
 
 .room-gift[data-state="found"] .g-tag,
 .room-gift[data-state="unwrapped"] .g-tag,
 .room-gift[data-state="unwrapped"] .g-glow,
-.room-gift[data-state="unwrapped"] .g-inside {
+.room-gift[data-state="unwrapped"] .g-inside,
+.room-gift[data-state="unwrapped"] .g-hint {
   display: inline;
+}
+
+/* inside an opened present: not the gift itself, just a question mark */
+.g-hint__q {
+  font-family: var(--font-display);
+  font-size: 58px;
+  font-weight: 800;
+  fill: var(--cranberry);
+}
+
+.g-hint__card {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.room-gift[data-state="unwrapped"] .g-hint__card {
+  animation: g-hint-bob 3.4s ease-in-out var(--sparkle-delay, 0s) infinite;
+}
+
+@keyframes g-hint-bob {
+  0%, 70%, 100% { transform: translateY(0) rotate(0); }
+  80% { transform: translateY(-10px) rotate(-4deg); }
+  90% { transform: translateY(-3px) rotate(2deg); }
 }
 
 .g-tag__title {
@@ -405,6 +430,16 @@
 
 .room-gift.is-unwrapping .g-glow {
   animation: g-glow-in 900ms ease 400ms both;
+}
+
+/* the question mark pops up out of the box */
+.room-gift.is-unwrapping .g-hint__card {
+  animation: g-hint-rise 900ms cubic-bezier(0.34, 1.56, 0.64, 1) 450ms both;
+}
+
+@keyframes g-hint-rise {
+  from { transform: translateY(70px) scale(0.6); opacity: 0; }
+  60% { opacity: 1; }
 }
 
 @keyframes g-glow-in {
@@ -1501,4 +1536,738 @@
     max-height: calc(100dvh - 16px);
     overflow-y: auto;
   }
+}
+
+/* ==========================================================================
+   "Wat zou het worden?": the hint on each note, the wish list, the list
+   button in the top bar and its tip
+   ========================================================================== */
+
+.note__text {
+  margin: -0.7rem 0 1rem;
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* on a hint note: the thing from her wish list this game was about */
+.note__wish {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0.9rem 0 0;
+  padding: 8px 14px 10px;
+  border-radius: 10px;
+  background: #fff7e3;
+  box-shadow: inset 0 0 0 2px rgb(226 167 58 / 0.7), 0 4px 10px rgb(0 0 0 / 0.08);
+  transform: rotate(-1.5deg);
+}
+
+.note__wish[hidden] {
+  display: none;
+}
+
+.note__wish span {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--cranberry-dark);
+}
+
+.note__wish strong {
+  font-family: var(--font-hand);
+  font-size: 1.75rem;
+  line-height: 1.05;
+}
+
+.note__wish strong::after {
+  content: " ?";
+  color: var(--cranberry);
+}
+
+/* the list button in the top bar */
+.hud-pill--list {
+  border: 0;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.28);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.hud-pill--list svg {
+  width: 20px;
+  height: 20px;
+}
+
+.hud-pill--list:active {
+  transform: scale(0.94);
+}
+
+.hud-tip {
+  position: fixed;
+  z-index: 40;
+  max-width: 230px;
+  margin: 0;
+  padding: 9px 14px;
+  border-radius: 12px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.35);
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: tip-in 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  transition: opacity 400ms ease;
+}
+
+.hud-tip::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: calc(50% + var(--arrow, 0px));
+  margin-left: -8px;
+  border: 8px solid transparent;
+  border-top: 0;
+  border-bottom-color: var(--paper);
+}
+
+.hud-tip.is-leaving {
+  opacity: 0;
+}
+
+@keyframes tip-in {
+  from { opacity: 0; transform: translate(-50%, -10px) scale(0.9); }
+}
+
+/* her wish list */
+.wishlist__intro {
+  margin: 0.5rem 0 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.wishlist__items {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 0.8rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: wish;
+}
+
+.wishlist__items li {
+  display: grid;
+  grid-template-columns: 1.8rem 1fr auto;
+  align-items: center;
+  column-gap: 8px;
+  padding: 6px 0 8px;
+  border-bottom: 1px dashed rgb(46 30 18 / 0.22);
+  counter-increment: wish;
+}
+
+.wishlist__items li::before {
+  content: counter(wish) ".";
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  font-family: var(--font-hand);
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--cranberry-dark);
+}
+
+.wishlist__wish {
+  grid-column: 2;
+  font-family: var(--font-hand);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.wishlist__game {
+  grid-column: 2;
+  font-size: 0.82rem;
+  font-weight: 700;
+  opacity: 0.65;
+}
+
+.wishlist__game,
+.wishlist__guess {
+  margin-top: 3px;
+}
+
+.wishlist__guess {
+  grid-column: 2;
+  justify-self: start;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #fff;
+  background: var(--holly);
+}
+
+.wishlist__mark {
+  grid-column: 3;
+  grid-row: 1 / span 3;
+  display: grid;
+  place-items: center;
+  min-width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #fff;
+  background: var(--cranberry);
+}
+
+.wishlist__mark:empty {
+  visibility: hidden;
+}
+
+.is-real .wishlist__mark {
+  padding: 0 12px;
+  font-size: 0.95rem;
+  color: var(--ink);
+  background: var(--gold);
+  transform: rotate(-4deg);
+}
+
+.is-unknown .wishlist__wish {
+  letter-spacing: 0.15em;
+  opacity: 0.35;
+}
+
+.wishlist__count {
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  opacity: 0.7;
+}
+
+.wishlist__count:empty {
+  display: none;
+}
+
+@media (max-height: 640px) {
+  .wishlist[open] {
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+  }
+}
+
+/* ==========================================================================
+   The big question and the reveal (js/question.js)
+   Stages (data-stage): intro, guess, waiting, opening, revealed
+   ========================================================================== */
+
+.question {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  color: var(--snow);
+  background:
+    radial-gradient(ellipse 60% 45% at 50% 30%, rgb(255 225 150 / 0.18), transparent 70%),
+    radial-gradient(ellipse at 50% 30%, #23463a 0%, #0b1f19 58%, #050d0a 100%);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.question[open] {
+  animation: question-in 600ms ease both;
+}
+
+@keyframes question-in {
+  from { opacity: 0; }
+}
+
+.question::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+
+.question__stage {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  min-height: 100%;
+  padding: max(20px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+}
+
+.question__present {
+  display: block;
+  width: min(80vw, 360px, 44vh);
+  width: min(80vw, 360px, 44dvh);
+  aspect-ratio: 340 / 330;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: width 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.question__present svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.question[data-stage="waiting"] .question__present {
+  cursor: pointer;
+}
+
+.question[data-stage="revealed"] .question__present {
+  width: min(52vw, 230px, 28vh);
+  width: min(52vw, 230px, 28dvh);
+}
+
+.question__panel {
+  width: min(100%, 440px);
+  text-align: center;
+}
+
+.question__step {
+  display: none;
+}
+
+.question[data-stage="intro"] [data-for="intro"],
+.question[data-stage="guess"] [data-for="guess"],
+.question[data-stage="waiting"] [data-for="waiting"],
+.question[data-stage="opening"] [data-for="opening"],
+.question[data-stage="revealed"] [data-for="revealed"] {
+  display: block;
+  animation: question-step-in 500ms ease both;
+}
+
+.question.is-dropping [data-for="intro"] {
+  animation-delay: 700ms;
+}
+
+@keyframes question-step-in {
+  from { opacity: 0; transform: translateY(14px); }
+}
+
+.question__kicker {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.question__heading {
+  margin: 0.15rem 0 0.9rem;
+  font-size: clamp(1.8rem, 7.5vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.question__sub {
+  margin: -0.3rem 0 1rem;
+  font-size: 1.05rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.question__guess {
+  margin: 0 0 1rem;
+  font-family: var(--font-hand);
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.question__guess:empty {
+  display: none;
+}
+
+/* her guess: big paper buttons she ticks */
+.guess-list {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 1.2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.guess-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 58px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 16px;
+  font: inherit;
+  text-align: left;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 4px 0 rgb(0 0 0 / 0.3);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.guess-option:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 rgb(0 0 0 / 0.3);
+}
+
+.guess-option__box {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 3px rgb(46 30 18 / 0.35);
+}
+
+.guess-option__wish {
+  font-family: var(--font-hand);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.05;
+}
+
+.guess-option[aria-pressed="true"] {
+  background: #fff3c4;
+  box-shadow: 0 4px 0 #b9852a, inset 0 0 0 3px var(--gold);
+}
+
+.guess-option[aria-pressed="true"] .guess-option__box {
+  background: var(--cranberry);
+  box-shadow: none;
+}
+
+.guess-option[aria-pressed="true"] .guess-option__box::after {
+  content: "";
+  width: 13px;
+  height: 7px;
+  margin-top: -3px;
+  border: solid #fff;
+  border-width: 0 0 3.5px 3.5px;
+  transform: rotate(-45deg);
+}
+
+/* the reveal */
+.real-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.real-list[hidden] {
+  display: none;
+}
+
+.real-list li {
+  position: relative;
+  padding: 12px 20px 12px 46px;
+  border-radius: 14px;
+  font-family: var(--font-hand);
+  font-size: clamp(1.7rem, 7vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 0 0 3px var(--gold), 0 12px 28px rgb(0 0 0 / 0.4);
+  animation: real-in 800ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.real-list li::before {
+  content: "";
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  width: 16px;
+  height: 9px;
+  margin-top: -7px;
+  border: solid var(--holly);
+  border-width: 0 0 4px 4px;
+  transform: rotate(-45deg);
+}
+
+.real-list__guessed {
+  position: absolute;
+  right: -8px;
+  top: -12px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #fff;
+  background: var(--holly);
+  transform: rotate(6deg);
+}
+
+@keyframes real-in {
+  from { opacity: 0; transform: scale(0.4) rotate(-8deg); }
+}
+
+.question__score {
+  margin: 0 0 0.7rem;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.question__score:empty,
+.question__message:empty {
+  display: none;
+}
+
+.question__message {
+  margin: 0 0 1.1rem;
+  font-family: var(--font-hand);
+  font-size: clamp(1.7rem, 6.5vw, 2.1rem);
+  line-height: 1.15;
+  white-space: pre-line;
+}
+
+.question__photo,
+.question__video {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  max-height: 42vh;
+  max-height: 42dvh;
+  margin: 0 auto 1.1rem;
+  padding: 8px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: #fbf8f1;
+  box-shadow: 0 12px 28px rgb(0 0 0 / 0.4);
+}
+
+.question__photo[hidden],
+.question__video[hidden] {
+  display: none;
+}
+
+.question__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* ---------- the big present ---------- */
+
+.mystery__q {
+  font-family: var(--font-display);
+  font-size: 76px;
+  font-weight: 800;
+  fill: var(--cranberry);
+}
+
+.mystery__body,
+.mystery__lid,
+.mystery__tag,
+.mystery__rays {
+  transform-box: fill-box;
+}
+
+.mystery__body {
+  transform-origin: 50% 100%;
+}
+
+.question:not([data-stage="opening"]):not([data-stage="revealed"]) .mystery__body {
+  animation: mystery-wobble 3s ease-in-out 1.2s infinite;
+}
+
+.question.is-dropping[data-stage="intro"] .mystery__body {
+  animation: mystery-drop 950ms cubic-bezier(0.34, 1.3, 0.64, 1) both, mystery-wobble 3s ease-in-out 1.6s infinite;
+}
+
+@keyframes mystery-drop {
+  from { transform: translateY(-120vh) rotate(-8deg); }
+  65% { transform: translateY(0) scale(1.08, 0.9); }
+  82% { transform: scale(0.97, 1.04); }
+  to { transform: none; }
+}
+
+@keyframes mystery-wobble {
+  0%, 72%, 100% { transform: rotate(0); }
+  78% { transform: rotate(-4deg); }
+  86% { transform: rotate(3deg); }
+  93% { transform: rotate(-1.5deg); }
+}
+
+.mystery__tag {
+  transform-origin: 30% 0%;
+  animation: tag-swing 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes tag-swing {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(5deg); }
+}
+
+/* waiting for the family: a warm glow, and a wiggle if she taps it */
+.question[data-stage="waiting"] .question__present svg {
+  animation: mystery-glow 1.8s ease-in-out infinite alternate;
+}
+
+@keyframes mystery-glow {
+  from { filter: drop-shadow(0 0 6px rgb(255 214 120 / 0.25)); }
+  to { filter: drop-shadow(0 0 26px rgb(255 214 120 / 0.65)); }
+}
+
+.question[data-stage="waiting"] .question__present.is-nudged .mystery__body {
+  animation: mystery-nudge 420ms ease-in-out;
+}
+
+@keyframes mystery-nudge {
+  25% { transform: rotate(-6deg); }
+  50% { transform: rotate(5deg); }
+  75% { transform: rotate(-3deg); }
+}
+
+/* drumroll: shaking harder and harder */
+.question[data-stage="opening"] .mystery__body {
+  animation: mystery-rumble 2.4s ease-in both;
+}
+
+@keyframes mystery-rumble {
+  0% { transform: none; }
+  10% { transform: rotate(-2deg); }
+  20% { transform: rotate(2deg); }
+  30% { transform: rotate(-3deg) translateY(-2px); }
+  40% { transform: rotate(3deg); }
+  50% { transform: rotate(-5deg) translateY(-6px); }
+  58% { transform: rotate(5deg); }
+  66% { transform: rotate(-7deg) translateY(-10px) scale(1.03); }
+  73% { transform: rotate(7deg) scale(1.04); }
+  80% { transform: rotate(-9deg) translateY(-16px) scale(1.06); }
+  86% { transform: rotate(9deg) scale(1.07); }
+  92% { transform: rotate(-10deg) translateY(-22px) scale(1.09); }
+  100% { transform: scale(1.12, 0.9); }
+}
+
+.question[data-stage="opening"] .mystery__tag {
+  animation: none;
+}
+
+/* open! the lid flies off and light shines out */
+.mystery__lid {
+  transform-origin: 50% 50%;
+}
+
+.question[data-stage="revealed"] .mystery__lid {
+  animation: lid-off 1100ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes lid-off {
+  40% { opacity: 1; }
+  to { transform: translate(-70px, -300px) rotate(-40deg) scale(0.8); opacity: 0; }
+}
+
+.mystery__rays {
+  opacity: 0;
+  transform-origin: 50% 78%; /* the middle of the box's opening */
+}
+
+.question[data-stage="revealed"] .mystery__rays {
+  animation: rays-in 900ms ease 150ms forwards, rays-sway 4s ease-in-out 1s infinite alternate;
+}
+
+@keyframes rays-in {
+  from { opacity: 0; transform: scale(0.3); }
+  to { opacity: 0.85; transform: none; }
+}
+
+@keyframes rays-sway {
+  from { opacity: 0.85; transform: rotate(-6deg); }
+  to { opacity: 0.6; transform: rotate(6deg); }
+}
+
+.mystery__inside {
+  fill: #fff3c4;
+  opacity: 0;
+}
+
+.question[data-stage="revealed"] .mystery__inside {
+  opacity: 1;
+  transition: opacity 400ms ease 200ms;
+}
+
+/* Landscape phones: the present on the left, the words on the right */
+@media (orientation: landscape) and (max-height: 560px) {
+  .question__stage {
+    grid-template-columns: auto minmax(0, 420px);
+    align-items: center;
+    column-gap: 28px;
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+
+  .question__present,
+  .question[data-stage="revealed"] .question__present {
+    width: min(38vw, 64vh);
+    width: min(38vw, 64dvh);
+  }
+
+  .question__heading {
+    margin-bottom: 0.5rem;
+    font-size: 1.7rem;
+  }
+
+  .question__sub {
+    margin-bottom: 0.6rem;
+    font-size: 0.95rem;
+  }
+
+  .guess-list {
+    gap: 7px;
+    margin-bottom: 0.8rem;
+  }
+
+  .guess-option {
+    min-height: 44px;
+    padding: 4px 14px;
+  }
+
+  .guess-option__wish {
+    font-size: 1.45rem;
+  }
+}
+
+.btn[hidden] {
+  display: none;
+}
+
+.note__text + .note__ps {
+  margin-top: 0;
+}
+
+/* the big present: a soft glow instead of a box outline when focused with a keyboard */
+.question__present:focus-visible {
+  outline: none;
+}
+
+.question__present:focus-visible svg {
+  filter: drop-shadow(0 0 18px rgb(255 214 120 / 0.85));
 }

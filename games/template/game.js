@@ -1,11 +1,13 @@
 // ==========================================================================
 //  Starter for a new game. To make your own:
-//    1. Copy this whole folder, e.g. to games/snowball/
+//    1. Copy this whole folder, e.g. to games/sneeuwbal/
 //    2. Set GAME_ID below to the matching present id in js/config.js
-//    3. In config.js, set that present's game to "games/snowball/"
+//    3. In config.js, set that present's game to "games/sneeuwbal/" (and fill
+//       in its title, wish and hint)
 //    4. Replace the demo below with your game and call game.win() at the end
 //
-//  Open it with ?dev in the URL to get a "Win now" button while testing.
+//  Winning unwraps the present back in the living room and opens its hint.
+//  Open it with ?dev in the URL to get a "Nu winnen" button while testing.
 // ==========================================================================
 
 import { setupGame } from "../../js/game-kit.js";
@@ -28,8 +30,8 @@ target.addEventListener("click", () => {
   if (taps === GOAL) {
     target.disabled = true;
     game.win({
-      heading: "Opened!",
-      message: "Ten taps, and it gave in.",
+      heading: "Open!",
+      message: "Tien tikken, en hij ging open.",
     });
   }
 });

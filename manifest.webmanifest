@@ -1,6 +1,7 @@
 {
-  "name": "A Secret Santa quest",
-  "short_name": "Santa quest",
+  "name": "Een Secret Santa-speurtocht",
+  "lang": "nl",
+  "short_name": "Kerstspeurtocht",
   "start_url": "./",
   "scope": "./",
   "display": "browser",

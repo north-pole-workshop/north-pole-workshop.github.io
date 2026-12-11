@@ -678,19 +678,59 @@ dialog[open] {
   bottom: max(12px, env(safe-area-inset-bottom));
   z-index: 50;
   display: flex;
+  align-items: flex-end;
   gap: 8px;
+  max-width: calc(100vw - 24px);
   padding: 8px;
   border-radius: 14px;
   background: rgb(0 0 0 / 0.6);
   font-size: 0.85rem;
 }
 
+.dev-bar__tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
 .dev-bar .btn {
   min-height: 36px;
   padding: 0.4rem 0.8rem;
   font-size: 0.85rem;
+  white-space: nowrap;
   background: #444;
   box-shadow: none;
+}
+
+.dev-bar__toggle {
+  display: none;
+}
+
+/* Phones: the tools fold away behind a small "Dev" button, so they don't cover the room */
+@media (max-width: 700px) {
+  .dev-bar {
+    flex-direction: column;
+    padding: 6px;
+  }
+
+  .dev-bar:not(.is-open) .dev-bar__tools {
+    display: none;
+  }
+
+  .dev-bar__toggle {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0 0.8rem;
+    border: 0;
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 800;
+    color: #fff;
+    background: #444;
+    cursor: pointer;
+  }
 }
 
 /* ==========================================================================

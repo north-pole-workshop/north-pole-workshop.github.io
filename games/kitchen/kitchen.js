@@ -1,13 +1,14 @@
 // ==========================================================================
-//  The shared kitchen for the baking games.
+//  The shared kitchen: the chef cat, cookies, wooden utensils and helpers.
 //
-//  Each baking game page imports this:
+//  The baking game (games/bakken/) uses it like this:
 //    import { setupKitchen, ... } from "../kitchen/kitchen.js";
-//    const { game, chef, meter } = setupKitchen("mix");
+//    const { game, chef, meter } = setupKitchen("bakken");
 //
-//  It gives you the chef cat (chef.say("Stir!", "happy")), the progress
+//  It gives you the chef cat (chef.say("Roeren!", "happy")), the progress
 //  meter (meter(0.5)), cookie shapes, wooden utensils, pointer helpers and
 //  the star rating. Everything is SVG or HTML so the live view mirrors it.
+//  A new game can use it too, if you'd like the chef cat in it.
 // ==========================================================================
 
 import { config } from "../../js/config.js";
@@ -19,7 +20,7 @@ import { sfx } from "../../js/audio.js";
 export { sfx, buzz } from "../../js/audio.js";
 
 /** The chef's name (the cat from the living room). */
-export const chefName = config.catName ?? "Nutmeg";
+export const chefName = config.catName ?? "Kaneel";
 
 export const NS = "http://www.w3.org/2000/svg";
 
@@ -32,7 +33,18 @@ export const easeOut = (t) => 1 - (1 - t) ** 3;
 //  Setup
 // ==========================================================================
 
-// Where each game pins its photo (a polaroid), in stage coordinates
+/** The game (see js/game-kit.js), the chef cat and the progress meter. `id` is the present's id. */
+export function setupKitchen(id, options = {}) {
+  injectDefs();
+  const game = setupGame(id, options);
+  const chef = new Chef(document.getElementById("chef"));
+  const meterEl = document.getElementById("meter");
+  const meter = (value) => meterEl?.style.setProperty("--p", clamp(value).toFixed(3));
+  document.body.classList.add("is-ready");
+  return { game, chef, meter };
+}
+
+// Where her photo (a polaroid) is pinned in each baking step, in stage coordinates
 const POLAROID_AT = {
   mix: { x: 206, y: 576, r: -7 },
   roll: { x: 498, y: 104, r: 7 },
@@ -40,47 +52,40 @@ const POLAROID_AT = {
   decorate: { x: 74, y: 568, r: -9 },
 };
 
-export function setupKitchen(id) {
-  injectDefs();
-  const game = setupGame(id);
-
-  // her photo, pinned in the kitchen
-  const spot = document.getElementById("photo-spot");
-  const at = POLAROID_AT[id];
-  if (spot && at) {
-    spot.setAttribute("transform", `translate(${at.x} ${at.y}) rotate(${at.r})`);
-    spot.setAttribute("pointer-events", "none");
-    spot.innerHTML = polaroidMarkup(id, { w: at.w, h: at.h });
-  }
-  fillPhotos(document);
-
-  const step = document.querySelector("[data-step]");
-  if (step) {
-    const index = config.presents.findIndex((p) => p.id === id);
-    step.textContent = index >= 0 ? `Step ${index + 1} of ${config.presents.length}` : "";
-  }
-
-  const chef = new Chef(document.getElementById("chef"));
-  const meterEl = document.getElementById("meter");
-  const meter = (value) => meterEl?.style.setProperty("--p", clamp(value).toFixed(3));
-
-  document.body.classList.add("is-ready");
-  return { game, chef, meter };
+/** Pin the photo named `slot` (in config.photos) into the stage's #photo-spot. */
+export function pinPhoto(stage, slot, at = POLAROID_AT[slot] ?? { x: 506, y: 112, r: 6 }) {
+  const spot = stage.querySelector("#photo-spot");
+  if (!spot) return;
+  spot.setAttribute("transform", `translate(${at.x} ${at.y}) rotate(${at.r})`);
+  spot.setAttribute("pointer-events", "none");
+  spot.innerHTML = polaroidMarkup(slot, { w: at.w, h: at.h });
+  fillPhotos(stage);
 }
 
-/** Show the win dialog with a star rating after a short pause. */
+/** For a one-step kitchen game: show the win dialog with a star rating after a short pause. */
 export async function finish(game, { heading, stars, detail }) {
   const before = starsOf(game.id);
   saveStars(game.id, stars);
-  const best = before && stars > before ? " New best!" : "";
+  const best = before && stars > before ? " Nieuw record!" : "";
   sfx("sparkle");
   await sleep(1100);
-  game.win({ heading, message: `${"★".repeat(stars)}${"☆".repeat(3 - stars)}  ${detail}${best}`, photo: game.id });
+  game.win({ heading, message: `${starText(stars)}  ${detail}${best}`, photo: game.id });
 }
 
 /** 3 stars if done within `three` seconds, 2 within `two`, otherwise 1. */
 export function starsFor(seconds, three, two) {
   return seconds <= three ? 3 : seconds <= two ? 2 : 1;
+}
+
+/** "★★☆" */
+export function starText(stars) {
+  return "★".repeat(stars) + "☆".repeat(3 - stars);
+}
+
+/** "translate(10 20)" -> { x: 10, y: 20 } */
+export function parseTranslate(value) {
+  const match = /translate\(([-\d.]+)[ ,]+([-\d.]+)\)/.exec(value ?? "");
+  return { x: Number(match?.[1] ?? 0), y: Number(match?.[2] ?? 0) };
 }
 
 // ==========================================================================
@@ -227,7 +232,7 @@ const SHAPES = {
 
 export const SHAPE_NAMES = Object.keys(SHAPES);
 
-/** The six cookie shapes she cut in "Roll and cut" (or a nice mix if she hasn't). */
+/** The six cookie shapes she cut in step 2 of the baking game (or a nice mix if she hasn't). */
 export function savedCookieShapes() {
   try {
     const saved = JSON.parse(localStorage.getItem("secret-santa-cookies"));
