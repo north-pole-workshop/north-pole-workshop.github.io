@@ -2,9 +2,14 @@
 //  "Klik & Print": runs the three steps one after another.
 //
 //    1. Koppelen   pair the pocket printer (pair.js)
-//    2. Fotojacht  three photos in the village square (hunt.js)
+//    2. Fotojacht  photos in the village square (hunt.js)
 //    3. Selfie     a Christmas selfie, or not (selfie.js)
 //  then her photo wall, and the present is won.
+//
+//  The first time it's the short version: a quicker pairing (fewer devices
+//  nearby, a three-colour code) and two photos, the robin and Kaneel. "Nog
+//  een keer spelen" plays the full version: four colours, and the sleigh in
+//  front of the moon as a third photo (game.full, see js/game-kit.js).
 //
 //  Between the steps a ribbon shows her stars and carries on by itself.
 //  Progress is saved after every step and every print, so a reload (or a
@@ -121,7 +126,7 @@ async function run() {
   const devStep = Number(new URLSearchParams(location.search).get("step"));
   if (game.isDev && devStep >= 2 && devStep <= 3) {
     state = { step: devStep - 1, pair: { stars: 3, test: { src: await testCard(config.recipientName), caption: "Testprint" } }, photos: [], selfie: null };
-    if (devStep === 3) state.photos = await standInPhotos();
+    if (devStep === 3) state.photos = (await standInPhotos()).slice(0, game.full ? 3 : 2);
   }
 
   printer.pile.set([state.pair?.test, ...state.photos].filter(Boolean));
@@ -129,7 +134,7 @@ async function run() {
   // ---------- 1. pair the printer ----------
   if (state.step === 0) {
     showPhase("pair", 1);
-    const result = await playPair({ printer, say, talk });
+    const result = await playPair({ printer, say, talk, full: game.full });
     state.pair = { stars: result.stars, test: result.test };
     state.step = 1;
     save(state);
@@ -146,6 +151,7 @@ async function run() {
       printer,
       say,
       talk,
+      full: game.full,
       done: state.photos,
       onPrinted(photo) {
         state.photos = [...state.photos.filter((p) => p.id !== photo.id), photo];
@@ -195,7 +201,9 @@ async function photoWall(prints) {
   setTimeout(() => sfx("sparkle"), 300 + prints.length * 260);
   liveEvent("photo-wall", { count: prints.length });
   await sleep(200 + prints.length * 260);
-  await talk([{ text: "Kijk eens! Je eigen fotomuur.", mood: "wow" }, { text: "Ik stop ze straks in de fotolijsten in de woonkamer.", mood: "happy" }]);
+  await talk(game.full
+    ? [{ text: "Kijk eens! Je eigen fotomuur.", mood: "wow" }, { text: "Ik stop ze straks in de fotolijsten in de woonkamer.", mood: "happy" }]
+    : [{ text: "Kijk eens, je eigen fotomuur! Ze komen straks in de woonkamer.", mood: "wow" }]);
 }
 
 function finish(state, prints) {

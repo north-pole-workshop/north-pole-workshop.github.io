@@ -12,7 +12,7 @@
 
 import { config } from "./config.js";
 import { secretSeen, markSecretSeen, revealedYear } from "./progress.js";
-import { albumPhotos, photoFor, loads } from "./photos.js";
+import { albumPhotos, photoFor, loads, familySeenUpTo, markFamilySeen } from "./photos.js";
 import { liveEvent } from "./live.js";
 import { burstFrom } from "./confetti.js";
 import { sfx, buzz } from "./audio.js";
@@ -66,6 +66,9 @@ export function setupMemories({ bubbleAt, scrollToSceneX, companion }) {
     photos = await listing;
     if (!arrived || frameOpen?.el !== el || !camera.focusedOn(el)) return;
     index = Math.max(0, photos.findIndex((p) => p.slot === slot));
+    // a photo the family sent that she hasn't looked at in a frame yet: that one first
+    const fresh = photos.findIndex((p) => p.family && p.t > familySeenUpTo());
+    if (fresh >= 0) index = fresh;
 
     if (photos.length) {
       shots.forEach((shot) => shot.classList.remove("is-on"));
@@ -80,10 +83,13 @@ export function setupMemories({ bubbleAt, scrollToSceneX, companion }) {
     if (slot === "wall" && secretUnlocked() && !secretSeen()) {
       camera.setChips([{ label: "Kijk achter de lijst", onClick: peekBehindFrame }]);
       companion.say("Psst... er zit iets achter deze lijst!", { interrupt: true });
+    } else if (fresh >= 0) {
+      markFamilySeen(photos[fresh].t);
+      companion.say("Kijk, de foto die je familie stuurde!", { interrupt: true });
     } else if (slot === "wall" && hasSecret() && !secretUnlocked() && !told.has("locked")) {
       told.add("locked");
       companion.say(["Hmm, er zit iets achter deze lijst...", "Maar eerst alle spelletjes spelen!"], { interrupt: true });
-    } else if (photos.some((p) => p.src.startsWith("data:")) && !told.has("prints")) {
+    } else if (photos.some((p) => p.src.startsWith("data:") && !p.family) && !told.has("prints")) {
       told.add("prints");
       companion.say("Je geprinte foto's zitten er nu ook tussen!", { interrupt: true });
     } else if (!photos.length && !told.has("nophoto")) {

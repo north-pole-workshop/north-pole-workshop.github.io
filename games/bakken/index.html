@@ -42,10 +42,6 @@
       <button class="tool-btn" type="button" data-shape="tree" aria-pressed="false" aria-label="Vormpje: kerstboom"></button>
     </div>
 
-    <!-- step 3: the oven button -->
-    <div class="kitchen-controls" id="controls" hidden>
-      <button class="btn btn--big" type="button" id="take-out" disabled>Haal ze eruit!</button>
-    </div>
   </main>
 
   <!-- Stap 1: deeg maken -->
@@ -190,29 +186,20 @@
 
           <rect x="156" y="246" width="288" height="236" rx="16" fill="#1b0f0b"/>
           <g id="glow-wrap"><rect class="oven-glow" x="164" y="254" width="272" height="220" rx="12" fill="url(#k-oven-glow)"/></g>
-          <path d="M 172 430 H 428" stroke="#5b3424" stroke-width="3"/>
-          <path d="M 184 396 H 416 L 440 462 H 160 Z" fill="#4b5058"/>
-          <path d="M 184 396 H 416 L 422 408 H 178 Z" fill="#6c727b"/>
-          <g id="oven-cookies" style="--gold: 0; --burn: 0"></g>
-          <rect x="156" y="246" width="288" height="236" rx="16" fill="url(#k-shine)" opacity="0.25"/>
+          <!-- two shelves, three cookies each (bake.js puts them in) -->
+          <path d="M 168 324 H 432 L 438 338 H 162 Z" fill="#4b5058"/>
+          <path d="M 168 324 H 432 L 434 328 H 166 Z" fill="#6c727b"/>
+          <path d="M 168 428 H 432 L 438 442 H 162 Z" fill="#4b5058"/>
+          <path d="M 168 428 H 432 L 434 432 H 166 Z" fill="#6c727b"/>
+          <g id="oven-cookies"></g>
+          <rect x="156" y="246" width="288" height="236" rx="16" fill="url(#k-shine)" opacity="0.25" pointer-events="none"/>
 
           <rect x="118" y="540" width="40" height="12" rx="4" fill="#3b2314"/><rect x="442" y="540" width="40" height="12" rx="4" fill="#3b2314"/>
 
           <g id="photo-spot"></g>
 
-          <!-- doneness gauge -->
-          <g transform="translate(300 596)">
-            <rect x="-222" y="-16" width="444" height="32" rx="16" fill="#1b0f0b" opacity="0.5"/>
-            <rect x="-220" y="-14" width="242" height="28" rx="14" fill="#f3d9ad"/>
-            <rect x="22" y="-14" width="88" height="28" fill="#e2a73a"/>
-            <path d="M 110 -14 H 206 Q 220 -14 220 0 Q 220 14 206 14 H 110 Z" fill="#6b3a1a"/>
-            <rect x="22" y="-14" width="88" height="28" fill="none" stroke="#fff" stroke-width="3"/>
-            <text class="gauge-label" x="66" y="-24">goudbruin</text>
-            <g id="needle" transform="translate(-220 0)">
-              <path d="M 0 -20 L 10 -34 L -10 -34 Z" fill="#fff"/>
-              <rect x="-3" y="-18" width="6" height="36" rx="3" fill="#fff"/>
-            </g>
-          </g>
+          <!-- on the counter: where each cookie goes when she takes it out (bake.js) -->
+          <g id="landing"></g>
         </g>
 
         <!-- ===== The cooling rack ===== -->

@@ -1287,7 +1287,7 @@
       <rect x="1552" y="694" width="32" height="10" rx="5" fill="#ffffff" opacity="0.1"/>
       <rect x="1442" y="764" width="140" height="40" rx="10" fill="#9d6a1d"/>
       <rect x="1454" y="804" width="12" height="14" rx="3" fill="#3e2816"/><rect x="1558" y="804" width="12" height="14" rx="3" fill="#3e2816"/>
-      <g id="cat" class="r-cat r-tappable" role="button" tabindex="0" aria-label="Een slapende kat" transform="translate(1512 732)"><ellipse cx="0" cy="0" rx="34" ry="18" fill="#4b4f57"/><path class="r-cat__tail" d="M 28 6 Q 46 2 40 -14 Q 36 -22 30 -16" fill="none" stroke="#4b4f57" stroke-width="9" stroke-linecap="round"/><circle cx="-24" cy="-8" r="14" fill="#555a63"/><path d="M -34 -16 L -36 -30 L -26 -20 Z M -20 -21 L -14 -32 L -12 -18 Z" fill="#555a63"/><path class="r-cat__asleep" d="M -31 -8 q 3 2 6 0 M -21 -8 q 3 2 6 0" stroke="#2a2d33" stroke-width="1.8" fill="none" stroke-linecap="round"/><g class="r-cat__awake"><circle cx="-28" cy="-9" r="3.6" fill="#c9e86b"/><circle cx="-18" cy="-9" r="3.6" fill="#c9e86b"/><ellipse cx="-28" cy="-9" rx="1.2" ry="3" fill="#1d2024"/><ellipse cx="-18" cy="-9" rx="1.2" ry="3" fill="#1d2024"/></g><path d="M -25 -2 l 2 2 l 2 -2" fill="none" stroke="#e3879a" stroke-width="1.6" stroke-linecap="round"/></g>
+      <g id="cat" class="r-cat r-tappable" role="button" tabindex="0" aria-label="Een slapende kat" transform="translate(1512 732)"><ellipse cx="0" cy="0" rx="34" ry="18" fill="#4b4f57"/><path class="r-cat__tail" d="M 28 6 Q 46 2 40 -14 Q 36 -22 30 -16" fill="none" stroke="#4b4f57" stroke-width="9" stroke-linecap="round"/><g class="r-cat__head" data-bubble-anchor=""><circle cx="-24" cy="-8" r="14" fill="#555a63"/><path d="M -34 -16 L -36 -30 L -26 -20 Z M -20 -21 L -14 -32 L -12 -18 Z" fill="#555a63"/></g><path class="r-cat__asleep" d="M -31 -8 q 3 2 6 0 M -21 -8 q 3 2 6 0" stroke="#2a2d33" stroke-width="1.8" fill="none" stroke-linecap="round"/><g class="r-cat__awake"><circle cx="-28" cy="-9" r="3.6" fill="#c9e86b"/><circle cx="-18" cy="-9" r="3.6" fill="#c9e86b"/><ellipse cx="-28" cy="-9" rx="1.2" ry="3" fill="#1d2024"/><ellipse cx="-18" cy="-9" rx="1.2" ry="3" fill="#1d2024"/></g><path d="M -25 -2 l 2 2 l 2 -2" fill="none" stroke="#e3879a" stroke-width="1.6" stroke-linecap="round"/></g>
       </g>
       <g id="night" class="r-night" pointer-events="none">
       <rect x="-2400" y="-2000" width="6400" height="4400" fill="#0a1430" opacity="0.6"/>
@@ -1459,6 +1459,9 @@
   <dialog class="question" id="question" aria-labelledby="question-heading" data-stage="intro">
     <div class="question__stage">
       <button class="question__present" id="question-present" type="button" aria-label="Het grote cadeau">
+        <!-- The big present. At the end she unwraps it herself (js/unwrap.js): the bow comes
+             off, the paper tears off in pieces (added by the script), the lid lifts, and
+             her real presents come out one by one, each wrapped in its own paper. -->
         <svg viewBox="-170 -250 340 330" aria-hidden="true">
           <defs>
             <radialGradient id="mystery-light" gradientUnits="userSpaceOnUse" cx="0" cy="-96" r="320">
@@ -1466,26 +1469,41 @@
               <stop offset="0.55" stop-color="#ffe7a3" stop-opacity="0.45"/>
               <stop offset="1" stop-color="#ffe7a3" stop-opacity="0"/>
             </radialGradient>
+            <pattern id="paper-big" width="16" height="16" patternUnits="userSpaceOnUse">
+              <rect width="16" height="16" fill="#b8283f"/>
+              <circle cx="8" cy="8" r="2.6" fill="#ffffff" opacity="0.2"/>
+            </pattern>
+            <pattern id="paper-big-lid" width="16" height="16" patternUnits="userSpaceOnUse">
+              <rect width="16" height="16" fill="#c93a50"/>
+              <circle cx="8" cy="8" r="2.6" fill="#ffffff" opacity="0.2"/>
+            </pattern>
+            <linearGradient id="carton-side" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#e9d9bd"/>
+              <stop offset="0.5" stop-color="#f6ecdb"/>
+              <stop offset="1" stop-color="#e4d2b4"/>
+            </linearGradient>
+            <clipPath id="paper-body-clip"><rect x="-120" y="-100" width="240" height="160" rx="10"/></clipPath>
+            <clipPath id="paper-lid-clip"><rect x="-134" y="-132" width="268" height="44" rx="10"/></clipPath>
           </defs>
           <g class="mystery__rays">
             <path d="M 0 -96 L -46 -340 L 46 -340 Z M 0 -96 L 190 -310 L 256 -246 Z M 0 -96 L -190 -310 L -256 -246 Z M 0 -96 L 336 -120 L 336 -36 Z M 0 -96 L -336 -120 L -336 -36 Z" fill="url(#mystery-light)"/>
           </g>
           <ellipse cx="0" cy="62" rx="150" ry="16" fill="#000" opacity="0.35"/>
           <g class="mystery__body">
-            <g class="mystery__box">
-              <rect x="-120" y="-100" width="240" height="160" rx="10" fill="#b8283f"/>
-              <rect x="-120" y="-100" width="240" height="160" rx="10" fill="url(#gift-dots)"/>
-              <rect x="-22" y="-100" width="44" height="160" fill="#e2a73a"/>
-              <rect x="-120" y="-100" width="240" height="18" fill="#000" opacity="0.18"/>
-              <rect class="mystery__inside" x="-112" y="-100" width="224" height="22" rx="4" fill="#2a1a10"/>
+            <!-- under the paper: a plain cream gift box -->
+            <rect class="u-carton" x="-120" y="-100" width="240" height="160" rx="10" fill="url(#carton-side)"/>
+            <g class="u-paper u-paper--body" clip-path="url(#paper-body-clip)"></g>
+            <rect class="u-shade" x="-120" y="-100" width="240" height="18" fill="#000" opacity="0.18"/>
+            <rect class="mystery__inside" x="-112" y="-100" width="224" height="22" rx="4"/>
+            <g class="u-lid">
+              <rect x="-134" y="-132" width="268" height="44" rx="10" fill="#f8efe0"/>
+              <rect x="-134" y="-97" width="268" height="9" rx="4" fill="#ddc8a6"/>
+              <rect x="-134" y="-104" width="268" height="4" fill="#e2a73a" opacity="0.85"/>
+              <g class="u-paper u-paper--lid" clip-path="url(#paper-lid-clip)"></g>
             </g>
-            <g class="mystery__lid">
-              <rect x="-134" y="-132" width="268" height="44" rx="10" fill="#c93a50"/>
-              <rect x="-134" y="-132" width="268" height="44" rx="10" fill="url(#gift-dots)"/>
+            <g class="u-ribbon">
+              <rect x="-22" y="-100" width="44" height="160" fill="#e2a73a"/>
               <rect x="-22" y="-132" width="44" height="44" fill="#e2a73a"/>
-              <ellipse cx="-44" cy="-156" rx="42" ry="22" fill="none" stroke="#e2a73a" stroke-width="15" transform="rotate(-22 -44 -156)"/>
-              <ellipse cx="44" cy="-156" rx="42" ry="22" fill="none" stroke="#e2a73a" stroke-width="15" transform="rotate(22 44 -156)"/>
-              <rect x="-18" y="-170" width="36" height="30" rx="10" fill="#e2a73a"/>
             </g>
             <g class="mystery__tag">
               <path d="M 84 -128 Q 120 -116 128 -76" fill="none" stroke="#e8dcc6" stroke-width="3"/>
@@ -1494,6 +1512,19 @@
                 <circle cy="-34" r="5" fill="#2e1e12" opacity="0.5"/>
                 <text class="mystery__q" x="0" y="34" text-anchor="middle">?</text>
               </g>
+            </g>
+            <g class="u-bow">
+              <ellipse cx="-44" cy="-156" rx="42" ry="22" fill="none" stroke="#e2a73a" stroke-width="15" transform="rotate(-22 -44 -156)"/>
+              <ellipse cx="44" cy="-156" rx="42" ry="22" fill="none" stroke="#e2a73a" stroke-width="15" transform="rotate(22 44 -156)"/>
+              <rect x="-18" y="-170" width="36" height="30" rx="10" fill="#e2a73a"/>
+              <!-- an invisible handle: easier to grab than the loops -->
+              <rect class="u-bow__grip" x="-96" y="-196" width="192" height="70" rx="30" fill="transparent"/>
+            </g>
+            <g class="u-torn"></g>
+            <g class="u-inner"></g>
+            <g class="u-hint" aria-hidden="true">
+              <circle r="17" fill="#fff" opacity="0.35"/>
+              <circle r="17" fill="none" stroke="#fff" stroke-width="3" opacity="0.9"/>
             </g>
           </g>
         </svg>
@@ -1520,8 +1551,29 @@
           <button class="btn" id="question-open" type="button" hidden>Maak het open</button>
         </section>
 
-        <section class="question__step" data-for="opening">
-          <h2 class="question__heading">Tromgeroffel...</h2>
+        <!-- unwrapping it, by hand (js/unwrap.js) -->
+        <section class="question__step" data-for="ribbon">
+          <p class="question__kicker">Je mag hem openmaken!</p>
+          <h2 class="question__heading">Trek de strik eraf</h2>
+          <p class="question__sub" id="unwrap-tip-ribbon"></p>
+        </section>
+
+        <section class="question__step" data-for="paper">
+          <h2 class="question__heading">Scheur het papier eraf!</h2>
+          <p class="question__sub" id="unwrap-tip-paper"></p>
+        </section>
+
+        <section class="question__step" data-for="lid">
+          <h2 class="question__heading">Til het deksel eraf</h2>
+          <p class="question__sub" id="unwrap-tip-lid"></p>
+        </section>
+
+        <section class="question__step" data-for="gifts">
+          <p class="question__kicker" id="unwrap-kicker"></p>
+          <h2 class="question__heading" id="unwrap-heading"></h2>
+          <p class="unwrap__badge" id="unwrap-badge" hidden>goed gegokt!</p>
+          <p class="question__sub" id="unwrap-sub"></p>
+          <img class="question__photo unwrap__photo" id="unwrap-photo" alt="" hidden>
         </section>
 
         <section class="question__step question__reveal" data-for="revealed">

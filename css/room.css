@@ -166,7 +166,7 @@
 .room-bubble::after {
   content: "";
   position: absolute;
-  left: 50%;
+  left: calc(50% + var(--tail-dx, 0px)); /* moved along if the bubble had to shift to stay on screen */
   bottom: -7px;
   border: 8px solid transparent;
   border-top-color: var(--paper);
@@ -1242,6 +1242,10 @@
 .question[data-stage="guess"] [data-for="guess"],
 .question[data-stage="waiting"] [data-for="waiting"],
 .question[data-stage="opening"] [data-for="opening"],
+.question[data-stage="ribbon"] [data-for="ribbon"],
+.question[data-stage="paper"] [data-for="paper"],
+.question[data-stage="lid"] [data-for="lid"],
+.question[data-stage="gifts"] [data-for="gifts"],
 .question[data-stage="revealed"] [data-for="revealed"] {
   display: block;
   animation: question-step-in 500ms ease both;
@@ -1476,9 +1480,16 @@
 }
 
 .mystery__body,
-.mystery__lid,
 .mystery__tag,
-.mystery__rays {
+.mystery__rays,
+.u-lid,
+.u-bow,
+.u-ribbon,
+.u-piece,
+.u-gift,
+.u-gift__wrapped,
+.u-gift__half,
+.u-gift__bow {
   transform-box: fill-box;
 }
 
@@ -1486,7 +1497,7 @@
   transform-origin: 50% 100%;
 }
 
-.question:not([data-stage="opening"]):not([data-stage="revealed"]) .mystery__body {
+.question:is([data-stage="intro"], [data-stage="guess"], [data-stage="waiting"]) .mystery__body {
   animation: mystery-wobble 3s ease-in-out 1.2s infinite;
 }
 
@@ -1564,12 +1575,13 @@
 }
 
 /* open! the lid flies off and light shines out */
-.mystery__lid {
+.u-lid {
   transform-origin: 50% 50%;
 }
 
-.question[data-stage="revealed"] .mystery__lid {
+.question.u-lid-off .u-lid {
   animation: lid-off 1100ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  pointer-events: none;
 }
 
 @keyframes lid-off {
@@ -1582,7 +1594,7 @@
   transform-origin: 50% 78%; /* the middle of the box's opening */
 }
 
-.question[data-stage="revealed"] .mystery__rays {
+.question.u-lid-off .mystery__rays {
   animation: rays-in 900ms ease 150ms forwards, rays-sway 4s ease-in-out 1s infinite alternate;
 }
 
@@ -1601,9 +1613,276 @@
   opacity: 0;
 }
 
-.question[data-stage="revealed"] .mystery__inside {
+.question.u-lid-off .mystery__inside {
   opacity: 1;
   transition: opacity 400ms ease 200ms;
+}
+
+/* ---------- unwrapping it, by hand (js/unwrap.js) ---------- */
+
+/* while she unwraps, her finger belongs to the present (no scrolling, no zooming) */
+.question:is([data-stage="ribbon"], [data-stage="paper"], [data-stage="lid"], [data-stage="gifts"]) .question__present {
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.question:is([data-stage="ribbon"], [data-stage="paper"], [data-stage="lid"], [data-stage="gifts"]) .question__present:active {
+  cursor: grabbing;
+}
+
+/* the bow: pulled along with her finger, then off it goes (the ribbon and the tag with it) */
+.u-bow {
+  transform-origin: 50% 70%;
+}
+
+.u-bow.is-held {
+  transition: none;
+}
+
+.u-bow.is-back,
+.u-lid.is-back {
+  transition: transform 380ms cubic-bezier(0.34, 1.5, 0.64, 1);
+}
+
+.u-bow.is-tugged {
+  animation: bow-tug 360ms ease-out;
+}
+
+@keyframes bow-tug {
+  40% { transform: translateY(-14px) scale(1.06, 0.94); }
+}
+
+.question.u-ribbon-off .u-bow {
+  animation: bow-off 760ms cubic-bezier(0.3, 0.7, 0.4, 1) forwards;
+  pointer-events: none;
+}
+
+@keyframes bow-off {
+  to { transform: translate(var(--bx, 0px), var(--by, -260px)) rotate(var(--br, -40deg)) scale(0.7); opacity: 0; }
+}
+
+.u-ribbon {
+  transform-origin: 50% 0%;
+}
+
+.question.u-ribbon-off .u-ribbon {
+  animation: ribbon-off 620ms cubic-bezier(0.5, 0, 0.75, 0) 60ms forwards;
+}
+
+@keyframes ribbon-off {
+  to { transform: translateY(-190px) scaleY(0.4); opacity: 0; }
+}
+
+.question.u-ribbon-off .mystery__tag {
+  animation: tag-off 900ms cubic-bezier(0.45, 0, 0.8, 0.6) forwards;
+}
+
+@keyframes tag-off {
+  20% { transform: rotate(-18deg); }
+  to { transform: translate(40px, 240px) rotate(70deg); opacity: 0; }
+}
+
+/* the paper: pieces that tear off and tumble away */
+.u-piece {
+  transform-origin: 50% 50%;
+}
+
+.u-piece.is-torn {
+  stroke: #fbe9e4;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  pointer-events: none;
+  animation: piece-off 1100ms cubic-bezier(0.25, 0.6, 0.5, 1) forwards;
+}
+
+@keyframes piece-off {
+  0% { transform: none; }
+  30% { transform: translate(calc(var(--dx, 0px) * 0.55), calc(var(--dy, 0px) * 0.55 - 26px)) rotate(calc(var(--rot, 30deg) * 0.45)) scale(1.04); opacity: 1; }
+  100% { transform: translate(var(--dx, 0px), calc(var(--dy, 0px) + 320px)) rotate(var(--rot, 30deg)) scale(0.8); opacity: 0; }
+}
+
+/* the lid: lifted with her finger (light leaks out of the gap), then it flies off */
+.u-lid.is-held {
+  transition: none;
+}
+
+/* a finger that shows what to do, if she hesitates */
+.u-hint {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.question.is-hinting .u-hint {
+  animation: var(--hint-move, hint-up) 1.6s ease-in-out infinite;
+}
+
+@keyframes hint-up {
+  0% { transform: translate(0px, -150px) scale(0.8); opacity: 0; }
+  15% { transform: translate(0px, -150px) scale(1); opacity: 1; }
+  80% { transform: translate(0px, -236px) scale(1); opacity: 0.9; }
+  100% { transform: translate(0px, -236px) scale(0.8); opacity: 0; }
+}
+
+@keyframes hint-swipe {
+  0% { transform: translate(-96px, -64px) scale(0.8); opacity: 0; }
+  15% { transform: translate(-96px, -64px) scale(1); opacity: 1; }
+  80% { transform: translate(100px, 10px) scale(1); opacity: 0.9; }
+  100% { transform: translate(100px, 10px) scale(0.8); opacity: 0; }
+}
+
+@keyframes hint-lift {
+  0% { transform: translate(0px, -110px) scale(0.8); opacity: 0; }
+  15% { transform: translate(0px, -110px) scale(1); opacity: 1; }
+  80% { transform: translate(0px, -200px) scale(1); opacity: 0.9; }
+  100% { transform: translate(0px, -200px) scale(0.8); opacity: 0; }
+}
+
+@keyframes hint-tap {
+  0%, 100% { transform: translate(0px, -176px) scale(0.7); opacity: 0; }
+  30% { transform: translate(0px, -176px) scale(1.15); opacity: 1; }
+  60% { transform: translate(0px, -176px) scale(0.9); opacity: 0.8; }
+}
+
+.question[data-stage="ribbon"] { --hint-move: hint-up; }
+.question[data-stage="paper"] { --hint-move: hint-swipe; }
+.question[data-stage="lid"] { --hint-move: hint-lift; }
+.question[data-stage="gifts"] { --hint-move: hint-tap; }
+
+/* her real presents, each in its own paper, come out of the box one by one */
+.u-gift {
+  opacity: 0;
+  transform: translateY(72px) scale(0.3);
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+
+.u-gift.is-up {
+  opacity: 1;
+  transform: none;
+  transition: transform 800ms cubic-bezier(0.34, 1.4, 0.64, 1), opacity 300ms ease;
+  pointer-events: auto;
+}
+
+.u-gift.is-up:not(.is-open) .u-gift__wrapped {
+  animation: gift-bob 2.2s ease-in-out 0.9s infinite;
+}
+
+@keyframes gift-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px) rotate(-2deg); }
+}
+
+.u-gift__bow,
+.u-gift__half {
+  transform-origin: 50% 50%;
+}
+
+.u-gift.is-open .u-gift__bow {
+  animation: gift-bow-off 700ms cubic-bezier(0.3, 0.7, 0.4, 1) forwards;
+}
+
+@keyframes gift-bow-off {
+  to { transform: translate(-30px, -150px) rotate(-50deg) scale(0.6); opacity: 0; }
+}
+
+.u-gift.is-open .u-gift__half--left {
+  animation: gift-half-left 950ms cubic-bezier(0.25, 0.6, 0.5, 1) forwards;
+}
+
+.u-gift.is-open .u-gift__half--right {
+  animation: gift-half-right 950ms cubic-bezier(0.25, 0.6, 0.5, 1) forwards;
+}
+
+@keyframes gift-half-left {
+  30% { transform: translate(-40px, -14px) rotate(-14deg); opacity: 1; }
+  to { transform: translate(-130px, 260px) rotate(-80deg); opacity: 0; }
+}
+
+@keyframes gift-half-right {
+  30% { transform: translate(40px, -14px) rotate(14deg); opacity: 1; }
+  to { transform: translate(130px, 260px) rotate(80deg); opacity: 0; }
+}
+
+.u-gift__inside {
+  opacity: 0;
+  transform: scale(0.6);
+  transform-origin: 50% 50%;
+  transform-box: fill-box;
+}
+
+.u-gift.is-open .u-gift__inside {
+  opacity: 1;
+  transform: none;
+  transition: transform 600ms cubic-bezier(0.34, 1.6, 0.64, 1) 120ms, opacity 200ms ease 120ms;
+}
+
+.u-gift__shine {
+  transform-origin: 50% 50%;
+  transform-box: fill-box;
+}
+
+.u-gift.is-open .u-gift__shine {
+  animation: gift-shine 6s linear infinite;
+}
+
+@keyframes gift-shine {
+  to { transform: rotate(360deg); }
+}
+
+.u-gift.is-done {
+  opacity: 0;
+  transform: translateY(40px) scale(0.5);
+  transition: transform 500ms ease-in, opacity 400ms ease 100ms;
+  pointer-events: none;
+}
+
+/* back to see the reveal again (from her wish list): already unwrapped */
+.question.is-instant .u-bow,
+.question.is-instant .u-ribbon,
+.question.is-instant .mystery__tag,
+.question.is-instant .u-lid,
+.question.u-paper-off .u-paper,
+.question.u-paper-off .u-torn {
+  display: none;
+}
+
+.question.is-instant.u-lid-off .mystery__rays {
+  opacity: 0.85;
+  animation: rays-sway 4s ease-in-out infinite alternate;
+}
+
+.question.is-instant .mystery__inside {
+  transition: none;
+}
+
+.unwrap__badge {
+  display: inline-block;
+  margin: -0.2rem 0 0.6rem;
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--holly);
+  color: var(--snow);
+  font-weight: 800;
+  transform: rotate(-3deg);
+  animation: badge-stamp 500ms cubic-bezier(0.34, 1.6, 0.64, 1) 400ms both;
+}
+
+.unwrap__badge[hidden] {
+  display: none;
+}
+
+@keyframes badge-stamp {
+  from { transform: rotate(-3deg) scale(2.2); opacity: 0; }
+}
+
+#unwrap-heading.is-new {
+  animation: unwrap-name 600ms cubic-bezier(0.34, 1.5, 0.64, 1) both;
+}
+
+@keyframes unwrap-name {
+  from { opacity: 0; transform: scale(0.6); }
 }
 
 /* Landscape phones: the present on the left, the words on the right */

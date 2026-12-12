@@ -26,6 +26,10 @@ Optional, for the big reveal at the end (set reveal.photo / reveal.video in js/c
   onthulling.jpg   e.g. a photo of what she really gets
   onthulling.mp4   e.g. the family showing it
 
+Optional, one per real present: shown the moment she unwraps it at the end
+(set realPhoto on that present in js/config.js, e.g. realPhoto: "photos/echt-bakken.jpg"):
+  echt-bakken.jpg  e.g. a photo of the actual wooden utensils
+
 Extra photos that only show up when she swipes through a frame:
   album-1.jpg, album-2.jpg, album-3.jpg   (add more in js/config.js)
 

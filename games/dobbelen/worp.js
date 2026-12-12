@@ -35,7 +35,7 @@ const throwText = (values) =>
 //  Drawing the boards
 // ==========================================================================
 
-function boardMarkup() {
+function boardMarkup(missionList = R.MISSIONS) {
   const pts = R.COLUMN_POINTS.map((p, c) => `<span class="worp__pts${c === R.START ? " is-start" : ""}" data-c="${c}"><b>${p}</b>${RING}</span>`).join("");
   const letters = [...R.LETTERS].map((l, c) => `<span class="worp__letter${c === R.START ? " is-start" : ""}">${l}</span>`).join("");
   let cells = "";
@@ -46,7 +46,7 @@ function boardMarkup() {
     cells += `<button type="button" class="cell${R.colOf(i) === R.START ? " is-start" : ""}" data-i="${i}" data-k="${k}" aria-label="${name}">${symbolSvg(k, "cell__sym")}${board.star[i] ? STAR : ""}</button>`;
   }
   const bangs = Array.from({ length: R.JOKERS }, () => `<span class="bang"><b>!</b></span>`).join("");
-  const missions = R.MISSIONS.map((m) => `<li class="mission" data-m="${m.id}"><span class="mission__box">${TICK}</span><span class="mission__text">${m.text}</span><span class="mission__count"></span></li>`).join("");
+  const missions = missionList.map((m) => `<li class="mission" data-m="${m.id}"><span class="mission__box">${TICK}</span><span class="mission__text">${m.text}</span><span class="mission__count"></span></li>`).join("");
   return `
     <div class="sheet sheet--worp">
       <header class="sheet__title"><b>Worp op Worp</b><span>samen · missiekaart</span></header>
@@ -71,13 +71,15 @@ function catBoardMarkup(cat) {
 
 export async function playWorp(ctx) {
   const { tray, say, talk, stat, random, face, catBoardEl, buttons, waitThrow, dev } = ctx;
+  const full = ctx.full !== false;
+  const MISSIONS = R.missionsFor(full); // two the first time, all three when she plays it again
   const me = R.createBoard();
   const mirror = R.mirrored();
   const cat = R.createBoard(mirror.layout, mirror.stars);
   ctx.state.me = me;
   ctx.state.cat = cat;
 
-  face.innerHTML = boardMarkup();
+  face.innerHTML = boardMarkup(MISSIONS);
   catBoardEl.innerHTML = catBoardMarkup(cat);
   catBoardEl.hidden = false;
   const grid = face.querySelector("#worp-grid");
@@ -120,14 +122,14 @@ export async function playWorp(ctx) {
   const done = new Set();
   async function checkMissions() {
     updateMissions();
-    for (const m of R.MISSIONS) {
+    for (const m of MISSIONS) {
       if (done.has(m.id) || !R.missionDone(me, m.id)) continue;
       done.add(m.id);
       missionEls[m.id].classList.add("is-done");
       sfx("sparkle");
       buzz([20, 40, 20]);
-      liveEvent("dice-mission", { text: m.short, n: done.size, total: R.MISSIONS.length });
-      const left = R.MISSIONS.length - done.size;
+      liveEvent("dice-mission", { text: m.short, n: done.size, total: MISSIONS.length });
+      const left = MISSIONS.length - done.size;
       say(left ? `Missie gehaald: ${m.short.toLowerCase()}! Nog ${left} te gaan.` : "En dat was de laatste missie!", "wow");
       await sleep(900);
     }
@@ -381,7 +383,7 @@ export async function playWorp(ctx) {
   updateMissions();
 
   let throws = 0;
-  while (!R.allMissionsDone(me) && throws < 40) {
+  while (!R.allMissionsDone(me, MISSIONS) && throws < 40) {
     const meThrows = throws % 2 === 0;
     stat(`Potje 1 · worp ${throws + 1}`);
     if (throws < 2) ctx.fit?.();
@@ -436,7 +438,7 @@ export async function playWorp(ctx) {
       say("Gepast. Volgende worp!");
     }
 
-    if (meThrows && !R.allMissionsDone(me)) {
+    if (meThrows && !R.allMissionsDone(me, MISSIONS)) {
       // Kaneel picks from what she left
       const left = move ? [DIE_IDS[move.colorDie], DIE_IDS[move.numberDie]] : [];
       const k = R.kaneelAfter(cat, values, left.map(indexOf));
@@ -459,7 +461,7 @@ export async function playWorp(ctx) {
   total.innerHTML = `<span>Kolommen ${points.columns}</span><span>Sterren ${points.stars}</span><span>Jokers ${points.jokers}</span><b>${points.total} punten</b>`;
   total.hidden = false;
   sfx("scribble");
-  const stars = throws <= 8 ? 3 : throws <= 12 ? 2 : 1;
+  const stars = full ? (throws <= 8 ? 3 : throws <= 12 ? 2 : 1) : (throws <= 6 ? 3 : throws <= 9 ? 2 : 1);
   liveEvent("dice-score", { name: "Worp op Worp", total: points.total, throws });
   await talk([{ text: `Alle missies gehaald, in ${throws} worpen!`, mood: "wow" }]);
   return { throws, points: points.total, stars };

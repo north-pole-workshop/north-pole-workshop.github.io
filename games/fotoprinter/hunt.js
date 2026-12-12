@@ -1,5 +1,7 @@
 // ==========================================================================
-//  Step 2: Fotojacht. Three photos in the snowy village square.
+//  Step 2: Fotojacht. Photos in the snowy village square: three in the full
+//  version, the first two (the robin and Kaneel) in the short one she plays
+//  the first time.
 //
 //  The viewfinder shows part of a wide village (an SVG, 2400 x 1000): she
 //  drags to look around and pinches (or taps 1x 2x 3x, or scrolls on a
@@ -432,7 +434,7 @@ function inView(camera, el) {
  * Plays the photo hunt. `done` is the photos she has already printed (after a reload).
  * Resolves with { stars, photos: [{ id, src, caption, stars }], heading, detail }.
  */
-export async function playHunt({ camera, printer, say, talk, done = [], onPrinted }) {
+export async function playHunt({ camera, printer, say, talk, full = true, done = [], onPrinted }) {
   const vf = camera.el;
   const brackets = $("brackets");
   const taskText = $("task");
@@ -449,7 +451,7 @@ export async function playHunt({ camera, printer, say, talk, done = [], onPrinte
   const sleigh = setupSleigh();
   const kaneel = setupKaneel({ hint: (text) => say(text, "happy") });
 
-  const TASKS = [
+  const ALL_TASKS = [
     {
       id: "roodborstje",
       title: "Het roodborstje",
@@ -503,6 +505,12 @@ export async function playHunt({ camera, printer, say, talk, done = [], onPrinte
       },
     },
   ];
+
+  // the short version: the robin and Kaneel (the sleigh flies past now and then anyway)
+  const TASKS = full ? ALL_TASKS : ALL_TASKS.slice(0, 2);
+  const introFor = (task, k) => task.intro.map((line, n) => (n === 0 && typeof line === "object"
+    ? { ...line, text: line.text.replace(/^Opdracht \d+/, `Opdracht ${k + 1}${TASKS.length < ALL_TASKS.length ? ` van ${TASKS.length}` : ""}`) }
+    : line));
 
   // ---------- judging a photo ----------
   function judge(task) {
@@ -606,7 +614,7 @@ export async function playHunt({ camera, printer, say, talk, done = [], onPrinte
     liveEvent("photo-task", { n: k + 1, total: TASKS.length, title: task.title });
     task.start();
     setControls("shoot");
-    talk(task.intro);
+    talk(introFor(task, k));
 
     // shoot until she prints one
     for (;;) {
@@ -676,10 +684,13 @@ export async function playHunt({ camera, printer, say, talk, done = [], onPrinte
   setControls("none");
 
   const stars = Math.round(photos.reduce((sum, p) => sum + p.stars, 0) / photos.length);
+  const names = photos.map((p) => p.caption.replace(/!$/, ""));
+  const last = (names[names.length - 1] ?? "").replace(/^(De|Het) /, (word) => word.toLowerCase());
+  const listed = names.length > 1 ? `${names.slice(0, -1).join(", ")} en ${last}` : names[0] ?? "";
   return {
     stars,
     photos,
-    heading: stars === 3 ? "Wat een plaatjes!" : "3 foto's geprint!",
-    detail: "Het roodborstje, Kaneel en de slee voor de maan.",
+    heading: stars === 3 ? "Wat een plaatjes!" : `${photos.length} foto's geprint!`,
+    detail: `${listed}.`,
   };
 }

@@ -4,8 +4,9 @@ A small static site: a cosy living room with presents hidden around it. Every pr
 a minigame about something on her wish list, and she can play them in any order. Winning a
 game doesn't give her the real present, only a question mark and a hint. The wish list on
 the wall fills up with "Houten keukengerei?" and the like, and the question keeps growing:
-which of these does she actually get? Once every game is played she guesses, and then you
-open the big present from the family's laptop, at the moment you choose.
+which of these does she actually get? Once every game is played she guesses, and when you
+give the sign from the family's laptop, she unwraps the big present herself, with her finger:
+the bow, the paper, the lid, and then each real present inside.
 No build step, no frameworks, just HTML, CSS and JavaScript modules served by GitHub Pages.
 
 **She flies in.** Mare is on Bonaire this Christmas, so every visit starts with a short flight
@@ -41,6 +42,7 @@ js/hints.js            the hint card that grows out of an opened present
 js/wishlist.js         her wish list, taped to the wall (it writes itself)
 js/transition.js       the wrapping paper between the room and the games
 js/question.js         the ending: the big question, her guess and the reveal
+js/unwrap.js           unwrapping the big present by hand: the bow, the paper, the lid, her real presents
 js/photos.js           fills every photo spot from config.photos
 js/memories.js         photos in the frames, the snow globe, the secret envelope and the cat
 js/flight.js           the flight from Bonaire to Rozenburg at the start of each visit
@@ -51,9 +53,12 @@ js/finale.js           the celebration after the reveal, and the certificate on 
 js/audio.js            all music and sound effects, made in the browser
 js/cheers.js           the family's cheers popping up on her screen, and her hugs back
 js/progress.js         saves progress in the browser (localStorage)
+js/warmup.js           loads a found present's game in the background, so it opens quickly
 js/game-kit.js         what every game imports: setupGame(), win(), showRibbon(), shuffle()
 js/confetti.js         the confetti burst
 js/live.js             sends her screen to the watch page (live view)
+js/live-net.js         the live view's connections: the direct route, the back-up route, the code
+js/gate.js             the waiting screen: she starts once the family is watching
 js/vendor/             PeerJS and rrweb, the two free libraries the live view uses
 
 watch/                 the family's watch page: open this on the laptop
@@ -95,11 +100,13 @@ and open `http://<your-computer's-local-IP>:8000` on the phone. Or just push and
 | `?dev` | Dev mode for this tab: a **Nu winnen** (win now) button in games, plus **Opnieuw beginnen** (reset progress), **Alles vinden** (find all), **Alles uitpakken** (unwrap all) and **Finale** (every game played, ending from the start: the big question) in the room. On a phone they fold away behind a small **Dev** button in the corner. It also lets you open games that aren't ready. |
 | `?dev&step=3` | In the baking game or the photo game: start at that step (handy while tuning one step). In the dice game, `step=2` starts at Pienter. |
 | `?dev&seed=7` | In the dice game: the same dice every time (any number), handy for trying something twice. |
+| `?full` / `?short` | In a game: play the full version or the short one (see "Short the first time, full when she plays again" below). |
 | `?dev=off` | Leave dev mode. |
-| `?reset` | Clear all progress on this device. |
+| `?reset` | Clear all progress on this device: the games she played, games left halfway, her prints and the family's photos. |
 | `?door` | Show the flight and the front door again (normally once per visit). |
 | `?noflight` | Skip the flight this time and start at the front door. |
-| `?live=off` | Stop this device from sending to the watch page, remembered on this device. Use it on your own phone while testing. `?live=on` undoes it. |
+| `?start` | Play without the family watching: skips the waiting screen ("Even wachten...") until this browser tab is closed. For testing, and the way out on the day if the live view won't work at all. |
+| `?live=off` | Stop this device from sending to the watch page, remembered on this device (no waiting screen either). Use it on your own phone while testing. `?live=on` undoes it. |
 
 ## Setting up the quest
 
@@ -127,12 +134,21 @@ Everything is in `js/config.js`:
 
 Right now there are three finished games (the baking game, `bakken`, the photo printer
 game, `fotoprinter`, and the dice game, `dobbelen`) and one placeholder (`spel-4`) with
-`game: null`. In the room a placeholder stays stuck ("Wordt nog ingepakt") until you give it
-a game. Delete it if you don't need it, or add more (the room has six hiding spots). The
-ending only starts once every present has been played, so while a placeholder is left, use
-dev mode's **Finale** to try it.
+`game: null`. A present without a game is simply left out of the quest: it isn't in the room,
+on her wish list, in the counts or in her guess, so the three finished games make a complete
+quest and the ending comes once those are played. (With `?dev` in the address you'll see the
+placeholder anyway, stuck in the room as "Wordt nog ingepakt".) Give it a game and it joins
+in by itself; or delete it, or add more (the room has six hiding spots). A present without a
+game isn't in the reveal either, so if you're giving her something extra, write it in
+`reveal.message`.
 
 Don't rename a present's `id` once she's started, or that present wraps itself up again.
+
+**Example texts never reach her.** `reveal.message` and `secret.message` start out as
+"Schrijf hier ...". As long as they still say that, she doesn't see them: the reveal simply
+has no message, there's no envelope behind the frame (unless `secret.video` is set), and a
+hint that still says "Schrijf hier ..." gets a general line instead. The watch page tells you
+what's left to fill in (see "Klaar voor kerstavond?" below).
 
 ## How "Wat zou het worden?" plays
 
@@ -140,7 +156,9 @@ Don't rename a present's `id` once she's started, or that present wraps itself u
    every present holds a game about something on her wish list, that she can play them in
    any order, and that what she really gets stays a secret until the end. Then the room
    glides over to a sparkling present.
-2. **After each game** the present unwraps... and inside is a question mark. A hint card
+2. **After each game** the ribbon's button says "Zet het op je lijstje" (a game doesn't win
+   her the present, only the idea of it). Back in the room the present pops open... and
+   inside is a question mark. A hint card
    grows out of it with the thing from her list ("Van je verlanglijstje: Houten
    keukengerei?") and your teaser. After a moment (or a tap) the card flies to the wish list
    on the wall and the line writes itself, and Kaneel says how many presents are left.
@@ -154,25 +172,41 @@ Don't rename a present's `id` once she's started, or that present wraps itself u
 5. **Her guess.** She ticks the things she thinks she really gets ("Meer mag ook"), or taps
    "Ik heb geen idee!". The family sees her guess on the laptop.
 6. **Your moment.** The big present waits for your sign: on the watch page a big button
-   appears, "Maak het grote cadeau open", with her guess above it. Press it when you're ready
+   appears, "Ze mag uitpakken!", with her guess above it. Press it when you're ready
    (say, once everyone's gathered round, or right after you've told her on a call).
-   Her phone plays a drumroll and the present bursts open.
-   - If the watch page isn't connected, she opens it herself with a tap.
-   - If the laptop drops out while she waits, she can open it herself straight away.
+   - If the watch page isn't connected, she can start herself with a tap.
+   - If the laptop drops out while she waits, she can start herself straight away.
    - After 90 seconds without your sign, a small "Zelf openmaken" button appears, just in case.
-   - Set `reveal.familyButton: false` to always let her open it herself.
-7. **The reveal** shows `reveal.heading`, every present marked `real: true` (with "goed
-   gegokt!" on the ones she guessed), how her guess did ("Je had er 1 van de 2 goed!"), your
-   `reveal.message`, and a photo and/or video if you add them (`reveal.photo`,
-   `reveal.video`, files in `photos/`). If you'd rather tell or show her yourself, leave
-   out the message, photo and video and mark nothing real: it then says
-   "Je Secret Santa vertelt het je nu!".
+   - Set `reveal.familyButton: false` to always let her start herself.
+7. **She unwraps it herself.** She can't open her real presents at home this year, so she
+   does it on her phone, with her finger, while you watch on the laptop (the feed narrates
+   every bit):
+   - **The bow:** she pulls it off (a drag; two taps work too). The ribbon and the "?" tag
+     come off with it.
+   - **The paper:** every piece her finger swipes across rips off and tumbles away, with a
+     ripping sound and a little buzz. A tap rips one piece; the last scraps come off by
+     themselves.
+   - **The lid:** she slides it up, light shines out of the gap, and off it flies.
+   - **Inside:** every present marked `real: true` comes out one by one, each in the same
+     wrapping paper it had in the room (so she might recognise it). A swipe or tap tears it
+     open: its name appears, with "goed gegokt!" if she guessed it. Give a real present a
+     `realPhoto` (e.g. `realPhoto: "photos/echt-bakken.jpg"`) to show a photo of the actual
+     thing at that moment.
+   - Then it all comes together: `reveal.heading`, every real present (with "goed gegokt!"
+     on the ones she guessed), how her guess did ("Je had er 1 van de 2 goed!"), your
+     `reveal.message`, and a photo and/or video if you add them (`reveal.photo`,
+     `reveal.video`, files in `photos/`). If you'd rather tell or show her yourself, leave
+     out the message, photo and video and mark nothing real: once the lid is off it says
+     "Je Secret Santa vertelt het je nu!".
+   - On a laptop she can drag with the mouse, or press Enter on the present for each step.
+     A reload halfway starts the unwrapping again (your sign is remembered).
 8. **The celebration.** "Vrolijk kerstfeest!" turns the lights down, snow falls inside, a
    banner says "Vrolijk kerstfeest, Mare!" and her certificate appears on the wall, and the
    camera goes over to look at it. Then the frame wiggles: the secret letter is the last
    little surprise.
 
-Everything is saved, so a reload carries on where she was (her guess, the waiting present).
+Everything is saved, so a reload carries on where she was (her guess, the waiting present,
+your sign).
 Afterwards the real ones on her wish list are circled in red with "Echt!", her guesses say
 "jouw gok", and zooming in on the list offers "Bekijk de onthulling nog eens".
 
@@ -229,8 +263,8 @@ is at the top of `js/flight.js`. Set `flight: null` in `js/config.js` to start a
 door instead, or add `?noflight` to the address to skip it once.
 
 **A few more small nods to Bonaire:** Kaneel greets her with "Bon bini" (welcome in Papiamentu,
-`flight.welcome`), a pink flamingo hangs among the baubles in the Christmas tree (tap it), and
-the watch page shows what time it is where she is.
+`flight.welcome`), a pink flamingo hangs among the baubles in the Christmas tree (no words, it
+just rings a note like the other baubles), and the watch page shows what time it is where she is.
 
 ## Changing the words
 
@@ -261,7 +295,8 @@ How it plays:
    then pops free and hops out onto the rug with a gift tag. A plain tap only tugs it and
    says "Pak hem vast en trek hem eruit!".
 3. Presents that aren't available yet are **stuck**: they barely budge and say so. That's
-   the placeholders without a game, or with `sequential: true` every present but the next.
+   every present but the next with `sequential: true` (and, with `?dev`, the placeholders
+   without a game, which are otherwise left out).
 4. Tapping a present on the rug opens its game. Winning brings her back to the room, where
    it unwraps with confetti, a question mark pops up out of it and the hint card grows out.
    Found presents stay out on later visits.
@@ -321,7 +356,9 @@ Photo spots, each showing a painted winter scene until you add a photo:
 | Extra photos she can swipe to in the frames | `album-1.jpg`, `album-2.jpg`, `album-3.jpg` |
 
 Names and captions are set under `photos` in `js/config.js`; add as many extra photos as
-you like there. The photos she prints in the photo game join them in the frames by themselves. Open the site with `?dev` to see which file each empty spot is waiting for.
+you like there. The photos she prints in the photo game join them in the frames by themselves,
+and so do the photos the family sends from the watch page ("📸 Stuur een foto", see below).
+Open the site with `?dev` to see which file each empty spot is waiting for.
 Keep photos around 1200 px wide so they load quickly on her phone. The repository is public,
 so the photos can be seen by anyone who finds it.
 
@@ -344,19 +381,35 @@ What she can do in the room:
 Write the letter under `secret` in `js/config.js`. For a video, put a short `.mp4` in `photos/`
 and set `video: "photos/message.mp4"`. The family sees all of it on the watch page too.
 
+## Short the first time, full when she plays again
+
+On Christmas evening everyone is watching, so the games with the most in them play a shorter
+version the first time she opens them. Once she has won a game, "Nog een keer spelen" (on its
+hint card) gives her the full version:
+
+| Game | The first time | Nog een keer spelen |
+| --- | --- | --- |
+| Kerstbakkerij | Four steps; the cookies stay on the counter after the oven | Plus moving them to the cooling rack with the wooden spatula |
+| Klik & Print | A quicker pairing (fewer devices nearby, a 3-colour code) and two photos: the robin and Kaneel | Four colours, and a third photo: the sleigh in front of the moon |
+| Dobbelavond | Worp op Worp with two missions, and one round of Pienter | Three missions, and two rounds |
+
+To try a version yourself, add `?full` or `?short` to a game's address (with `?dev` too if
+you haven't won it yet), for example `games/dobbelen/?dev&full`. The choice is `game.full`
+in `js/game-kit.js`; each game reads it.
+
 ## The baking game (Kerstbakkerij)
 
 One present, four steps on one page (`games/bakken/`), together a batch of gingerbread with
 wooden utensils. It's inspired by the wooden cooking utensils on her list. A chef cat explains
 each step and cheers her on. After each step a ribbon shows her stars and moves on to the
 next step by itself; after the last one she wins the present (one star rating: the average).
-Nobody can fail: a dark tray just gets swapped for a fresh one.
+Nobody can fail: every step ends, even a burnt cookie (Kaneel eats that one).
 
 | Step | What she does | Stars for |
 | --- | --- | --- |
 | 1. Deeg maken (`mix.js`) | Drags (or taps) six ingredients into the bowl, then stirs in circles with a wooden spoon | Speed |
 | 2. Rollen & steken (`roll.js`) | Slides the wooden rolling pin up and down until the dough reaches the dashed line, then picks cutters and stamps six cookies | Speed |
-| 3. Bakken (`bake.js`) | Taps "Haal ze eruit!" when the oven needle is in the golden zone (two trays, the second faster), then slides each cookie onto the cooling rack with the wooden spatula | Timing |
+| 3. Bakken (`bake.js`) | The oven bakes unevenly: her six cookies sit on two shelves and each one turns golden in its own time (it twinkles, with a music-box note). She taps each one out right then, before it gets dark; it flies out onto the counter. Too early and it wiggles ("Die is nog bleek!"); left too long it burns and comes out by itself. About 6 to 8 seconds, and busy. The full version then has her slide them onto the cooling rack with the wooden spatula | How many came out golden (all 6: 3 stars) |
 | 4. Versieren (`decorate.js`) | Traces the dotted icing line, taps on candy eyes and buttons, shakes on sprinkles; then her six cookies appear on a platter | Speed |
 
 The shapes she cuts in step 2 are remembered, so the same cookies go into the oven and onto
@@ -365,8 +418,9 @@ she was at. Each step's drawing is a `<template>` in `games/bakken/index.html`, 
 `bakken.js` runs the steps in order.
 
 **Making a step easier or harder:** the numbers are at the top of each step's `.js` file,
-for example `TURNS_NEEDED` in `mix.js`, `ROLL_NEEDED` in `roll.js`, `GOLDEN` and `SPEEDS` in
-`bake.js`, and `NEEDED` (how much icing) in `decorate.js`. The star thresholds are the
+for example `TURNS_NEEDED` in `mix.js`, `ROLL_NEEDED` in `roll.js`, `GOLDEN` (the golden
+window) and the cookies' `speed` and `start` in `bake.js`, and `NEEDED` (how much icing) in
+`decorate.js`. The star thresholds are the
 `starsFor(seconds, three, two)` calls.
 
 **Changing what the chef says:** every line is a `chef.say("...")` in the step's `.js` file;
@@ -386,8 +440,8 @@ present (her stars: the average of pairing and photos). Like every present it's 
 
 | Step | What she does | Stars for |
 | --- | --- | --- |
-| 1. Koppelen (`pair.js`) | Taps the printer to switch it on, and a Bluetooth list fills up: three MiniPrints and some silly devices ("Rudolf's rode neus", "Oma's breimachine"). She flips the printer over to read its name on the label, picks hers, then taps back the colour code its light blinks. A test print rolls out: "Hallo Mare!" | Few mistakes |
-| 2. Fotojacht (`hunt.js`) | Looks through a camera at a snowy Dutch village: swipe to look around, pinch (or 1×/2×/3×) to zoom. Three photos to take: the robin while it sings, Kaneel while he waves from one of his hiding spots, and Santa's sleigh in front of the moon. Each photo gets stars and a tip from Kaneel; she prints it or tries again | Big enough, in the middle, the right moment, and not blurry (hold still) |
+| 1. Koppelen (`pair.js`) | Taps the printer to switch it on, and a Bluetooth list fills up: three MiniPrints and some silly devices ("Rudolf's rode neus", "Oma's breimachine"). She flips the printer over to read its name on the label, picks hers, then taps back the colour code its light blinks (3 colours the first time, 4 in the full version). A test print rolls out: "Hallo Mare!" | Few mistakes |
+| 2. Fotojacht (`hunt.js`) | Looks through a camera at a snowy Dutch village: swipe to look around, pinch (or 1×/2×/3×) to zoom. The photos to take: the robin while it sings, Kaneel while he waves from one of his hiding spots, and (in the full version) Santa's sleigh in front of the moon. Each photo gets stars and a tip from Kaneel; she prints it or tries again | Big enough, in the middle, the right moment, and not blurry (hold still) |
 | 3. Kerst-selfie (`selfie.js`) | Asked first. With "Camera aan" her front camera fills the viewfinder, she drags a Santa hat, antlers and a red nose onto her face, and a 3-2-1 countdown takes the photo. With "Liever niet" (or no camera) Kaneel prints a selfie of his own instead, or your `photos/fotoprinter.jpg` if you add one | |
 
 Every photo slides out of the printer slowly and develops as it comes; she pulls it out
@@ -402,8 +456,9 @@ photo is taken. The live camera image never leaves her phone: the family's watch
 "Selfie-tijd!" in its place. The selfie she prints is on her screen, so the family does see
 that, and it's kept on her phone only. Nothing is uploaded anywhere.
 
-**Changing things:** what Kaneel says is in the step's `.js` file. The three photo
-assignments (`TASKS`, with how big the subject must be and Kaneel's tips) are in `hunt.js`,
+**Changing things:** what Kaneel says is in the step's `.js` file. The photo assignments
+(`ALL_TASKS`, with how big the subject must be and Kaneel's tips; the short version takes the
+first two) are in `hunt.js`,
 and the silly devices (`OTHERS`) at the top of `pair.js`. The village is plain SVG in
 `games/fotoprinter/index.html`, with its animations in `scene.css`.
 
@@ -424,9 +479,9 @@ wipe-clean board and a dice tray.
 
 | Round | How it plays | Stars for |
 | --- | --- | --- |
-| 1. Worp op Worp (`worp.js`, after Keer op Keer) | A board of 9 columns and 7 rows of coloured boxes, with stars, column points and 4 jokers (!). Each throw has 3 colour dice and 3 number dice. She picks one of each and crosses off exactly that many connected boxes of that colour, starting in the middle column E or next to earlier crosses. A joker face (?) stands for any colour or number and costs an exclamation mark. She and Kaneel take turns throwing: the thrower picks first and the other picks from the four dice that are left. Kaneel has his own little board next to his face. It's played like the deluxe edition's cooperative side, with a mission card: fill column E, cross 3 stars, fill one more column. | Few throws (8 or fewer: 3 stars) |
+| 1. Worp op Worp (`worp.js`, after Keer op Keer) | A board of 9 columns and 7 rows of coloured boxes, with stars, column points and 4 jokers (!). Each throw has 3 colour dice and 3 number dice. She picks one of each and crosses off exactly that many connected boxes of that colour, starting in the middle column E or next to earlier crosses. A joker face (?) stands for any colour or number and costs an exclamation mark. She and Kaneel take turns throwing: the thrower picks first and the other picks from the four dice that are left. Kaneel has his own little board next to his face. It's played like the deluxe edition's cooperative side, with a mission card: fill column E, cross 3 stars (and in the full version: fill one more column). | Few throws (3 stars: 6 or fewer the first time, 8 or fewer in the full version) |
 | Between | Kaneel hands her the eraser: she wipes the board clean with her finger (a tap on the eraser does it for her), and the board flips over. | |
-| 2. Pienter (`pienter.js`, after Clever) | Six dice: white, yellow, blue, green, orange and pink. She throws, picks one and uses it in its colour's area; every lower die slides onto the silver tray. She throws what's left, three picks in all. Then Kaneel takes his turn (he always grabs the highest), and she may use one die from his silver tray. White counts as any colour; blue counts blue + white. Bonus boxes fire straight away and can set each other off: crosses, numbers, a re-roll, +1 (another die from the silver tray) and paw prints (worth as much as her weakest area at the end). Two rounds, then the areas are added up. | Points (45 or more: 3 stars) |
+| 2. Pienter (`pienter.js`, after Clever) | Six dice: white, yellow, blue, green, orange and pink. She throws, picks one and uses it in its colour's area; every lower die slides onto the silver tray. She throws what's left, three picks in all. Then Kaneel takes his turn (he always grabs the highest), and she may use one die from his silver tray. White counts as any colour; blue counts blue + white. Bonus boxes fire straight away and can set each other off: crosses, numbers, a re-roll, +1 (another die from the silver tray) and paw prints (worth as much as her weakest area at the end). One round the first time, two in the full version; then the areas are added up. | Points (3 stars: 22 or more for one round, 45 or more for two) |
 
 **The deluxe touches:** the dice roll in a felt-lined dice tray; the colour dice and boxes have
 shapes on them as well as colours (like the deluxe dice for colour-blind players); she draws
@@ -435,17 +490,18 @@ the table; and Pienter has a new colour, as Clever deluxe has: flamingo pink, a 
 Bonaire. The names and boards are original (no copied score sheets or logos).
 
 **Never too long:** Kaneel plays along and leaves her good dice, and the dice quietly help a
-little more the longer round 1 takes, so the missions are done in about 6 to 10 throws. The
-whole game takes 4 or 5 minutes. After round 1 her result is saved, so a reload starts at
-Pienter.
+little more the longer round 1 takes, so the missions are done in about 5 to 7 throws the
+first time (6 to 10 in the full version). The short version takes about 2 to 3 minutes, the
+full one 4 or 5. After round 1 her result is saved, so a reload starts at Pienter.
 
 **On the watch page** the family sees the dice tumble and the crosses appear, and the list
 follows along: what she threw (once the dice have landed), the columns she fills, every
 mission, chain reactions and the final scores.
 
 **Changing things:** what Kaneel says is in `worp.js` and `pienter.js`. The board, the stars,
-the column points, the missions and the dice's helping hand are in `worp-rules.js`; Pienter's
-areas, bonuses and the number of rounds in `pienter-rules.js`. Those two files are only rules
+the column points, the missions (`MISSIONS`; the short version takes the first two) and the
+dice's helping hand are in `worp-rules.js`; Pienter's areas, bonuses and the number of rounds
+in the full version (`ROUNDS`) in `pienter-rules.js`. Those two files are only rules
 (no drawing), so they're easy to change.
 
 **Testing it:** `games/dobbelen/?dev&step=2` starts at Pienter, and `?dev&seed=7` gives the
@@ -512,23 +568,44 @@ buttons in `watch/index.html`. While the family is watching, a heart appears in 
 bar: tapping it sends a hug ("Stuur de familie een knuffel"), which fills the laptop with
 hearts. The reveal at the end has a hug button too.
 
+**A photo of all of you** ("📸 Stuur een foto"). The laptop's camera opens in a small window
+(the browser asks for permission the first time), everyone squeezes in, and "Lach maar! 3, 2,
+1..." takes the picture. Add a caption if you like ("Liefs uit Rozenburg" is filled in) and
+press "Stuur naar Mare". It drops onto her screen like a polaroid for a few seconds (taps go
+straight through it, so it never gets in the way of a game), and from then on it hangs in the
+photo frames in her living room; the next time she opens a frame, it shows first. No camera,
+or rather send a photo you already have? "Kies een foto" sends a picture from the laptop
+instead. The camera is only on while that window is open, and the photo goes straight to her
+phone (encrypted on the back-up route): it isn't stored anywhere else. Right after she has
+unwrapped the big present, the button lights up: a good moment for a photo of everyone.
+
 **Her time.** Under the title the watch page shows what time it is where she is ("Bij Mare op
 Bonaire is het nu 14:32"), from `flight.timeZone` in `js/config.js`.
 
+**"Klaar voor kerstavond?"** While the watch page waits for her, it checks `js/config.js` for
+you: the games that are ready, whether the reveal message and the secret letter are still the
+example text, room photos that aren't there yet, and files you named (a `realPhoto`, the
+reveal's photo or video) that can't be found. With something left to do it's open, with a
+gold "!"; when all is well it folds up to "Alles staat klaar voor kerstavond". It never says
+which presents are real, and it disappears as soon as her screen shows. Open the watch page a
+day or two before and have a look.
+
 **The big button.** At the end, when she has guessed, a gold panel appears at the top of the
-watch page with her guess and "Maak het grote cadeau open". That's yours to press: her phone
-plays a drumroll and the big present opens (see "How Wat zou het worden? plays" above).
+watch page with her guess and "Ze mag uitpakken!". That's yours to press: then she unwraps the
+big present herself, with her finger (the bow, the paper, the lid, then each real present),
+and you see every rip of the paper (see "How Wat zou het worden? plays" above).
 
 **Sound on the laptop.** Click "Geluid uit" in the top bar to switch on the laptop's sound: it
 then plays every sound effect she hears (and a few bells when she's waiting for your sign).
 
 **How it works.** Her page and the watch page connect directly with WebRTC through
 [PeerJS](https://peerjs.com). PeerJS's free cloud service only introduces the two devices.
-If a direct connection isn't possible, it relays through PeerJS's free TURN server. Nothing
-passes through a server you'd need to sign up for, and nothing is stored. [rrweb](https://github.com/rrweb-io/rrweb)
-sends the page's HTML and each change to it, and the watch page rebuilds it, so it's sharp at
-any size and uses very little data. New games you add are watchable automatically. The family
-also sees her looking around the room, and the list says where she found each present.
+If a direct connection isn't possible, it relays through a free TURN server, and if that fails
+too there's a back-up route (below). Nothing passes through a server you'd need to sign up
+for, and nothing is stored. [rrweb](https://github.com/rrweb-io/rrweb) sends the page's HTML
+and each change to it, and the watch page rebuilds it, so it's sharp at any size and uses very
+little data. New games you add are watchable automatically. The family also sees her looking
+around the room, and the list says where she found each present.
 
 To keep it smooth on both ends:
 
@@ -543,22 +620,104 @@ To keep it smooth on both ends:
   asks her phone for a fresh copy of the page instead of freezing. (`watchStats` in the browser
   console shows what's coming in.)
 
-The connection name is `live.room` in `js/config.js`. Only one watch page can hold it at a time.
+### She starts when you're watching
+
+At the start of each visit her phone shows a waiting screen, "Even wachten... De familie in
+Rozenburg zet het scherm klaar", until the watch page is connected and showing her screen.
+Then it says "De familie kijkt mee!" and she can tap her boarding pass. A game page she opens
+straight from a link waits the same way. Once she's in, she stays in for the rest of the visit:
+if the connection drops halfway through a game, her game carries on and the live view
+reconnects by itself.
+
+- **`?start`** skips the waiting screen (`https://north-pole-workshop.github.io/?start`), until
+  that browser tab is closed. Use it to test and play without the watch page. It's also the way
+  out on the day: if nothing else works, send her that link on WhatsApp.
+- Devices with `?live=off` don't wait either (they don't send anything).
+- After the big reveal it's all hers: when she comes back later to look around, there's no
+  waiting screen.
+- `requireWatching: false` in `js/config.js` switches the waiting screen off for everyone.
+
+### Making sure the family view connects
+
+The watch page and her phone look for each other along **two routes at once** and use the
+first that works:
+
+1. **Direct** (the normal one): WebRTC through PeerJS, as above.
+2. **Back-up route**: three free public message servers (EMQX, HiveMQ and Eclipse's, `relays`
+   in `js/config.js`; Eclipse's uses port 443, which almost no network blocks). Used when the
+   direct route isn't up within a few seconds, for example when PeerJS's free service is down
+   or a mobile network blocks direct connections. Everything is encrypted before it leaves her
+   phone or the laptop, and the channel name is scrambled, so the servers only pass on data
+   they can't read. As soon as the direct route works, it switches back.
+
+Next to "Live" at the top of the watch page, a small label says which one is in use: "direct"
+or "via reserveroute". The code box shows how both routes are doing ("Directe route: klaar ·
+Reserveroute: 3 van 3 servers").
+
+**The code.** The watch page shows a 4-digit code under "Lukt het niet vanzelf?" (the same
+code every time on that laptop). If she has been waiting for 15 seconds, her waiting screen
+asks for it: "Duurt het lang? Vraag de familie om de code op hun scherm". Read it out to her and
+she types it in. That gives her phone a private line to exactly that laptop, on both routes,
+even if something about the connection name doesn't match. If the code finds nothing after a
+while, her screen asks whether it's right.
+
+**It looks after itself:**
+
+- Every 2 seconds the watch page tells her phone it's still there. If either side hears nothing
+  for 7 or 8 seconds (laptop asleep, Wi-Fi gone), it drops that link and starts looking again.
+  They find each other by themselves, usually within a few seconds.
+- If PeerJS's service loses track of either side, they sign in again.
+- One watch page shows her screen at a time. If a second one is opened (another laptop, or an
+  old tab left open somewhere), the newest one takes over within a few seconds, and the old one
+  says "Een ander scherm kijkt nu mee", with a "Hier kijken" button to take it back. A laptop
+  that went to sleep with the watch page open doesn't block anything: the new page uses a spare
+  connection name and her phone finds it there.
+
+No one can promise that every network on Bonaire plays along, so do the practice run and keep
+the plan B handy:
 
 **Practice before the day:**
 
-1. On the laptop, open the watch page in one window and the quest in another. Resize the quest
-   window narrow like a phone. Your play should show up in the watch page.
-2. Then try your phone on **mobile data** (Wi-Fi off) with the laptop on Wi-Fi. That's the
-   hardest case for the connection. If it works there, it'll work from her house.
-3. Afterwards, open `?reset` on your phone, and `?live=off` if you'll keep playing on it.
+1. On the laptop you'll use, open the watch page and note the code.
+2. On your phone, switch Wi-Fi off (**mobile data** is the hardest case) and open the quest. You
+   should see "Even wachten...", then "De familie kijkt mee!". Play a bit, and look at the
+   status on the laptop: "direct" is best, "via reserveroute" is fine.
+3. Close the watch page, open the quest on your phone again in a new tab, wait for the code box,
+   type the code, then open the watch page again. It should connect.
+4. Shut the laptop lid for a minute and open it: the watch page should pick her screen up again.
+5. Afterwards, open `?reset` on your phone (so your progress is gone), and `?live=off` if you'll
+   keep playing on it.
 
-**If the phone never connects** on some network, add a free TURN relay in `js/config.js`.
-For example, sign up at [ExpressTURN](https://www.expressturn.com) (free tier), then:
+**On Christmas evening:**
+
+- Open the watch page a few minutes before she starts, and leave it open. Keep the laptop
+  plugged in, and set it not to sleep (the watch page asks the laptop to keep its screen on,
+  but a power plan can still win). Check that "Klaar voor kerstavond?" says all is well, and
+  click "Geluid uit" once so you hear her sounds too.
+- She's waiting and nothing happens? After 15 seconds read her the code from the laptop.
+- Her waiting screen says "Is je internet aan?": her phone can't reach anything; check her
+  Wi-Fi or data.
+- Last resort: send her `https://north-pole-workshop.github.io/?start` on WhatsApp so she can
+  play anyway, and ask her to share her screen in a WhatsApp, FaceTime or Google Meet call.
+
+**A stronger direct route (optional).** The direct route already uses free STUN servers and
+PeerJS's free TURN relays, and the back-up route covers the rest. If you want more anyway, make
+a free account at Metered: Open Relay gives 20 GB of TURN a month, which is plenty for one
+evening. [Sign up](https://dashboard.metered.ca/signup), pick the free plan and give the app a
+name. In the dashboard under TURN Server you'll find the API key. Put the address in
+`js/config.js`:
+
+```js
+turnCredentialsUrl: "https://YOURAPPNAME.metered.live/api/v1/turn/credentials?apiKey=YOUR_API_KEY",
+```
+
+Her phone and the laptop fetch fresh TURN passwords from there. `js/config.js` is public, so
+anyone reading it could use your 20 GB; for one evening that's a small risk, and you can delete
+the key afterwards. You can also add fixed STUN/TURN servers with `iceServers: [ ... ]` (they're
+added to the built-in ones), for example from [ExpressTURN](https://www.expressturn.com):
 
 ```js
 iceServers: [
-  { urls: "stun:stun.l.google.com:19302" },
   {
     urls: [
       "turn:relay1.expressturn.com:3478?transport=udp",
@@ -570,12 +729,13 @@ iceServers: [
 ],
 ```
 
-**Plan B on the day:** if anything acts up, she can share her screen in a WhatsApp, FaceTime
-or Google Meet video call instead.
+The connection name is `live.room` in `js/config.js`. Keep it random: it must be unique on
+PeerJS's free service. (The watch page also holds `-2` and `-3` versions of it as spares.)
 
 **Testing the live view without the internet** (optional): run your own PeerJS server with
-`npx peer --port 9000`, and add `server: { host: "localhost", port: 9000, path: "/", secure: false }`
-to the `live` block in `js/config.js`. Remove it again before pushing.
+`npx peer --port 9000`, and add `server: { host: "localhost", port: 9000, path: "/", secure: false },`,
+`iceServersOnly: true,` and `relays: [],` to the `live` block in `js/config.js`. Remove them
+again before pushing.
 
 ## Publishing changes
 
@@ -591,15 +751,22 @@ a change doesn't show up.
 
 ## Good to know
 
-- Progress lives in the browser on her device, and so do her printed photos. If she switches
-  from phone to laptop, she starts over there. Dev mode's **Alles vinden** and **Alles uitpakken** can help catch her up.
+- Progress lives in the browser on her device, and so do her printed photos and the photos
+  the family sends. If she switches from phone to laptop, she starts over there. Dev mode's
+  **Alles vinden** and **Alles uitpakken** can help catch her up.
+- Her phone's screen stays on while the quest is open (so it doesn't lock while she waits for
+  your sign); it behaves normally again as soon as she leaves the site.
+- Once she has found a present, its game loads quietly in the background while she looks
+  around the room (`js/warmup.js`), so tapping it opens the game at once, even on a slow
+  connection.
 - `js/config.js` is a public file, like the rest of the site. Your `real: true` marks and the
   reveal text are in it, so someone who reads the code could peek. If that worries you,
   push the real answer (the marks, the message, the photo) on the day itself.
 - Missing photos show up as 404 errors in the browser's developer console. That's expected
   and harmless: the painted placeholder shows instead.
-- Testing on your own phone? Open the site with `?reset` afterwards so she starts fresh,
-  and `?live=off` so your phone doesn't send to the watch page.
+- Testing on your own phone? Add `?start` so you don't have to open the watch page, open
+  the site with `?reset` afterwards so she starts fresh, and `?live=off` so your phone doesn't
+  send to the watch page.
 - The link preview image URL in `index.html` (`og:image`) includes the site address.
   Update it if the organization name changes. The preview picture (`assets/share.jpg`)
   shows the room with her name; if you change `recipientName`, it still says "Mare".

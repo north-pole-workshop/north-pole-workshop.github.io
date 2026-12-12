@@ -1203,7 +1203,7 @@ html.is-arriving::after {
 .cheers {
   position: fixed;
   inset: 0;
-  z-index: 45;
+  z-index: 1001; /* over everything (the flight, the front door, the waiting screen): nothing here takes taps */
   overflow: hidden;
   pointer-events: none;
 }
@@ -1266,4 +1266,314 @@ html.is-arriving::after {
 
 .hug-btn[hidden] {
   display: none;
+}
+
+/* ==========================================================================
+   The gate (js/gate.js): she waits here until the family is watching
+   ========================================================================== */
+
+.gate {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding:
+    max(16px, var(--safe-top, env(safe-area-inset-top)))
+    max(16px, var(--safe-right, env(safe-area-inset-right)))
+    max(16px, var(--safe-bottom, env(safe-area-inset-bottom)))
+    max(16px, var(--safe-left, env(safe-area-inset-left)));
+  background: rgb(6 18 14 / 0.72);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  animation: gate-in 400ms ease both;
+}
+
+@keyframes gate-in {
+  from { opacity: 0; }
+}
+
+.gate.is-leaving {
+  opacity: 0;
+  transition: opacity 550ms ease;
+  pointer-events: none;
+}
+
+.gate__card {
+  width: min(100%, 360px);
+  padding: 22px 20px 20px;
+  border-radius: 24px;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.5);
+  text-align: center;
+}
+
+.gate.is-open .gate__card {
+  animation: gate-yay 600ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
+@keyframes gate-yay {
+  40% { transform: scale(1.05); }
+}
+
+/* a little screen sending out waves: the family's laptop */
+.gate__art {
+  position: relative;
+  width: 120px;
+  height: 92px;
+  margin: 0 auto 10px;
+}
+
+.gate__screen {
+  position: absolute;
+  left: 22px;
+  top: 18px;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 52px;
+  border-radius: 8px;
+  border: 5px solid #2e3b35;
+  background: linear-gradient(160deg, #24584a, #123429);
+}
+
+.gate__heart {
+  font-size: 1.3rem;
+  line-height: 1;
+  color: var(--cranberry);
+  opacity: 0.35;
+  animation: gate-beat 1.4s ease-in-out infinite;
+}
+
+.gate.is-open .gate__heart {
+  opacity: 1;
+  animation: gate-beat 0.6s ease-in-out 2;
+}
+
+@keyframes gate-beat {
+  30% { transform: scale(1.25); }
+}
+
+.gate__base {
+  position: absolute;
+  left: 12px;
+  top: 72px;
+  width: 96px;
+  height: 7px;
+  border-radius: 0 0 8px 8px;
+  background: #2e3b35;
+}
+
+.gate__wave {
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  width: 30px;
+  height: 14px;
+  border: 3px solid var(--gold);
+  border-bottom: 0;
+  border-radius: 30px 30px 0 0;
+  transform: translateX(-50%);
+  opacity: 0;
+  animation: gate-wave 1.8s ease-out infinite;
+}
+
+.gate__wave--2 { animation-delay: 0.3s; }
+.gate__wave--3 { animation-delay: 0.6s; }
+
+@keyframes gate-wave {
+  0% { opacity: 0; transform: translate(-50%, 10px) scale(0.6); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -10px) scale(1.6); }
+}
+
+.gate.is-open .gate__wave {
+  animation: none;
+}
+
+.gate__title {
+  margin: 0 0 6px;
+  font-size: 1.45rem;
+  font-weight: 900;
+  color: var(--ink);
+}
+
+.gate.is-open .gate__title {
+  color: var(--holly);
+}
+
+.gate__text {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #4b3a2c;
+}
+
+.gate__dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 12px 0 0;
+}
+
+.gate__dots span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+  animation: gate-dot 1.2s ease-in-out infinite;
+}
+
+.gate__dots span:nth-child(2) { animation-delay: 0.2s; }
+.gate__dots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes gate-dot {
+  0%, 60%, 100% { opacity: 0.25; transform: none; }
+  30% { opacity: 1; transform: translateY(-3px); }
+}
+
+.gate.is-open .gate__dots {
+  visibility: hidden;
+}
+
+.gate__help {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 2px dashed rgb(46 30 18 / 0.15);
+}
+
+.gate__help[hidden] {
+  display: none;
+}
+
+.gate__ask {
+  margin: 0 0 10px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #4b3a2c;
+}
+
+.gate__code {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.gate__input {
+  width: 6.2em;
+  padding: 8px 10px;
+  border: 2px solid #c9b89e;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 1.4rem;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  text-align: center;
+  color: var(--ink);
+  background: #fff;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.gate__input:focus {
+  outline: 3px solid var(--gold);
+  outline-offset: 1px;
+}
+
+.gate__note {
+  min-height: 1.3em;
+  margin: 8px 0 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--cranberry);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gate__wave,
+  .gate__dots span,
+  .gate__heart {
+    animation: none;
+  }
+
+  .gate__wave {
+    opacity: 0.6;
+  }
+}
+
+/* A photo from the family (sent from the watch page): a polaroid that drops in
+   for a few seconds. Taps go straight through it, so it never gets in her way. */
+.cheer-photo {
+  position: absolute;
+  left: 50%;
+  top: calc(max(12px, env(safe-area-inset-top)) + 64px);
+  width: min(64vw, 280px, 50vh);
+  margin: 0;
+  padding: 10px 10px 4px;
+  border-radius: 4px;
+  text-align: center;
+  background: #fbf8f1;
+  box-shadow: 0 18px 44px rgb(0 0 0 / 0.5);
+  transform: translateX(-50%) rotate(-3deg);
+  animation: cheer-photo-in 800ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.cheer-photo img {
+  display: block;
+  width: 100%;
+  max-height: 46vh;
+  object-fit: cover;
+  background: #ddd;
+}
+
+.cheer-photo small {
+  position: absolute;
+  left: 50%;
+  top: -15px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font: 800 0.82rem/1.3 var(--font-display);
+  white-space: nowrap;
+  color: #fff;
+  background: var(--cranberry);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.3);
+  transform: translateX(-50%) rotate(3deg);
+}
+
+.cheer-photo figcaption {
+  padding: 6px 4px 0;
+  font-family: var(--font-hand);
+  font-size: 1.55rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.cheer-photo figcaption:empty {
+  display: none;
+}
+
+.cheer-photo__kept {
+  display: block;
+  padding: 2px 0 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #7a6a58;
+}
+
+.cheer-photo.is-leaving {
+  opacity: 0;
+  transform: translate(-50%, -40px) rotate(4deg) scale(0.9);
+  transition: opacity 500ms ease, transform 500ms ease;
+}
+
+@keyframes cheer-photo-in {
+  from { opacity: 0; transform: translate(-50%, -60vh) rotate(-14deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cheer-photo {
+    animation: none;
+  }
 }

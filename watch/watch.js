@@ -2,14 +2,17 @@
 //  Watch page (laptop side). Waits for her pages to connect, then rebuilds
 //  her screen live inside the phone frame using rrweb's replayer.
 //
-//  It claims the room name from js/config.js on PeerJS's free service, so
-//  only one watch page can be open at a time.
+//  Her phone can reach it two ways (js/live-net.js): directly, on the room
+//  name from js/config.js (or a spare, or this laptop's code) on PeerJS's
+//  free service; or through the back-up route of public message servers.
+//  The newest watch page wins: an older one steps aside when asked.
 // ==========================================================================
 
 import { config } from "../js/config.js";
 import { burst, burstInside } from "../js/confetti.js";
 import { configureAudio, sfx, setSound, onSoundChange, soundSettings, engineSound } from "../js/audio.js";
 import { createPlayout } from "./playout.js";
+import { watchIds, codeId, peerOptions, createRelayHub, relayPossible, randomId } from "../js/live-net.js";
 
 // The laptop plays the same sound effects she hears (off until someone switches it on)
 configureAudio({ key: "secret-santa-watch-sound", defaults: { sound: false, music: false }, allowMusic: false });
@@ -52,15 +55,14 @@ if (config.flight?.timeZone) {
 $("cheer-title").textContent = `Moedig ${name} aan`;
 $("screen-away-text").textContent = `${name} kijkt even ergens anders`;
 $("cheer-input").placeholder = `Typ een berichtje voor ${name}`;
+$("code-text").textContent = `Laat ${name} deze code intikken op haar telefoon:`;
+$("watch-here").addEventListener("click", () => location.reload()); // a fresh page takes over again
 $("cheer-input").setAttribute("aria-label", `Berichtje voor ${name}`);
 $("stage").setAttribute("aria-label", `Het scherm van ${name}`);
 
-let peer = null;
 let current = null;        // the open connection from her current page
 let sessions = [];         // replay layers, newest last
 let shown = null;          // the layer on screen
-let retries = 0;
-let retryTimer = null;
 let quietTimer = null;
 const unwrapped = new Set();
 let runaways = 0;
@@ -74,24 +76,32 @@ const STATUS = {
   waiting: `Wachten op ${name}`,
   live: "Live",
   offline: "Geen verbinding, opnieuw proberen",
-  taken: "Ergens anders geopend",
+  replaced: "Een ander scherm kijkt nu mee",
   off: "Meekijken staat uit",
 };
 
 function setStatus(state) {
   $("status").dataset.state = state;
   $("status-text").textContent = STATUS[state];
+  document.body.dataset.state = state;
 
   const messages = {
-    starting: ["Even geduld", "Verbinding maken met de gratis verbindingsdienst."],
-    waiting: [`Wachten op ${name}`, "Haar scherm verschijnt hier zodra ze de speurtocht opent."],
+    starting: ["Even geduld", "Verbinding maken."],
+    waiting: [`Wachten op ${name}`, `Haar scherm verschijnt hier zodra ze de speurtocht opent. Ze kan pas beginnen als jullie meekijken.`],
     offline: ["Geen verbinding", "Controleer de internetverbinding van deze laptop. Hij probeert het vanzelf opnieuw."],
-    taken: ["Deze kamer is al ergens anders open", "Sluit het andere meekijk-tabblad of apparaat, dan neemt deze het over."],
+    replaced: ["Een ander scherm kijkt nu mee", "Dit tabblad is ergens anders opnieuw geopend. Wil je hier kijken? Druk op de knop."],
     off: ["Meekijken staat uit", "Zet live.enabled op true in js/config.js."],
   };
 
-  const showMessage = state !== "live" && !shown;
+  const showMessage = state === "replaced" || (state !== "live" && !shown);
   $("screen-message").hidden = !showMessage;
+  $("screen-message").classList.toggle("is-replaced", state === "replaced");
+  if (state === "replaced") {
+    // hide her old screen: this page doesn't follow her any more
+    for (const layer of screen.querySelectorAll(".screen__layer")) layer.hidden = true;
+  }
+  $("watch-here").hidden = state !== "replaced";
+  $("code-box").hidden = state === "off" || state === "replaced";
   if (messages[state]) {
     $("message-title").textContent = messages[state][0];
     $("message-text").textContent = messages[state][1];
@@ -296,6 +306,10 @@ function onHerEvent(tag, data = {}) {
       hugHearts();
       break;
 
+    case "family-photo":
+      photoArrived();
+      break;
+
     case "finale":
       setNow("Feest!", "Het sneeuwt binnen");
       addToFeed("Feest! Het sneeuwt binnen in de woonkamer", { big: true });
@@ -321,8 +335,8 @@ function onHerEvent(tag, data = {}) {
     case "unwrap":
       unwrapped.add(data.id);
       renderShelf();
-      setNow(`${name} pakt uit`, data.title);
-      addToFeed(`Cadeau „${data.title}” open: er zit een hint in!`, { big: true });
+      setNow(`${name} vindt een hint in`, data.title);
+      addToFeed(`„${data.title}” gaat open: er zit een hint in voor haar verlanglijstje`, { big: true });
       break;
 
     case "hint":
@@ -433,7 +447,7 @@ function onHerEvent(tag, data = {}) {
       break;
 
     case "dice-round":
-      addToFeed(`Pienter, ronde ${data.n} van ${data.total}`);
+      addToFeed(data.total > 1 ? `Pienter, ronde ${data.n} van ${data.total}` : "Pienter: één ronde");
       break;
 
     case "dice-reroll":
@@ -471,14 +485,41 @@ function onHerEvent(tag, data = {}) {
 
     case "opening":
       hideUnveil();
-      setNow("Tromgeroffel...", "het cadeau gaat open!");
+      setNow(`${name} mag`, "het grote cadeau uitpakken!");
+      addToFeed(`${name} mag het grote cadeau uitpakken!`, { big: true });
+      break;
+
+    // she unwraps it by hand: the bow, the paper, the lid, then each real present
+    case "unwrap-step": {
+      const steps = {
+        ribbon: ["De strik is eraf!", "de strik is eraf"],
+        paper: ["Het papier is eraf!", "het papier is eraf"],
+        lid: ["Het deksel is eraf... er zit iets in!", "wat zit erin?"],
+      };
+      const [line, now] = steps[data.step] ?? [];
+      if (!line) break;
+      setNow(`${name} pakt uit:`, now);
+      addToFeed(line);
+      break;
+    }
+
+    case "unwrap-gift":
+      setNow(`${name} pakt uit:`, data.wish);
+      addToFeed(`${data.wish}!`, {
+        big: true,
+        detail: [data.of > 1 ? `Cadeau ${data.n} van ${data.of}` : "", data.guessed ? "goed gegokt!" : ""].filter(Boolean).join(" · "),
+      });
+      burst(innerWidth / 2, innerHeight / 3, 160); // the family celebrates every one
       break;
 
     case "unveil":
       hideUnveil();
-      setNow("Het grote cadeau", "is open!");
-      addToFeed(data.real?.length ? `Het grote cadeau is open: ${data.real.join(", ")}!` : "Het grote cadeau is open!", { detail: data.score, big: true });
+      setNow("Alles is", "uitgepakt!");
+      addToFeed(data.real?.length ? `Alles uitgepakt: ${data.real.join(", ")}!` : "Het grote cadeau is open!", { detail: data.score, big: true });
       burst(innerWidth / 2, innerHeight / 3, 260); // the family celebrates too
+      // a good moment for a photo of everyone: the button lights up for a while
+      $("snap-open").classList.add("is-glowing");
+      setTimeout(() => $("snap-open").classList.remove("is-glowing"), 60000);
       break;
 
     case "unveil-again":
@@ -597,6 +638,7 @@ function show(session) {
   shown = session;
   session.layer.classList.add("is-shown");
   $("screen-message").hidden = true;
+  $("ready").hidden = true; // the check before the evening: not needed any more
   fit();
   openCurtain(session);
 }
@@ -953,81 +995,372 @@ function fit() {
 new ResizeObserver(fit).observe(stage);
 
 // ==========================================================================
-//  Connection (PeerJS)
+//  Connection: two routes to her phone (js/live-net.js)
+//
+//  1. Direct (PeerJS): this page holds the room name from js/config.js on
+//     PeerJS's free service. If the name is still held (another watch page,
+//     or this one reloaded before the service noticed), it asks the other
+//     page to step aside and meanwhile holds a spare name her phone also
+//     tries. It also holds a name with its own 4-digit code.
+//  2. The back-up route: encrypted messages through free public brokers.
+//     Her phone uses it when the direct route doesn't come up.
+//  Both run all the time; whichever reaches her first carries her screen,
+//  and the direct route takes over as soon as it's up.
 // ==========================================================================
 
-function peerOptions() {
-  const options = { debug: 1, ...(config.live.server ?? {}) };
-  if (config.live.iceServers) options.config = { iceServers: config.live.iceServers };
-  return options;
+const log = (...args) => {
+  if (window.__LIVE_DEBUG) console.log("[watch]", ...args);
+};
+const WATCH_ID = randomId(8);          // this page, on the back-up route
+const STARTED_AT = Date.now();         // newest watch page wins
+const CODE = watchCode();              // the code she can type in if all else fails
+const DEAD_AFTER = 8000;               // nothing from her this long: that link is gone
+const claims = new Map();              // room name -> { peer, state, since, failedAt }
+const relayConns = new Map();          // her pages on the back-up route
+let hub = null;
+const channels = [];
+let replaced = false;                  // another watch page took over
+let takeoverAt = 0;
+let lastBeat = 0;
+
+/** The 4-digit code of this laptop: the same every time it opens the watch page. */
+function watchCode() {
+  const KEY = "secret-santa-watch-code";
+  try {
+    let code = localStorage.getItem(KEY);
+    if (!/^\d{4}$/.test(code ?? "")) {
+      code = String(1000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 9000));
+      localStorage.setItem(KEY, code);
+    }
+    return code;
+  } catch {
+    return String(1000 + Math.floor(Math.random() * 9000));
+  }
 }
 
-function createPeer() {
-  setStatus(current ? "live" : "starting");
-  const p = new window.Peer(config.live.room, peerOptions());
-  peer = p;
+// For tests: a look inside (only when a test page asks for it)
+if (window.__LIVE_DEBUG) {
+  window.__watchState = () => ({
+    id: WATCH_ID,
+    claims: Object.fromEntries([...claims].map(([id, e]) => [id, e.state])),
+    current: current && { kind: current.kind, open: current.open, quiet: Date.now() - (current.lastHeard ?? 0) },
+    relayConns: relayConns.size,
+    replaced,
+  });
+}
 
+// ---------- the direct route: holding room names ----------
+
+async function claim(id) {
+  const entry = { peer: null, state: "claiming", since: Date.now(), failedAt: 0 };
+  claims.set(id, entry);
+  log("claim", id);
+  let p;
+  try {
+    p = new window.Peer(id, await peerOptions(1));
+  } catch {
+    entry.state = "failed";
+    entry.failedAt = Date.now();
+    return;
+  }
+  if (claims.get(id) !== entry || replaced) return p.destroy();
+  entry.peer = p;
   p.on("open", () => {
-    if (p !== peer) return;
-    retries = 0;
-    if (!current) setStatus("waiting");
+    if (claims.get(id) !== entry) return;
+    entry.state = "open";
+    log("holding", id);
+    lastBeat = 0; // tell her phone on the back-up route at once
+    updateRoute();
   });
-
   p.on("connection", (conn) => {
-    if (p === peer) accept(conn);
+    if (claims.get(id) === entry) incoming(conn, id);
   });
-
-  // Losing the relay service doesn't drop an open connection; just get back on it
+  // losing the introduction service doesn't drop an open connection; just get back on it.
+  // (PeerJS also says "disconnected" while it's being destroyed, after a refusal: look a
+  // moment later, and only for a name this page actually held.)
   p.on("disconnected", () => {
-    if (p === peer && !p.destroyed) p.reconnect();
+    setTimeout(() => {
+      if (claims.get(id) !== entry || p.destroyed || entry.state !== "open") return;
+      log("lost the introduction service, reconnecting", id);
+      entry.state = "claiming";
+      entry.since = Date.now();
+      try {
+        p.reconnect();
+      } catch {
+        // the watchdog starts over
+      }
+    }, 0);
   });
-
   p.on("error", (error) => {
-    if (p !== peer) return;
-    if (error.type === "unavailable-id") {
-      // Another watch page holds the room, or this page reloaded faster than
-      // the service noticed the old one left. Try again shortly.
-      if (!current) setStatus(retries > 1 ? "taken" : "starting");
-      retry(3000);
-    } else if (["network", "server-error", "socket-error", "socket-closed"].includes(error.type)) {
-      if (!current) setStatus("offline");
-      retry();
-    } else if (error.type === "browser-incompatible") {
-      setStatus("offline");
+    log("claim error", id, error.type, claims.get(id) === entry);
+    if (claims.get(id) !== entry || error.type === "peer-unavailable") return;
+    if (error.type === "browser-incompatible") {
       $("message-title").textContent = "Deze browser kan niet meekijken";
       $("message-text").textContent = "Open deze pagina in Chrome, Edge, Firefox of Safari.";
     }
+    entry.state = error.type === "unavailable-id" ? "taken" : "failed";
+    entry.failedAt = Date.now();
+    // keep a peer that still carries her screen; drop the rest
+    if (!(current?.claimId === id && current.open)) {
+      try {
+        p.destroy();
+      } catch {
+        // gone
+      }
+    }
+    updateRoute();
   });
 }
 
-// Say goodbye properly when the laptop closes this page, so her phone knows at once
-// (she can then open the big present herself instead of waiting for the button)
-addEventListener("pagehide", () => {
-  clearTimeout(retryTimer);
+function release(id) {
+  const entry = claims.get(id);
+  claims.delete(id);
+  try {
+    entry?.peer?.destroy();
+  } catch {
+    // gone
+  }
+}
+
+/** Ask the page that holds the main room (an older watch page) to step aside. */
+async function askToStepAside(id) {
+  takeoverAt = Date.now();
+  log("asking the other page to step aside", id);
+  let p;
+  try {
+    p = new window.Peer(undefined, await peerOptions(0));
+  } catch {
+    return;
+  }
+  const done = () => setTimeout(() => p.destroy(), 1500);
+  p.on("open", () => {
+    const c = p.connect(id, { reliable: true, serialization: "raw", metadata: { takeover: WATCH_ID, at: STARTED_AT } });
+    c?.on("open", () => {
+      try {
+        c.send("takeover");
+      } catch {
+        // gone
+      }
+      done();
+    });
+  });
+  p.on("error", () => done());
+  setTimeout(() => p.destroy(), 12000);
+}
+
+function incoming(conn, claimId) {
+  if (conn.metadata?.takeover) {
+    // a newer watch page wants the room: let it have it
+    log("takeover request", conn.metadata);
+    conn.on("open", () => {
+      log("takeover request open", conn.metadata.at >= STARTED_AT);
+      if ((conn.metadata.at ?? 0) >= STARTED_AT) stepAside();
+      else conn.close();
+    });
+    return;
+  }
+  conn.kind = "direct";
+  conn.claimId = claimId;
+  accept(conn);
+}
+
+/** Another screen took over: stop everything here (and say so). */
+function stepAside() {
+  if (replaced) return;
+  log("stepping aside");
+  replaced = true;
+  for (const id of [...claims.keys()]) release(id);
+  for (const c of [...relayConns.values()]) c.close();
+  hub?.close();
   try {
     current?.close();
   } catch {
-    // already closed
+    // gone
   }
-  peer?.destroy();
-});
+  // not "she's going to the next page": this page simply stops following her
+  clearTimeout(quietTimer);
+  device.classList.remove("is-between", "is-away", "is-stalled");
+  curtain.hidden = true;
+  setNow("Meekijken gaat verder", "op een ander scherm");
+  setStatus("replaced");
+}
 
-function retry(delay) {
-  clearTimeout(retryTimer);
-  const wait = delay ?? [2000, 4000, 8000, 15000][Math.min(retries, 3)];
-  retries += 1;
-  retryTimer = setTimeout(() => {
-    const old = peer;
-    peer = null;
-    old?.destroy();
-    createPeer();
-  }, wait);
+// ---------- the watchdog: keeps both routes up, and notices silent links ----------
+
+function tick() {
+  if (replaced || !config.live?.enabled) return;
+  const now = Date.now();
+  if (window.Peer) {
+    const [main, ...spares] = watchIds("");
+    const held = claims.get(main);
+    // another (older) watch page holds it: ask it to step aside, at once and then every 20 s
+    if (held?.state === "taken" && now - takeoverAt > 20000) askToStepAside(main);
+    if (!held || (held.state === "failed" && now - held.failedAt > 3000) || (held.state === "taken" && now - held.failedAt > 5000)) claim(main);
+    // while the main room isn't ours, a spare one (her phone tries those too)
+    const spareOpen = spares.find((id) => ["open", "claiming"].includes(claims.get(id)?.state));
+    if (claims.get(main)?.state !== "open" && !spareOpen) {
+      const next = spares.find((id) => !claims.get(id) || now - claims.get(id).failedAt > 6000);
+      if (next) claim(next);
+    }
+    // the main room is ours again: let the spares go (unless she's connected through one)
+    if (claims.get(main)?.state === "open") {
+      for (const id of spares) if (claims.has(id) && current?.claimId !== id) release(id);
+    }
+    const mine = codeId(CODE);
+    const own = claims.get(mine);
+    if (!own || (["failed", "taken"].includes(own.state) && now - own.failedAt > 5000)) claim(mine);
+    // a name that never came through: start over
+    for (const [id, entry] of claims) {
+      if (entry.state === "claiming" && now - entry.since > 15000 && current?.claimId !== id) {
+        entry.state = "failed";
+        entry.failedAt = now;
+        try {
+          entry.peer?.destroy();
+        } catch {
+          // gone
+        }
+      }
+    }
+  }
+
+  // nothing from her this long: that link is gone (her phone went to sleep, or lost signal)
+  if (current?.open && now - (current.lastHeard ?? now) > DEAD_AFTER) current.close();
+  for (const c of [...relayConns.values()]) if (c !== current && now - c.lastHeard > DEAD_AFTER) c.close();
+
+  // every 2 seconds: "still here" to her phone, and on the back-up route
+  if (now - lastBeat >= 2000) {
+    lastBeat = now;
+    if (current?.open) {
+      try {
+        current.send("P");
+      } catch {
+        // closing
+      }
+    }
+    // (with the room names this page holds right now, so her phone knows where to knock)
+    const ids = [...claims].filter(([, e]) => e.state === "open").map(([id]) => id);
+    for (const channel of channels) channel.send("w", { k: "hb", w: WATCH_ID, t: STARTED_AT, ids });
+  }
+  updateRoute();
+}
+
+// ---------- the back-up route ----------
+
+class RelayConn {
+  constructor(channel, pageId, broker) {
+    this.kind = "relay";
+    this.channel = channel;
+    this.pageId = pageId;
+    this.broker = broker;
+    this.open = false;
+    this.seq = -1;
+    this.metadata = {};
+    this.handlers = new Map();
+    this.lastHeard = Date.now();
+    this.resyncAt = 0;
+  }
+
+  on(type, fn) {
+    if (!this.handlers.has(type)) this.handlers.set(type, []);
+    this.handlers.get(type).push(fn);
+  }
+
+  emit(type, ...args) {
+    for (const fn of this.handlers.get(type) ?? []) fn(...args);
+  }
+
+  send(text) {
+    if (!this.open) throw new Error("closed");
+    this.channel.send("w", { k: "d", w: WATCH_ID, to: this.pageId, m: [text] }, this.broker);
+  }
+
+  receive(message, broker) {
+    this.broker = broker; // answer on the broker she uses
+    this.lastHeard = Date.now();
+    // a message went missing on the way: ask for a fresh copy of her page
+    if (this.seq >= 0 && message.s !== this.seq + 1 && Date.now() - this.resyncAt > 3000) {
+      this.resyncAt = Date.now();
+      try {
+        this.send("snapshot");
+      } catch {
+        // closed
+      }
+    }
+    this.seq = message.s;
+    for (const text of message.m ?? []) this.emit("data", text);
+  }
+
+  close({ told = false } = {}) {
+    if (!this.open) return;
+    this.open = false;
+    relayConns.delete(this.pageId);
+    if (!told) this.channel.send("w", { k: "bye", w: WATCH_ID, to: this.pageId }, this.broker);
+    this.emit("close");
+  }
+}
+
+async function startRelay() {
+  if (!relayPossible()) return;
+  hub = createRelayHub({ onChange: updateRoute });
+  for (const code of ["", CODE]) {
+    const channel = await hub.channel({ code });
+    channels.push(channel);
+    channel.listen("p", (message, broker) => fromPhone(message, broker, channel));
+  }
+}
+
+function fromPhone(message, broker, channel) {
+  if (replaced || !message?.p) return;
+  if (message.to && message.to !== WATCH_ID) return; // for another watch page
+  let conn = relayConns.get(message.p);
+  if (message.k === "bye") return conn?.close({ told: true });
+  if (message.k !== "hi" && message.k !== "d") return;
+  if (!conn) {
+    conn = new RelayConn(channel, message.p, broker);
+    relayConns.set(message.p, conn);
+    accept(conn);
+    conn.open = true;
+    conn.emit("open");
+    // her screen was already on its way (this page reloaded): ask for a fresh copy
+    if (message.k === "d") {
+      try {
+        conn.send("snapshot");
+      } catch {
+        // closed
+      }
+    }
+  }
+  if (message.k === "d") conn.receive(message, broker);
+  else conn.lastHeard = Date.now();
+}
+
+// ---------- what the family sees about the connection ----------
+
+function updateRoute() {
+  const route = $("status-route");
+  const live = current?.open;
+  route.hidden = !live;
+  if (live) route.textContent = current.kind === "relay" ? "via reserveroute" : "direct";
+  const direct = [...claims.entries()].some(([id, e]) => e.state === "open" && id !== codeId(CODE));
+  const relays = hub ? `${hub.up()} van ${hub.clients.length}` : "uit";
+  $("route-details").textContent = `Directe route: ${direct ? "klaar" : "zoekt"} · Reserveroute: ${relays} servers`;
 }
 
 function accept(conn) {
   let session = null;
 
   conn.on("open", () => {
+    if (replaced) return conn.close();
+    conn.lastHeard = Date.now();
+    // Her phone reached two of this page's names at once: it keeps the one whose name sorts
+    // first, and so does this page (otherwise each side could drop a different one)
+    const twin = current?.open && current.kind === "direct" && conn.kind === "direct"
+      && current.metadata?.page && current.metadata.page === conn.metadata?.page;
+    if (twin && !(conn.claimId < current.claimId)) {
+      log("same phone page on two names, keeping", current.claimId);
+      return conn.close();
+    }
+    log("her page connected", conn.kind, conn.claimId ?? "");
     // Newest page wins; an older connection still open is closed
     const previous = current;
     current = conn;
@@ -1037,23 +1370,28 @@ function accept(conn) {
     device.classList.remove("is-between");
     session = newSession(conn);
     setStatus("live");
-    // big messages may come zipped if this browser can unzip them
+    updateRoute();
+    // big messages may come zipped if this browser can unzip them; and "ping": this
+    // page says "still here" every 2 seconds, so her phone may treat silence as a lost link
     try {
-      conn.send(typeof DecompressionStream === "function" ? "caps:gzip" : "caps:");
+      conn.send(typeof DecompressionStream === "function" ? "caps:gzip,ping" : "caps:ping");
     } catch {
       // closing already
     }
   });
 
   conn.on("data", (message) => {
+    conn.lastHeard = Date.now();
     if (conn === current && session) receive(session, message);
   });
 
   conn.on("close", () => {
     if (conn !== current) return;
+    log("her page's link closed", conn.kind, conn.claimId ?? "");
     current = null;
     setCheerable(false);
     hideUnveil();
+    updateRoute();
     if (engine) {
       engine.stop(0.6);
       engine = null;
@@ -1078,6 +1416,23 @@ function accept(conn) {
 
   conn.on("error", () => conn.close());
 }
+
+// The laptop is back on the internet (or woke up): reconnect the back-up route straight away
+addEventListener("online", () => hub?.kick());
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") hub?.kick();
+});
+
+// Say goodbye properly when the laptop closes this page, so her phone knows at once
+addEventListener("pagehide", () => {
+  try {
+    current?.close();
+  } catch {
+    // already closed
+  }
+  for (const id of [...claims.keys()]) release(id);
+  hub?.close();
+});
 
 // ==========================================================================
 //  Cheer her on: reactions and messages that pop up on her screen
@@ -1126,6 +1481,217 @@ $("cheer-form").addEventListener("submit", (event) => {
   input.value = "";
 });
 
+// ---------- A photo of the family, with the laptop's camera ----------
+// It goes to her phone in pieces (so it fits through either route), pops up on
+// her screen and stays in the photo frames in her living room. The camera is
+// only on while this window is open, and the photo isn't kept anywhere else.
+
+const snap = $("snap");
+const snapVideo = $("snap-video");
+const snapStill = $("snap-still");
+const PHOTO_PIECE = 12000;  // characters per message, like her pages use
+const PHOTO_BUDGET = 190000; // a data URL this long is still quick on a slow connection
+let snapStream = null;
+let snapShot = null;        // the photo, ready to send (a data URL)
+let snapCounting = false;
+let snapAckTimer = null;
+let snapCloseTimer = null;
+
+$("snap-title").textContent = `Een foto van jullie voor ${name}`;
+$("snap-send").textContent = `Stuur naar ${name}`;
+$("snap-caption").value = config.flight?.to ? `Liefs uit ${config.flight.to}` : "Liefs van de familie";
+
+function snapNote(text) {
+  $("snap-note").textContent = text;
+  $("snap-note").hidden = !text;
+}
+
+/** camera: looking through the camera · still: a photo, ready to send · none: no camera (pick a file) */
+function snapMode(mode) {
+  snap.dataset.mode = mode;
+  snapVideo.hidden = mode !== "camera";
+  snapStill.hidden = mode !== "still";
+  $("snap-shoot").hidden = mode !== "camera";
+  $("snap-send").hidden = mode !== "still";
+  $("snap-send").disabled = false;
+  $("snap-again").hidden = mode !== "still";
+}
+
+async function startCamera() {
+  stopCamera();
+  snapNote("");
+  if (!navigator.mediaDevices?.getUserMedia) {
+    snapMode("none");
+    snapNote("Deze browser kan de camera niet gebruiken. Kies anders een foto van deze computer.");
+    return;
+  }
+  snapMode("none");
+  snapNote("Camera aanzetten...");
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
+    if (!snap.open) return stream.getTracks().forEach((track) => track.stop()); // closed in the meantime
+    snapStream = stream;
+    snapVideo.srcObject = stream;
+    await snapVideo.play().catch(() => {});
+    snapNote("");
+    snapMode("camera");
+  } catch {
+    snapMode("none");
+    snapNote("Geen camera gevonden, of geen toestemming. Kies anders een foto van deze computer.");
+  }
+}
+
+function stopCamera() {
+  snapStream?.getTracks().forEach((track) => track.stop());
+  snapStream = null;
+  snapVideo.srcObject = null;
+}
+
+/** Draw (part of) an image or video frame and make it small enough to send quickly. */
+function encodePhoto(source, sx, sy, sw, sh) {
+  const canvas = document.createElement("canvas");
+  for (const [longest, quality] of [[1024, 0.82], [1024, 0.7], [800, 0.68], [640, 0.62], [480, 0.6]]) {
+    const scale = Math.min(1, longest / Math.max(sw, sh));
+    canvas.width = Math.round(sw * scale);
+    canvas.height = Math.round(sh * scale);
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff"; // transparent pictures get a white background
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(source, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
+    const url = canvas.toDataURL("image/jpeg", quality);
+    if (url.length <= PHOTO_BUDGET) return url;
+  }
+  return null;
+}
+
+function setStill(url) {
+  snapShot = url;
+  snapStill.src = url;
+  snapMode("still");
+  snapNote("");
+}
+
+async function shoot() {
+  if (snapCounting || !snapStream) return;
+  snapCounting = true;
+  $("snap-shoot").disabled = true;
+  const count = $("snap-count");
+  for (const n of [3, 2, 1]) {
+    count.textContent = n;
+    count.hidden = false;
+    count.classList.remove("is-ticking");
+    void count.offsetWidth;
+    count.classList.add("is-ticking");
+    sfx("tick");
+    await new Promise((resolve) => setTimeout(resolve, 850));
+    if (!snap.open) break;
+  }
+  count.hidden = true;
+  snapCounting = false;
+  $("snap-shoot").disabled = false;
+  if (!snap.open || !snapStream) return;
+  const w = snapVideo.videoWidth;
+  const h = snapVideo.videoHeight;
+  if (!w || !h) return snapNote("De camera geeft nog geen beeld. Probeer het nog eens.");
+  // 4:3, from the middle (the shape of the frames in her room)
+  const cropW = Math.min(w, (h * 4) / 3);
+  const cropH = Math.min(h, (w * 3) / 4);
+  const url = encodePhoto(snapVideo, (w - cropW) / 2, (h - cropH) / 2, cropW, cropH);
+  $("snap-flash").classList.remove("is-flashing");
+  void $("snap-flash").offsetWidth;
+  $("snap-flash").classList.add("is-flashing");
+  sfx("shutter");
+  stopCamera(); // the camera light goes off straight away
+  if (url) setStill(url);
+  else startCamera();
+}
+
+async function pickFile(file) {
+  if (!file || !file.type.startsWith("image/")) return;
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = objectUrl;
+    await img.decode();
+    const url = encodePhoto(img, 0, 0, img.naturalWidth, img.naturalHeight);
+    if (!url) throw new Error("too big");
+    stopCamera();
+    setStill(url);
+  } catch {
+    snapNote("Die foto kon niet worden geopend. Probeer een andere (een .jpg of .png).");
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+function sendPhoto() {
+  if (!snapShot) return;
+  if (!current?.open) {
+    snapNote(`${name} is nu even niet verbonden. Probeer het zo nog eens.`);
+    return;
+  }
+  const caption = $("snap-caption").value.replace(/[\u0000-\u001f|]/g, " ").trim().slice(0, 40);
+  const id = randomId(8);
+  const pieces = [];
+  for (let at = 0; at < snapShot.length; at += PHOTO_PIECE) pieces.push(snapShot.slice(at, at + PHOTO_PIECE));
+  try {
+    current.send(`Fh|${id}|${pieces.length}|${caption}`);
+    pieces.forEach((piece, index) => current.send(`Fd|${id}|${index}|${piece}`));
+  } catch {
+    snapNote(`${name} is nu even niet verbonden. Probeer het zo nog eens.`);
+    return;
+  }
+  sfx("blip");
+  addToFeed("Jullie stuurden een foto");
+  $("snap-send").disabled = true;
+  snapNote("Verstuurd! Kijk maar op haar scherm.");
+  clearTimeout(snapAckTimer);
+  snapAckTimer = setTimeout(() => addToFeed("De foto is niet aangekomen. Probeer het nog eens?"), 30000);
+  clearTimeout(snapCloseTimer);
+  snapCloseTimer = setTimeout(closeSnap, 1800);
+}
+
+/** Her phone says it's there (it shows it and keeps it). */
+function photoArrived() {
+  clearTimeout(snapAckTimer);
+  setNow(`${name} kijkt naar`, "jullie foto!");
+  addToFeed(`${name} kreeg jullie foto, hij hangt nu in haar fotolijstjes`, { big: true });
+}
+
+function openSnap() {
+  if (!current?.open) return;
+  $("snap-open").classList.remove("is-glowing");
+  clearTimeout(snapCloseTimer);
+  snapShot = null;
+  snapStill.removeAttribute("src");
+  $("snap-count").hidden = true;
+  snap.showModal();
+  startCamera();
+}
+
+function closeSnap() {
+  clearTimeout(snapCloseTimer);
+  stopCamera();
+  if (snap.open) snap.close();
+}
+
+$("snap-open").addEventListener("click", openSnap);
+$("snap-shoot").addEventListener("click", shoot);
+$("snap-send").addEventListener("click", sendPhoto);
+$("snap-again").addEventListener("click", startCamera);
+$("snap-close").addEventListener("click", closeSnap);
+$("snap-file").addEventListener("change", (event) => {
+  pickFile(event.target.files?.[0]);
+  event.target.value = "";
+});
+snap.addEventListener("close", stopCamera); // Escape, too
+snap.addEventListener("click", (event) => {
+  // a click next to the window (on the dimmed page) closes it
+  const box = snap.getBoundingClientRect();
+  const outside = event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
+  if (event.target === snap && outside && event.detail > 0) closeSnap();
+});
+
 // ---------- The big moment: you open the big present when you're ready ----------
 
 const unveil = $("unveil");
@@ -1135,7 +1701,7 @@ function showUnveil(guess) {
   $("unveil-label").textContent = `${name} wacht op jullie teken!`;
   $("unveil-guess").textContent = guess?.length ? `Haar gok: ${guess.join(", ")}` : guess ? "Haar gok: geen idee!" : "";
   unveilButton.disabled = false;
-  unveilButton.textContent = "Maak het grote cadeau open";
+  unveilButton.textContent = "Ze mag uitpakken!";
   unveil.hidden = false;
 }
 
@@ -1147,7 +1713,7 @@ unveilButton.addEventListener("click", () => {
   if (!current?.open) return;
   sendToHer("U");
   unveilButton.disabled = true;
-  unveilButton.textContent = "Daar gaat ie...";
+  unveilButton.textContent = "Daar gaat ze...";
 });
 
 function hugHearts() {
@@ -1215,6 +1781,102 @@ document.addEventListener("visibilitychange", () => {
 document.addEventListener("click", keepAwake, { once: true });
 
 // ==========================================================================
+//  "Klaar voor kerstavond?" A check of js/config.js while the page waits for
+//  her: example texts still in place, photos that aren't there yet, files
+//  that are named but missing. It says nothing about which presents are real,
+//  and it's gone as soon as her screen shows.
+// ==========================================================================
+
+const SITE_ROOT = new URL("../", import.meta.url);
+const ready = $("ready");
+
+/** true / false, or null when it can't be checked (no internet). */
+async function fileExists(path) {
+  try {
+    const response = await fetch(new URL(path, SITE_ROOT), { method: "HEAD", cache: "no-store" });
+    return response.ok;
+  } catch {
+    return null;
+  }
+}
+
+function listOf(names) {
+  return names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} en ${names.at(-1)}`;
+}
+
+async function readyCheck() {
+  const items = []; // [level, text, the setting in js/config.js]: "ok", "todo" (please fix) or "tip"
+  const games = config.presents.filter((present) => present.game);
+  items.push(games.length
+    ? ["ok", `${games.length === 1 ? "1 spelletje" : `${games.length} spelletjes`} klaar: ${listOf(games.map((p) => p.title))}`]
+    : ["todo", "Nog geen spelletje klaar", "game"]);
+
+  const unfilled = new Set(config.unfilled ?? []);
+  items.push(unfilled.has("reveal.message")
+    ? ["todo", "Het bericht bij de onthulling is nog de voorbeeldtekst (tot dan blijft het leeg)", "reveal.message"]
+    : ["ok", "Het bericht bij de onthulling staat klaar"]);
+  if (unfilled.has("secret.message")) items.push(["todo", "De geheime brief is nog de voorbeeldtekst (tot dan valt er geen envelop achter de lijst)", "secret.message"]);
+  else if (config.secret?.message || config.secret?.video) items.push(["ok", "De geheime brief staat klaar"]);
+  for (const present of config.presents) {
+    if (unfilled.has(`hint:${present.id}`)) items.push(["todo", `De hint van ${present.title} is nog de voorbeeldtekst`, `hint (${present.id})`]);
+  }
+
+  // files that are named in js/config.js but aren't there
+  const named = [
+    ...config.presents.filter((p) => p.realPhoto).map((p) => [p.realPhoto, `realPhoto (${p.id})`]),
+    [config.reveal?.photo, "reveal.photo"],
+    [config.reveal?.video, "reveal.video"],
+    [config.secret?.video, "secret.video"],
+  ].filter(([file]) => file);
+  const [roomPhotos, namedFiles] = await Promise.all([
+    Promise.all(["wall", "mantel", "globe"].map(async (slot) => {
+      const src = config.photos?.[slot]?.src ?? config.photos?.[slot];
+      return [typeof src === "string" ? src : null, typeof src === "string" ? await fileExists(src) : false];
+    })),
+    Promise.all(named.map(async ([file, key]) => [file, key, await fileExists(file)])),
+  ]);
+  for (const [file, key, found] of namedFiles) {
+    if (found === false) items.push(["todo", `${file} staat in js/config.js, maar dat bestand is er niet`, key]);
+  }
+  const missing = roomPhotos.filter(([src, found]) => src && found === false).map(([src]) => src);
+  const there = roomPhotos.filter(([, found]) => found).length;
+  if (missing.length) items.push(["tip", `Nog geen foto: ${listOf(missing)} (er hangt nu een geschilderd plaatje)`]);
+  else if (there) items.push(["ok", `${there === 1 ? "1 foto" : `${there} foto's`} in de woonkamer`]);
+  if (!soundSettings().sound) items.push(["tip", `Klik bovenaan op „Geluid uit” om haar geluidjes ook op deze laptop te horen`]);
+  items.push(["tip", `Met „📸 Stuur een foto” krijgt ${name} een foto van jullie op haar scherm (de camera van deze laptop vraagt dan om toestemming)`]);
+  return items;
+}
+
+async function showReadyCheck() {
+  let items;
+  try {
+    items = await readyCheck();
+  } catch {
+    return;
+  }
+  if (shown) return; // she's already on: not now
+  const todo = items.filter(([level]) => level === "todo").length;
+  $("ready-mark").textContent = todo ? "!" : "✓";
+  $("ready-title").textContent = todo
+    ? `Klaar voor kerstavond? Nog ${todo === 1 ? "1 ding" : `${todo} dingen`} in js/config.js`
+    : "Alles staat klaar voor kerstavond";
+  $("ready-list").replaceChildren(...items.map(([level, text, key]) => {
+    const item = document.createElement("li");
+    item.dataset.level = level;
+    item.append(text);
+    if (key) {
+      const code = document.createElement("code");
+      code.textContent = key;
+      item.append(" ", code);
+    }
+    return item;
+  }));
+  ready.classList.toggle("has-todo", todo > 0);
+  ready.open = todo > 0;
+  ready.hidden = false;
+}
+
+// ==========================================================================
 //  Go
 // ==========================================================================
 
@@ -1222,13 +1884,18 @@ renderShelf();
 renderFeed();
 setCheerable(false);
 keepAwake();
+if (!feedItems.length) showReadyCheck(); // (a page reloaded halfway through the evening doesn't need it)
 
 if (!config.live?.enabled || !config.live.room) {
   setStatus("off");
-} else if (!window.Peer || !window.rrwebReplay) {
+} else if (!window.rrwebReplay || (!window.Peer && !relayPossible())) {
   setStatus("offline");
   $("message-title").textContent = "Meekijken kon niet laden";
   $("message-text").textContent = "Herlaad de pagina. Blijft het gebeuren? Kijk dan of de map js/vendor/ is geüpload.";
 } else {
-  createPeer();
+  setStatus("waiting");
+  $("watch-code").textContent = CODE.split("").join(" ");
+  startRelay();
+  tick();
+  setInterval(tick, 1000);
 }

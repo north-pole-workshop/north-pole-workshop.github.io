@@ -265,8 +265,8 @@ export function cookieMarkup(shape, { fill = "#c98a4b", edge = "#7a4a22", layers
   if (!layers) return `${edgeLayer}<g fill="${fill}" stroke-linejoin="round">${parts}</g>`;
   return `${edgeLayer}
     <g fill="#e9c393">${parts}</g>
-    <g fill="#c07a3a" style="opacity: var(--gold, 0)">${parts}</g>
-    <g fill="#4f2a12" style="opacity: var(--burn, 0)">${parts}</g>`;
+    <g class="c-gold" fill="#c07a3a" style="opacity: var(--gold, 0)">${parts}</g>
+    <g class="c-burn" fill="#4f2a12" style="opacity: var(--burn, 0)">${parts}</g>`;
 }
 
 /** Little icing and candy details for a finished cookie. */

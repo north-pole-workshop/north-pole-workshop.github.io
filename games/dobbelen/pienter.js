@@ -30,7 +30,7 @@ function bonusMarkup(b) {
   return `<span class="bonus bonus--paw" title="Pootje">${PAW}</span>`;
 }
 
-export function pienterMarkup() {
+export function pienterMarkup(rounds = P.ROUNDS) {
   const rows = P.AREAS.map((area) => {
     let boxes = "";
     if (area.kind === "match" || area.kind === "sum") {
@@ -52,7 +52,7 @@ export function pienterMarkup() {
   }).join("");
   return `
     <div class="sheet sheet--pienter">
-      <header class="sheet__title"><b>Pienter</b><span id="p-round">ronde 1 van ${P.ROUNDS}</span></header>
+      <header class="sheet__title"><b>Pienter</b><span id="p-round">${rounds > 1 ? `ronde 1 van ${rounds}` : "één ronde"}</span></header>
       <div class="p-areas">${rows}</div>
       <footer class="p-foot">
         <span class="p-token" id="p-rerolls" title="Herkansingen"><span class="p-token__icon">↻</span><b>0</b></span>
@@ -65,8 +65,10 @@ export function pienterMarkup() {
 
 export async function playPienter(ctx) {
   const { tray, say, talk, stat, random, face, buttons, waitThrow, dev } = ctx;
+  const full = ctx.full !== false;
+  const ROUNDS = full ? P.ROUNDS : 1; // one round the first time, two when she plays it again
   const sheet = P.createSheet();
-  if (!face.querySelector(".sheet--pienter")) face.innerHTML = pienterMarkup();
+  if (!face.querySelector(".sheet--pienter")) face.innerHTML = pienterMarkup(ROUNDS);
   document.body.dataset.game = "pienter";
   const values = Object.fromEntries(P.DICE.map((d) => [d, 1]));
   const rows = Object.fromEntries(P.AREAS.map((a) => [a.key, face.querySelector(`.p-area[data-a="${a.key}"]`)]));
@@ -412,10 +414,10 @@ export async function playPienter(ctx) {
     "Jij begint. Gooi alle zes!",
   ]);
 
-  for (let round = 1; round <= P.ROUNDS; round++) {
-    stat(`Potje 2 · ronde ${round}`);
-    face.querySelector("#p-round").textContent = `ronde ${round} van ${P.ROUNDS}`;
-    liveEvent("dice-round", { n: round, total: P.ROUNDS });
+  for (let round = 1; round <= ROUNDS; round++) {
+    stat(ROUNDS > 1 ? `Potje 2 · ronde ${round}` : "Potje 2 van 2");
+    face.querySelector("#p-round").textContent = ROUNDS > 1 ? `ronde ${round} van ${ROUNDS}` : "één ronde";
+    liveEvent("dice-round", { n: round, total: ROUNDS });
     const herPlatter = await herTurn(round);
     const catPlatter = await kaneelTurn(herPlatter);
     await passivePick(catPlatter);
@@ -435,7 +437,7 @@ export async function playPienter(ctx) {
   total.innerHTML = `${sheet.paws ? `<span>${PAW} ${sheet.paws} × ${result.lowest} = ${result.paws}</span>` : ""}<b>${result.total} punten</b>`;
   total.hidden = false;
   sfx("scribble");
-  const stars = result.total >= 45 ? 3 : result.total >= 30 ? 2 : 1;
+  const stars = full ? (result.total >= 45 ? 3 : result.total >= 30 ? 2 : 1) : (result.total >= 22 ? 3 : result.total >= 14 ? 2 : 1);
   liveEvent("dice-score", { name: "Pienter", total: result.total });
   await talk([{ text: result.total >= 50 ? `${result.total} punten! Dat is echt pienter.` : `${result.total} punten. Goed gespeeld!`, mood: "wow" }]);
   return { points: result.total, stars };

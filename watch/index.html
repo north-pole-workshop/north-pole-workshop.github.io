@@ -22,6 +22,7 @@
     <p class="status" id="status" data-state="starting" role="status">
       <span class="status__dot" aria-hidden="true"></span>
       <span id="status-text">Opstarten</span>
+      <span class="status__route" id="status-route" hidden></span>
     </p>
     <h1><span id="watch-title">We kijken mee</span><small class="watch-local" id="watch-local" hidden></small></h1>
     <button class="btn btn--quiet btn--small" id="watch-sound" type="button" aria-pressed="false">Geluid uit</button>
@@ -39,6 +40,7 @@
             </span>
             <p class="screen-message__title" id="message-title">Even wachten</p>
             <p class="screen-message__text" id="message-text">Haar scherm verschijnt hier zodra ze de speurtocht opent.</p>
+            <button class="btn btn--small screen-message__btn" id="watch-here" type="button" hidden>Hier kijken</button>
           </div>
           <p class="screen-note" id="screen-note">Ze gaat naar een andere pagina</p>
           <p class="screen-note screen-note--stall" aria-hidden="true">Haar beeld hapert even...</p>
@@ -69,14 +71,28 @@
       <section class="unveil" id="unveil" hidden aria-live="polite">
         <p class="unveil__label" id="unveil-label">Ze wacht op jullie teken!</p>
         <p class="unveil__guess" id="unveil-guess"></p>
-        <button class="btn unveil__btn" id="unveil-btn" type="button">Maak het grote cadeau open</button>
-        <p class="unveil__hint">Druk wanneer jullie er klaar voor zijn. Op haar scherm klinkt eerst een tromgeroffel.</p>
+        <button class="btn unveil__btn" id="unveil-btn" type="button">Ze mag uitpakken!</button>
+        <p class="unveil__hint">Druk wanneer jullie er klaar voor zijn. Dan pakt ze het grote cadeau zelf uit, met haar vinger, en jullie kijken mee.</p>
       </section>
 
       <section class="now" aria-live="polite">
         <p class="now__label" id="now-label">Nog niet binnen</p>
         <p class="now__title" id="now-title">De speurtocht staat klaar</p>
       </section>
+
+      <!-- If her phone can't find this laptop by itself, she types this code -->
+      <section class="code-box" id="code-box" aria-live="polite">
+        <p class="code-box__label">Lukt het niet vanzelf?</p>
+        <p class="code-box__text" id="code-text">Laat haar deze code intikken op haar telefoon:</p>
+        <p class="code-box__code" id="watch-code" aria-label="De code">- - - -</p>
+        <p class="code-box__details" id="route-details"></p>
+      </section>
+
+      <!-- Before she's on: is everything in js/config.js ready? (gone once her screen shows) -->
+      <details class="ready" id="ready" hidden>
+        <summary class="ready__summary"><span class="ready__mark" id="ready-mark" aria-hidden="true"></span><span id="ready-title">Klaar voor kerstavond?</span></summary>
+        <ul class="ready__list" id="ready-list"></ul>
+      </details>
 
       <section class="tally">
         <ul class="mini-shelf" id="mini-shelf"></ul>
@@ -97,6 +113,7 @@
           <button type="button" data-say="Bijna!">Bijna!</button>
           <button type="button" data-say="Wauw, geweldig!">Wauw, geweldig!</button>
           <button type="button" data-say="We houden van je!">We houden van je!</button>
+          <button type="button" class="cheer__photo" id="snap-open">📸 Stuur een foto</button>
         </div>
         <form class="cheer__form" id="cheer-form">
           <input id="cheer-input" type="text" maxlength="60" autocomplete="off" placeholder="Typ een berichtje voor haar" aria-label="Berichtje voor haar">
@@ -115,6 +132,34 @@
       <p class="panel__hint">Laat dit tabblad open en in beeld. Druk op F voor volledig scherm.</p>
     </aside>
   </main>
+
+  <!-- A photo of the family, with this laptop's camera (or a photo from this computer):
+       it pops up on her screen and stays in the photo frames in her living room -->
+  <dialog class="snap" id="snap" aria-labelledby="snap-title">
+    <h2 class="snap__title" id="snap-title">Een foto van jullie</h2>
+    <div class="snap__view">
+      <video class="snap__video" id="snap-video" playsinline muted></video>
+      <img class="snap__still" id="snap-still" alt="De foto" hidden>
+      <p class="snap__count" id="snap-count" aria-live="assertive" hidden></p>
+      <p class="snap__note" id="snap-note" hidden></p>
+      <span class="snap__flash" id="snap-flash" aria-hidden="true"></span>
+    </div>
+    <label class="snap__caption">
+      <span>Onderschrift</span>
+      <input id="snap-caption" type="text" maxlength="40" autocomplete="off">
+    </label>
+    <div class="snap__buttons">
+      <button class="btn" id="snap-shoot" type="button">Lach maar! 3, 2, 1...</button>
+      <button class="btn" id="snap-send" type="button" hidden>Stuur naar haar</button>
+      <button class="btn btn--quiet btn--small" id="snap-again" type="button" hidden>Opnieuw</button>
+      <label class="btn btn--quiet btn--small snap__file">
+        Kies een foto
+        <input id="snap-file" type="file" accept="image/*">
+      </label>
+      <button class="btn btn--quiet btn--small" id="snap-close" type="button">Sluiten</button>
+    </div>
+    <p class="snap__hint" id="snap-hint">De foto verschijnt op haar scherm en blijft in de fotolijstjes in haar woonkamer hangen. Hij wordt nergens anders bewaard.</p>
+  </dialog>
 
   <script defer src="../js/vendor/peerjs.min.js"></script>
   <script defer src="../js/vendor/rrweb-replay.min.js"></script>

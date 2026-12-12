@@ -202,8 +202,13 @@ export function missionDone(board, id) {
   return false;
 }
 
-export function allMissionsDone(board) {
-  return MISSIONS.every((m) => missionDone(board, m.id));
+export function allMissionsDone(board, missions = MISSIONS) {
+  return missions.every((m) => missionDone(board, m.id));
+}
+
+/** The mission card: all three, or the first two in the short version she plays the first time. */
+export function missionsFor(full = true) {
+  return full ? MISSIONS : MISSIONS.slice(0, 2);
 }
 
 /** Points at the end: full columns, crossed stars (2 each) and unused exclamation marks. */

@@ -7,6 +7,11 @@
 //    game.win();                         // when she wins
 //    game.win({ heading, stars: 2, message })  // with a star rating
 //
+//  game.full is false the first time she plays a game: the games with a lot
+//  in them (Klik & Print, Dobbelavond, the cooling rack in Kerstbakkerij)
+//  then play a shorter version. Once she has won it, "Nog een keer spelen"
+//  gives her the full version. ?full or ?short in the address picks one.
+//
 //  setupGame also:
 //    - sends her back to the hub if this game is still locked
 //    - points any link with a data-back attribute at the hub (wrapped in
@@ -28,6 +33,7 @@ import { photoFor, loads } from "./photos.js";
 import { startLive, liveEvent } from "./live.js";
 import { sfx, buzz, soundButton } from "./audio.js";
 import { leaveTo } from "./transition.js";
+import { gateNeeded, showGate } from "./gate.js";
 import "./cheers.js"; // the family's cheers pop up on game pages too
 
 // photos already known to load (checked when the game starts, so the win screen can show them at once)
@@ -39,6 +45,8 @@ const loadsNow = new Set();
  */
 export function setupGame(id, { photo: winPhoto = id } = {}) {
   const present = findPresent(id);
+  const params = new URLSearchParams(location.search);
+  const full = params.has("full") ? true : params.has("short") ? false : isUnwrapped(id);
   const ownPhoto = photoFor(winPhoto);
   if (ownPhoto) loads(ownPhoto.src).then((ok) => ok && loadsNow.add(ownPhoto.src));
   const dev = isDevMode();
@@ -69,12 +77,14 @@ export function setupGame(id, { photo: winPhoto = id } = {}) {
   }
 
   startLive({ page: present?.title ?? document.title, kind: "game" });
+  // opened straight from a link, before the family was watching: wait for them (js/gate.js)
+  if (gateNeeded()) showGate();
 
   let won = false;
 
   // stars: 1 to 3 (optional); photo: the name of a photo in config.photos to
   // show when she wins (by default the one named like this game, if there is one)
-  function win({ kicker, heading = "Het is je gelukt!", message = "Je cadeau ligt klaar om uit te pakken.", stars = 0, photo = winPhoto } = {}) {
+  function win({ kicker, heading = "Het is je gelukt!", message = "Er komt iets nieuws op je verlanglijstje!", stars = 0, photo = winPhoto } = {}) {
     if (won) return;
     won = true;
     const replay = isUnwrapped(id);
@@ -90,7 +100,7 @@ export function setupGame(id, { photo: winPhoto = id } = {}) {
     addDevBar([{ label: "Nu winnen", onClick: () => win({ message: "Overgeslagen met de dev-modus." }) }]);
   }
 
-  return { id, present, win, isDev: dev };
+  return { id, present, win, isDev: dev, full };
 }
 
 function showWin({ id, kicker, heading, stars, message, replay, photo }) {
@@ -103,7 +113,9 @@ function showWin({ id, kicker, heading, stars, message, replay, photo }) {
     stars,
     message,
     photo,
-    action: { label: replay ? "Terug naar de woonkamer" : "Pak je cadeau uit", href: hubLink.href },
+    // (not "unwrap your present": a game only puts the idea of it on her wish list;
+    // the real unwrapping comes at the very end)
+    action: { label: replay ? "Terug naar de woonkamer" : "Zet het op je lijstje", href: hubLink.href },
     auto: readTime(`${heading} ${message}`) + (photo && photoFor(photo) ? 1500 : 0),
   }).then(({ from }) => leaveTo(hubLink.href, { color: present?.color, from, to: "de woonkamer" }));
 }

@@ -18,6 +18,8 @@ const NS = "http://www.w3.org/2000/svg";
 const ROOM_SLOTS = ["wall", "mantel", "globe"];
 const GAME_SLOTS = ["mix", "roll", "bake", "decorate", "fotoprinter"];
 const PRINTS_KEY = "secret-santa-prints"; // what she printed in the photo printer game
+const FAMILY_KEY = "secret-santa-family-photos"; // what the family sent from the watch page
+const FAMILY_SEEN_KEY = "secret-santa-family-seen";
 
 /** { slot, src, caption } for a named photo, or null if none is set. */
 export function photoFor(slot) {
@@ -80,10 +82,61 @@ export function savedPrints() {
   }
 }
 
-/** The photos that actually load, in album order (her own prints last). */
+/** The photos the family sent from the watch page, newest first (kept on her phone). */
+export function familyPhotos() {
+  try {
+    const list = JSON.parse(localStorage.getItem(FAMILY_KEY));
+    if (!Array.isArray(list)) return [];
+    return list
+      .filter((p) => typeof p?.src === "string" && p.src.startsWith("data:image/"))
+      .map((p) => ({ ...photoFor({ src: p.src, caption: p.caption ?? "" }), family: true, t: p.t ?? 0 }));
+  } catch {
+    return [];
+  }
+}
+
+/** The newest family photo she has already seen in a frame (its time), so a new one can be shown first. */
+export function familySeenUpTo() {
+  try {
+    return Number(localStorage.getItem(FAMILY_SEEN_KEY)) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function markFamilySeen(t) {
+  try {
+    localStorage.setItem(FAMILY_SEEN_KEY, String(Math.max(t, familySeenUpTo())));
+  } catch {
+    // fine
+  }
+}
+
+/** Keep a photo the family sent: the newest four (older ones make room if the phone runs short). */
+export function keepFamilyPhoto({ src, caption = "" }) {
+  let list = [];
+  try {
+    list = JSON.parse(localStorage.getItem(FAMILY_KEY)) ?? [];
+  } catch {
+    list = [];
+  }
+  if (!Array.isArray(list)) list = [];
+  list = [{ src, caption, t: Date.now() }, ...list].slice(0, 4);
+  while (list.length) {
+    try {
+      localStorage.setItem(FAMILY_KEY, JSON.stringify(list));
+      return true;
+    } catch {
+      list.pop(); // full: let the oldest go
+    }
+  }
+  return false;
+}
+
+/** The photos that actually load, in album order (the family's after the room's, her own prints last). */
 export async function albumPhotos() {
   const extras = (config.photos?.album ?? []).map((entry) => photoFor(entry));
-  const list = [...ROOM_SLOTS.map((s) => photoFor(s)), ...extras, ...GAME_SLOTS.map((s) => photoFor(s)), ...savedPrints()].filter(Boolean);
+  const list = [...ROOM_SLOTS.map((s) => photoFor(s)), ...familyPhotos(), ...extras, ...GAME_SLOTS.map((s) => photoFor(s)), ...savedPrints()].filter(Boolean);
   const checked = await Promise.all(list.map(async (photo) => ((await loads(photo.src)) ? photo : null)));
   return checked.filter(Boolean);
 }

@@ -8,19 +8,22 @@
 //    3. waiting   The present waits for your sign: the big button on the
 //                 family's watch page. Without a watch page she opens it
 //                 herself (and after a while she can anyway, just in case).
-//    4. opening   Drumroll...
-//    5. revealed  It bursts open: config.reveal, the presents marked
+//    4. unwrapping  She unwraps it by hand (js/unwrap.js): the bow, the
+//                 paper, the lid, and then each real present inside, one
+//                 by one (stages ribbon, paper, lid, gifts).
+//    5. revealed  All of it together: config.reveal, the presents marked
 //                 real: true, and how her guess did.
 //  Closing the reveal starts the celebration (snow, banner, certificate).
 //  It's all saved, so a reload carries on where she was.
 // ==========================================================================
 
 import { config } from "./config.js";
-import { isUnwrapped, revealedYear, markRevealed, savedGuess, saveGuess } from "./progress.js";
+import { isUnwrapped, revealedYear, markRevealed, savedGuess, saveGuess, unwrapAllowed, markUnwrapAllowed } from "./progress.js";
 import { liveEvent, setLivePage, onFamilyMessage, onWatchChange, familyWatching } from "./live.js";
 import { sfx, buzz, duckMusic } from "./audio.js";
 import { burst } from "./confetti.js";
 import { photoFor, loads } from "./photos.js";
+import { setupUnwrap } from "./unwrap.js";
 
 const $ = (id) => document.getElementById(id);
 const SELF_OPEN_AFTER = 90 * 1000; // waiting this long for the family's sign, she may open it herself
@@ -47,13 +50,24 @@ export function setupQuestion({ onDone = () => {} } = {}) {
     setLivePage({ question: next, guess: (savedGuess() ?? []).map(wishOf) });
   }
 
+  // unwrapping it, by hand
+  const unwrap = setupUnwrap({
+    dialog,
+    present,
+    setStage,
+    isGuessed: (id) => (savedGuess() ?? []).includes(id),
+    onDone: revealAll,
+  });
+
   // ---------- 1. Start (or carry on after a reload) ----------
 
   function start() {
     if (!allPlayed() || revealedYear()) return;
     if (!dialog.open) dialog.showModal();
     if (savedGuess()) {
-      toWaiting();
+      // the family already gave the sign (she reloaded halfway): unwrap it from the start
+      if (unwrapAllowed()) startUnwrapping();
+      else toWaiting();
       return;
     }
     setStage("intro");
@@ -168,22 +182,29 @@ export function setupQuestion({ onDone = () => {} } = {}) {
     unveil();
   });
 
-  // ---------- 4 and 5. Drumroll, then the reveal ----------
+  // ---------- 4. She unwraps it (js/unwrap.js), 5. then it's all there together ----------
 
-  async function unveil() {
+  function unveil() {
     if (stage !== "waiting") return;
     clearTimeout(selfOpenTimer);
-    setStage("opening");
+    markUnwrapAllowed(); // a reload carries on with the unwrapping
     liveEvent("opening", {});
-    duckMusic(true);
-    sfx("drumroll");
-    buzz([30, 70, 30, 70, 30, 70, 30, 70, 250]);
-    await wait(reducedMotion ? 600 : 2400);
+    startUnwrapping();
+  }
 
+  function startUnwrapping() {
+    clearTimeout(selfOpenTimer);
+    dialog.classList.remove("is-dropping", "is-family");
+    duckMusic(true); // so every rip of the paper is heard
+    unwrap.start(realOnes());
+  }
+
+  function revealAll() {
     markRevealed();
     render();
     tagText("!");
     setStage("revealed");
+    present.setAttribute("aria-label", "Het grote cadeau");
     sfx("fanfare");
     sfx("bells", 0.4);
     buzz([60, 40, 120]);
@@ -191,7 +212,7 @@ export function setupQuestion({ onDone = () => {} } = {}) {
     burst(box.left + box.width / 2, box.top + box.height / 3, 220, dialog);
     setTimeout(() => duckMusic(false), 2500);
     const guess = savedGuess() ?? [];
-    liveEvent("unveil", { real: realOnes().map((p) => p.wish), guess: guess.map(wishOf), score: scoreText(guess) });
+    liveEvent("unveil", { real: realOnes().map((p) => p.wish || p.title), guess: guess.map(wishOf), score: scoreText(guess) });
     if (matchMedia("(pointer: fine)").matches) $("unveil-close").focus({ preventScroll: true });
   }
 
@@ -278,6 +299,7 @@ export function setupQuestion({ onDone = () => {} } = {}) {
       celebrated = true; // the celebration already happened (or is about to)
       render();
       tagText("!");
+      unwrap.showOpened();
       setStage("revealed");
       dialog.classList.remove("is-dropping");
       if (!dialog.open) dialog.showModal();

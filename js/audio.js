@@ -299,6 +299,14 @@ const SFX = {
     }
     noise({ freq: 1500, to: 5000, q: 0.7, attack: 0.02, decay: 0.4, gain: 0.08 });
   },
+  // one piece of wrapping paper ripping off (a shorter, livelier rip)
+  tear() {
+    const crackles = 4 + Math.floor(Math.random() * 3);
+    for (let i = 0; i < crackles; i++) {
+      noise({ t: i * 0.028 + Math.random() * 0.015, freq: 2200 + Math.random() * 3200, q: 2.4, decay: 0.045, gain: 0.18 });
+    }
+    noise({ freq: 1600 + Math.random() * 600, to: 4800, q: 0.7, attack: 0.01, decay: 0.2, gain: 0.07 });
+  },
   chime() {
     [1046.5, 1318.5, 1568, 2093].forEach((f, i) => bell(f, { t: i * 0.085, decay: 1.3, gain: 0.12 }));
   },

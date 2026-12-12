@@ -48,6 +48,7 @@ import { setupRunaways } from "./runaways.js";
 import { setupFinale } from "./finale.js";
 import { doorNeeded, showDoor } from "./door.js";
 import { flightWanted, showFlight, welcomeWord } from "./flight.js";
+import { gateNeeded, showGate } from "./gate.js";
 import { wireHugButtons } from "./cheers.js";
 import { setupQuestion } from "./question.js";
 import { setupWishlist } from "./wishlist.js";
@@ -55,6 +56,7 @@ import { setupCompanion } from "./companion.js";
 import { setupHints } from "./hints.js";
 import { camera } from "./camera.js";
 import { leaveTo } from "./transition.js";
+import { warmUp } from "./warmup.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const PULL_MAX = 90;   // how far a present stretches while pulled (room units)
@@ -358,6 +360,7 @@ async function popOut(gift) {
   ignoreClicksUntil = performance.now() + 900;
   markFound(gift.present.id);
   liveEvent("found", { id: gift.present.id, title: gift.present.title, spot: gift.spot.label });
+  warmUp(gift.present.game, { delay: 1500 }); // she'll probably tap it next: get its game ready
 
   gift.zone.remove();
   gift.el.dataset.state = "popping";
@@ -434,19 +437,31 @@ function bubble(gift, text) {
   bubbleAt(anchor, text);
 }
 
-/** A speech bubble above any element in the room. */
+/**
+ * A speech bubble above any element in the room, its tail pointing right at it.
+ * Something with a face (Kaneel) speaks from its head: mark that part with
+ * data-bubble-anchor. Near the edge of the screen the bubble moves inwards to
+ * stay readable, and its tail moves the other way, so it still points at the
+ * speaker.
+ */
 function bubbleAt(anchor, text) {
   hideBubble();
-  const box = anchor.getBoundingClientRect();
+  const target = anchor.querySelector?.("[data-bubble-anchor]") ?? anchor;
+  const box = target.getBoundingClientRect();
   const roomBox = room.getBoundingClientRect();
   const x = box.left - roomBox.left + room.scrollLeft + box.width / 2;
   const el = document.createElement("div");
   el.className = "room-bubble";
   el.setAttribute("role", "status");
   el.textContent = text;
-  el.style.left = `${Math.min(Math.max(x, room.scrollLeft + 120), room.scrollLeft + room.clientWidth - 120)}px`;
   el.style.top = `${Math.max(box.top - roomBox.top, 110)}px`;
   room.append(el);
+  const half = el.offsetWidth / 2;
+  const margin = 8;
+  const left = Math.min(Math.max(x, room.scrollLeft + half + margin), room.scrollLeft + room.clientWidth - half - margin);
+  const reach = Math.max(0, half - 18); // the tail stays clear of the rounded corners
+  el.style.left = `${left.toFixed(1)}px`;
+  el.style.setProperty("--tail-dx", `${Math.max(-reach, Math.min(reach, x - left)).toFixed(1)}px`);
   bubbleEl = el;
   bubbleTimer = setTimeout(hideBubble, 2800);
 }
@@ -515,8 +530,76 @@ function showSwipeHint() {
   }
   if (canPan() && !swiped) {
     scrollStart = room.scrollLeft;
+    placeSwipeHint();
     swipeHint.classList.remove("is-hidden");
+    // it's a nudge, not a sign: it goes after a while even if she doesn't swipe
+    clearTimeout(swipeHintTimer);
+    swipeHintTimer = setTimeout(() => hideSwipeHint(false), 8000);
   }
+}
+
+// Fingers are bigger than some things in the room when the room is small on screen
+// (a phone held sideways): the small ones get an invisible margin, so they're as easy
+// to hit as a button (44 px). Measured again when the screen turns.
+let padTimer = null;
+function padTapTargets() {
+  const MIN = 44;
+  for (const el of scene.querySelectorAll("g.r-tappable")) {
+    el.querySelector(":scope > .r-hit")?.remove();
+    let box;
+    let scale;
+    try {
+      box = el.getBBox();
+      scale = el.getScreenCTM()?.a;
+    } catch {
+      continue;
+    }
+    if (!box.width || !scale) continue;
+    const want = MIN / scale; // in the element's own units
+    const extraW = Math.max(0, want - box.width) / 2;
+    const extraH = Math.max(0, want - box.height) / 2;
+    if (extraW < 0.5 && extraH < 0.5) continue;
+    const hit = document.createElementNS(NS, "rect");
+    hit.setAttribute("class", "r-hit");
+    hit.setAttribute("x", (box.x - extraW).toFixed(1));
+    hit.setAttribute("y", (box.y - extraH).toFixed(1));
+    hit.setAttribute("width", (box.width + 2 * extraW).toFixed(1));
+    hit.setAttribute("height", (box.height + 2 * extraH).toFixed(1));
+    hit.setAttribute("fill", "transparent");
+    hit.setAttribute("pointer-events", "all");
+    el.prepend(hit);
+  }
+  // the runaway cookies' hit circles, and the hidden presents' handles
+  for (const hit of scene.querySelectorAll(".runaway-hit")) {
+    const scale = hit.getScreenCTM?.()?.a;
+    hit.dataset.r ??= hit.getAttribute("r");
+    if (scale) hit.setAttribute("r", Math.max(Number(hit.dataset.r), MIN / 2 / scale).toFixed(1));
+  }
+  for (const gift of gifts.values()) {
+    const scale = gift.zone.getScreenCTM?.()?.a;
+    if (!scale) continue;
+    const { x, y, w, h } = gift.spot.zone;
+    const extraW = Math.max(0, MIN / scale - w) / 2;
+    const extraH = Math.max(0, MIN / scale - h) / 2;
+    gift.zone.setAttribute("x", (x - extraW).toFixed(1));
+    gift.zone.setAttribute("y", (y - extraH).toFixed(1));
+    gift.zone.setAttribute("width", (w + 2 * extraW).toFixed(1));
+    gift.zone.setAttribute("height", (h + 2 * extraH).toFixed(1));
+  }
+}
+
+// Never on top of a present (one on the floor, or one peeking out of its hiding spot):
+// then it sits just above it
+let swipeHintTimer = null;
+function placeSwipeHint() {
+  swipeHint.style.bottom = "";
+  const hint = swipeHint.getBoundingClientRect();
+  const boxes = [...gifts.values()]
+    .map((gift) => (gift.zone.isConnected ? gift.zone : gift.el).getBoundingClientRect())
+    .filter((r) => r.width && r.right > hint.left - 8 && r.left < hint.right + 8 && r.bottom > hint.top - 8 && r.top < hint.bottom + 8);
+  if (!boxes.length) return;
+  const top = Math.min(...boxes.map((r) => r.top));
+  swipeHint.style.bottom = `${Math.round(innerHeight - top + 10)}px`;
 }
 
 function hideSwipeHint(remember) {
@@ -725,6 +808,11 @@ camera.onChange((focused) => {
 });
 wireHugButtons(document);
 restoreScroll();
+padTapTargets();
+addEventListener("resize", () => {
+  clearTimeout(padTimer);
+  padTimer = setTimeout(padTapTargets, 250);
+});
 startLive({ page: "de woonkamer", kind: "hub" });
 // back from a close look at something: the family's watch page says she's looking around again
 camera.onChange((focused) => {
@@ -755,6 +843,13 @@ if (justUnwrapped) {
   else showDoor(settleIn);
 } else {
   settleIn();
+}
+// she only starts once the family is watching (js/gate.js; ?start skips it)
+if (gateNeeded()) showGate();
+
+// presents she has found but not played yet: get their games ready in the background
+for (const gift of gifts.values()) {
+  if (gift.state === "found" && presentState(gift.present.id) === "ready") warmUp(gift.present.game, { delay: 5000 });
 }
 
 if (dev) {

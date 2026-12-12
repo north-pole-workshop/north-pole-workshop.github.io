@@ -8,6 +8,7 @@
 
 import { onFamilyMessage, onWatchChange, liveEvent } from "./live.js";
 import { sfx, buzz } from "./audio.js";
+import { keepFamilyPhoto } from "./photos.js";
 
 // Only these come through, whatever is sent
 const REACTIONS = ["❤️", "👏", "😂", "🎉", "😮", "🎄", "⭐"];
@@ -67,6 +68,41 @@ function showMessage(text) {
   }, 4800);
 }
 
+// A photo from the family (taken with the laptop's camera on the watch page):
+// it drops in like a polaroid for a few seconds, never in her way (taps go
+// straight through), and it's kept for the photo frames in the living room.
+let photoTimer = null;
+
+function showPhoto({ src, caption }) {
+  const root = ensureLayer();
+  root.querySelector(".cheer-photo")?.remove();
+  const card = document.createElement("figure");
+  card.className = "cheer-photo";
+  card.setAttribute("role", "status");
+  const kicker = document.createElement("small");
+  kicker.textContent = "De familie stuurt een foto!";
+  const img = document.createElement("img");
+  img.alt = "Een foto van de familie";
+  img.src = src;
+  const words = document.createElement("figcaption");
+  words.textContent = caption;
+  const kept = keepFamilyPhoto({ src, caption });
+  const where = document.createElement("span");
+  where.className = "cheer-photo__kept";
+  where.textContent = kept ? "Hij hangt nu ook in je fotolijstjes" : "";
+  card.append(kicker, img, words, where);
+  root.append(card);
+  sfx("shutter");
+  setTimeout(() => sfx("chime"), 300);
+  buzz([20, 60, 20]);
+  liveEvent("family-photo", { kept });
+  clearTimeout(photoTimer);
+  photoTimer = setTimeout(() => {
+    card.classList.add("is-leaving");
+    setTimeout(() => card.remove(), 600);
+  }, document.body.classList.contains("game-page") ? 6000 : 8000); // a bit shorter in the middle of a game
+}
+
 onFamilyMessage((kind, text) => {
   if (kind === "react") {
     floatEmoji(text);
@@ -75,6 +111,8 @@ onFamilyMessage((kind, text) => {
     showMessage(text);
     sfx("blip");
     buzz(20);
+  } else if (kind === "photo") {
+    showPhoto(text);
   }
 });
 

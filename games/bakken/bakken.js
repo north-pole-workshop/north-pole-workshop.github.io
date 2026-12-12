@@ -3,7 +3,8 @@
 //
 //    1. mix.js       deeg maken (ingredients into the bowl, stir)
 //    2. roll.js      rollen en steken (rolling pin, cookie cutters)
-//    3. bake.js      bakken (oven timing, the spatula and cooling rack)
+//    3. bake.js      bakken (tap each cookie out when it's golden; the full
+//                    version then has the spatula and the cooling rack)
 //    4. decorate.js  versieren (icing, candy, sprinkles, the platter)
 //
 //  Each step's drawing is a <template> in index.html. Between steps a ribbon
@@ -11,6 +12,8 @@
 //  the present. If she leaves
 //  halfway (or the page reloads), she carries on at the step she was at.
 //
+//  The first time it's a little shorter (no cooling rack); "Nog een keer
+//  spelen" plays the full version (see game.full in js/game-kit.js).
 //  Dev mode: ?dev&step=3 starts at step 3 (handy while tuning a step).
 // ==========================================================================
 
@@ -54,7 +57,7 @@ async function run() {
     const step = STEPS[at];
     showStep(step, at);
     liveEvent("step", { n: at + 1, total: STEPS.length, name: step.name });
-    last = await step.play({ chef, meter });
+    last = await step.play({ chef, meter, full: game.full });
     stars[at] = last.stars;
     save(at + 1, stars);
     sfx("sparkle");

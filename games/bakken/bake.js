@@ -1,142 +1,203 @@
-// Step 3, bakken: watch the oven and take each tray out when the needle is in
-// the golden zone, then move the cookies to the cooling rack with the wooden spatula.
+// Step 3, bakken. The oven bakes unevenly: each of the six cookies turns
+// golden brown in its own time, and she taps it out right then, before it
+// gets too dark (a twinkle shows when one is ready). The full version (when
+// she plays the game again) then has her move them to the cooling rack with
+// the wooden spatula.
+//
+// The browning itself is a CSS animation per cookie (times set below), so
+// nothing is redrawn every frame, and the family's watch page shows it just
+// as smoothly.
 
 import {
   track, glide, flash, clamp, sleep,
-  cookieMarkup, spatulaMarkup, savedCookieShapes, SPARKLE, NS,
+  cookieMarkup, spatulaMarkup, savedCookieShapes, SPARKLE, PUFF, NS,
   sfx, buzz,
 } from "../kitchen/kitchen.js";
+import { liveEvent } from "../../js/live.js";
 
 export const name = "Bakken";
 
-const GOLDEN = [0.55, 0.75];          // the golden zone on the gauge
-const SPEEDS = [1 / 6.5, 1 / 4.8];    // tray 1 bakes slower than tray 2
+const START = 0.3;             // how done a cookie is when it goes in: pale
+const GOLDEN = [0.55, 0.78];   // golden brown: take it out now
+const BURNT = 1;               // and this is too far
+const GOLD_FULL = 0.62;        // (the golden colour is complete here)
+const DARK_FROM = 0.74;        // (and the dark colour starts here)
 
-// Six cookies on the tray, seen from the front (squashed a little for depth)
-const TRAY = [[228, 410, 0.44], [300, 410, 0.44], [372, 410, 0.44], [214, 440, 0.5], [300, 440, 0.5], [386, 440, 0.5]];
+// three cookies on each shelf, in oven coordinates (the last number is the size)
+const OVEN = [[214, 300, 0.68], [300, 300, 0.68], [386, 300, 0.68], [214, 404, 0.72], [300, 404, 0.72], [386, 404, 0.72]];
+// where they land on the counter, left to right
+const LANDING = [86, 171, 257, 343, 429, 514].map((x) => [x, 602]);
+const LOOK = {
+  golden: { fill: "#c47c3c", edge: "#7a4318" },
+  dark: { fill: "#93552a", edge: "#5a3014" },
+  burnt: { fill: "#4f2a12", edge: "#2a160a" },
+};
 
-// The cooling rack: where the cookies start (on the tray) and where they go
+// The cooling rack (full version): where the cookies start (on the tray) and where they go
 const SPOTS = [[95, 190], [225, 190], [95, 330], [225, 330], [95, 470], [225, 470]];
 const SLOTS = [[377, 190], [509, 190], [377, 330], [509, 330], [377, 470], [509, 470]];
 
-/** Play the step. Resolves with { heading, stars, detail } once all six cookies are cooling. */
-export function play({ chef, meter }) {
+/** Play the step. Resolves with { heading, stars, detail } once the cookies are out (and cooling). */
+export function play({ chef, meter, full = false }) {
   return new Promise((resolve) => {
     const stage = document.getElementById("stage");
     const ovenScene = document.getElementById("oven-scene");
     const rackScene = document.getElementById("rack-scene");
     const ovenCookies = document.getElementById("oven-cookies");
-    const needle = document.getElementById("needle");
-    const takeOut = document.getElementById("take-out");
-    const controls = document.getElementById("controls");
-
+    const landing = document.getElementById("landing");
     const shapes = savedCookieShapes();
+    const share = full ? 0.6 : 1; // the oven's part of the meter
 
-    let round = 0;
-    let doneness = 0;
-    let running = false;
-    let lastTime = 0;
-    let lastTick = 0;
-    let tries = 0;
-    let misses = 0;
-    const accuracy = [];
+    // ---------- the counter ----------
+    landing.innerHTML = LANDING.map(([x, y]) => `<circle class="landing-spot" cx="${x}" cy="${y}" r="27"/>`).join("");
 
-    // ---------- The oven ----------
+    // ---------- six cookies, each with its own pace ----------
+    // They start one after another (in a random order), so there's always one
+    // coming up, and hardly ever two at exactly the same moment.
+    const now = performance.now();
+    const order = shuffle([0, 1, 2, 3, 4, 5]);
+    const cookies = OVEN.map(([x, y, size], i) => {
+      const k = order.indexOf(i);
+      const speed = 0.17 + Math.random() * 0.05;                       // doneness per second
+      const start = now + (0.5 + k * 0.78 + Math.random() * 0.22) * 1000; // when it starts to brown
+      return { i, x, y, size, shape: shapes[i], speed, start, out: false, result: null, el: null };
+    });
 
-    ovenCookies.innerHTML = TRAY.map(([x, y, s], i) =>
-      `<g transform="translate(${x} ${y}) scale(${s} ${(s * 0.62).toFixed(3)})">${cookieMarkup(shapes[i], { layers: true })}</g>`).join("");
+    const at = (cookie, t = performance.now()) => START + cookie.speed * Math.max(0, (t - cookie.start) / 1000);
+    const secondsUntil = (cookie, doneness) => ((cookie.start - performance.now()) / 1000) + (doneness - START) / cookie.speed;
 
-    controls.hidden = false;
-    chef.say("De oven in! Tik op „Haal ze eruit!” als de naald in het goudbruine vak staat.", "wow");
+    ovenCookies.replaceChildren(...cookies.map((cookie) => {
+      const g = document.createElementNS(NS, "g");
+      g.setAttribute("class", "oven-cookie");
+      g.dataset.i = String(cookie.i);
+      g.setAttribute("transform", `translate(${cookie.x} ${cookie.y})`);
+      // (the animated parts are wrapped, so their animations don't undo the size and place)
+      g.innerHTML = `
+        <rect class="oven-cookie__hit" x="-42" y="-54" width="84" height="94" fill="transparent"/>
+        <g class="oven-cookie__wiggle"><g transform="scale(${cookie.size} ${(cookie.size * 0.78).toFixed(3)})">${cookieMarkup(cookie.shape, { layers: true })}</g></g>
+        <g transform="translate(22 -28)"><g class="oven-cookie__glint"><path d="M 0 -13 Q 1.5 -1.5 13 0 Q 1.5 1.5 0 13 Q -1.5 1.5 -13 0 Q -1.5 -1.5 0 -13 Z" fill="#fff7d6"/></g></g>`;
+      // the timings of its browning, its twinkle while it's golden, and its darkening
+      const t = (doneness) => `${secondsUntil(cookie, doneness).toFixed(2)}s`;
+      g.style.setProperty("--g-delay", t(START));
+      g.style.setProperty("--g-dur", `${((GOLD_FULL - START) / cookie.speed).toFixed(2)}s`);
+      g.style.setProperty("--r-delay", t(GOLDEN[0]));
+      g.style.setProperty("--r-dur", `${((GOLDEN[1] - GOLDEN[0]) / cookie.speed).toFixed(2)}s`);
+      g.style.setProperty("--b-delay", t(DARK_FROM));
+      g.style.setProperty("--b-dur", `${((BURNT - DARK_FROM) / cookie.speed).toFixed(2)}s`);
+      cookie.el = g;
+      return g;
+    }));
 
-    function startRound() {
-      doneness = 0;
-      running = true;
-      lastTime = performance.now();
-      ovenScene.classList.remove("oven-off");
-      drawOven();
-      takeOut.disabled = false;
-      requestAnimationFrame(tick);
-    }
+    ovenScene.classList.remove("oven-off");
+    chef.say("Deze oven bakt een beetje scheef! Tik elk koekje eruit zodra het goudbruin is.", "wow");
+    liveEvent("bake-oven", {});
 
-    function tick(now) {
-      if (!running) return;
-      const dt = Math.min(0.1, (now - lastTime) / 1000);
-      lastTime = now;
-      // the heat wobbles a little, so it's not too predictable
-      doneness += dt * SPEEDS[round] * (1 + 0.3 * Math.sin(now / 280));
-      // the oven timer ticks
-      if (now - lastTick > 500) {
-        lastTick = now;
+    // a music-box note as each one turns golden (it twinkles too), and a burnt one comes out by itself
+    const timers = [];
+    cookies.forEach((cookie, k) => {
+      timers.push(setTimeout(() => !cookie.out && sfx("note", 2 + (k % 5)), secondsUntil(cookie, GOLDEN[0]) * 1000));
+      timers.push(setTimeout(() => !cookie.out && takeOut(cookie, { auto: true }), (secondsUntil(cookie, BURNT) + 0.45) * 1000));
+    });
+    // the oven timer ticks
+    const ticker = setInterval(() => sfx("tick"), 600);
+
+    if (window.__BAKE_TEST || new URLSearchParams(location.search).has("dev")) window.__bake = { cookies, at }; // for testing
+
+    let landed = 0;
+    let earlyTold = 0;
+    const counts = { golden: 0, dark: 0, burnt: 0 };
+
+    function takeOut(cookie, { auto = false } = {}) {
+      if (cookie.out) return;
+      const d = at(cookie);
+      if (!auto && d < GOLDEN[0]) {
+        // not yet: it wiggles, and Kaneel says so (not every time)
+        cookie.el.classList.remove("is-early");
+        void cookie.el.getBoundingClientRect();
+        cookie.el.classList.add("is-early");
         sfx("tick");
-      }
-      drawOven();
-      if (doneness >= 1) {
-        burnt();
+        if (earlyTold < 3) {
+          earlyTold += 1;
+          chef.say(d < 0.42 ? "Die is nog bleek! Wacht tot hij goudbruin is." : "Bijna... nog heel even!", "oops");
+        }
         return;
       }
-      requestAnimationFrame(tick);
-    }
+      cookie.out = true;
+      const result = d <= GOLDEN[1] ? "golden" : d < BURNT ? "dark" : "burnt";
+      cookie.result = result;
+      counts[result] += 1;
+      // keep the colour it has right now
+      const g = clamp((Math.min(d, GOLD_FULL) - 0.2) / 0.42);
+      const b = clamp((d - DARK_FROM) / (BURNT - DARK_FROM));
+      cookie.el.style.setProperty("--gold", g.toFixed(3));
+      cookie.el.style.setProperty("--burn", b.toFixed(3));
+      cookie.el.classList.add("is-out");
 
-    function drawOven() {
-      needle.setAttribute("transform", `translate(${(-220 + 440 * clamp(doneness)).toFixed(1)} 0)`);
-      ovenCookies.style.setProperty("--gold", clamp((doneness - 0.2) / 0.42).toFixed(3));
-      ovenCookies.style.setProperty("--burn", clamp((doneness - 0.74) / 0.26).toFixed(3));
-    }
-
-    async function tryTakeOut() {
-      if (!running) return;
-      tries += 1;
-      if (doneness < GOLDEN[0]) {
-        misses += 1;
-        chef.say(doneness < 0.35 ? "Nog rauw! Geef ze nog wat langer." : "Nog niet, ze zijn nog bleek!", "oops");
-        return;
-      }
-      if (doneness > GOLDEN[1]) {
-        burnt();
-        return;
-      }
-      // golden!
-      sfx("ding");
-      buzz([20, 30, 20]);
-      running = false;
-      takeOut.disabled = true;
-      accuracy.push(Math.abs(doneness - (GOLDEN[0] + GOLDEN[1]) / 2));
-      ovenScene.classList.add("oven-off");
-      ovenCookies.classList.remove("cookies-hop");
-      void ovenCookies.getBoundingClientRect();
-      ovenCookies.classList.add("cookies-hop");
-      for (const [x, y] of [[230, 380], [370, 370], [300, 330]]) flash(stage, SPARKLE, x, y);
-      round += 1;
-      meter(round / 2 * 0.6);
-
-      if (round < SPEEDS.length) {
-        chef.say("Goudbruin! Hier komt bakplaat twee... deze keer iets heter!", "happy");
-        await sleep(1800);
-        startRound();
+      if (result === "golden") {
+        sfx("ding");
+        buzz([15, 25, 15]);
+        flash(stage, SPARKLE, cookie.x + 18, cookie.y - 30, 700);
+        chef.say(pick(["Goudbruin!", "Perfect!", "Precies goed!", "Mmm, goudbruin!"]), "happy");
+      } else if (result === "dark") {
+        sfx("pop");
+        buzz(15);
+        chef.say("Net iets te donker... maar nog steeds lekker!", "neutral");
       } else {
-        chef.say("Goudbruin! Allebei de bakplaten zijn klaar.", "happy");
-        await sleep(1500);
-        startCooling();
+        sfx("sad");
+        flash(stage, PUFF, cookie.x, cookie.y - 24, 800);
+        chef.say(auto ? "Oei, die is verbrand! Die eet ik straks wel op." : "Oei, verbrand! Die is voor mij.", "oops");
       }
+      liveEvent("bake-cookie", { result, n: landed + 1, of: cookies.length });
+
+      // out of the oven, onto the counter (in front of everything on its way)
+      const [lx, ly] = LANDING[landed];
+      landed += 1;
+      meter((landed / cookies.length) * share);
+      landing.append(cookie.el);
+      glide(cookie.el, { x: cookie.x, y: cookie.y, s: 1 }, { x: lx, y: ly - 6, s: 0.46 / cookie.size }, 480, 70).then(() => sfx("land"));
+      if (landed === cookies.length) setTimeout(ovenDone, 750);
     }
 
-    async function burnt() {
-      sfx("sad");
-      running = false;
-      takeOut.disabled = true;
-      misses += 1;
-      chef.say("Oeps, iets te donker! Hier is een nieuwe bakplaat.", "oops");
-      await sleep(1600);
-      chef.say(`Bakplaat ${round + 1}: wacht op het goudbruine vak!`, "neutral");
-      startRound();
+    // a tap on a cookie (or near one: the nearest still in the oven)
+    const onDown = (event) => {
+      if (event.button > 0) return;
+      const el = event.target.closest?.(".oven-cookie");
+      const cookie = el ? cookies[Number(el.dataset.i)] : null;
+      if (cookie && !cookie.out) {
+        event.preventDefault();
+        takeOut(cookie);
+      }
+    };
+    ovenCookies.addEventListener("pointerdown", onDown);
+
+    // the keyboard: Space or Enter takes out the one that's furthest along
+    const onKey = (event) => {
+      if (event.key !== " " && event.key !== "Enter") return;
+      if (event.target.closest?.("button, a, input")) return;
+      const inOven = cookies.filter((c) => !c.out);
+      if (!inOven.length) return;
+      event.preventDefault();
+      takeOut(inOven.reduce((best, c) => (at(c) > at(best) ? c : best)));
+    };
+    addEventListener("keydown", onKey);
+
+    async function ovenDone() {
+      clearInterval(ticker);
+      timers.forEach(clearTimeout);
+      ovenCookies.removeEventListener("pointerdown", onDown);
+      removeEventListener("keydown", onKey);
+      ovenScene.classList.add("oven-off");
+      const golden = counts.golden;
+      chef.say(
+        golden === 6 ? "Allemaal goudbruin! Jij bent een echte bakker." : golden >= 4 ? "Bijna allemaal goudbruin. Heerlijk!" : "Ze zijn eruit! En ze ruiken heerlijk.",
+        golden >= 4 ? "happy" : "neutral",
+      );
+      await sleep(1700);
+      if (full) startCooling();
+      else finish();
     }
 
-    takeOut.onclick = tryTakeOut;
-    // tapping the oven works too
-    track(stage, ovenScene, { onTap: () => tryTakeOut(), onEnd: () => tryTakeOut() });
-
-    // ---------- The cooling rack ----------
+    // ---------- the cooling rack (the full version) ----------
 
     const used = new Set();
     let moved = 0;
@@ -152,11 +213,13 @@ export function play({ chef, meter }) {
       document.getElementById("spatula").innerHTML = spatulaMarkup();
 
       const tray = document.getElementById("tray-cookies");
-      SPOTS.forEach(([x, y], i) => {
+      // each one looking the way it came out of the oven
+      cookies.forEach((cookie, k) => {
+        const [x, y] = SPOTS[k];
         const el = document.createElementNS(NS, "g");
         el.setAttribute("class", "bake-cookie");
         el.setAttribute("transform", `translate(${x} ${y})`);
-        el.innerHTML = cookieMarkup(shapes[i], { fill: "#c47c3c", edge: "#7a4318" });
+        el.innerHTML = cookieMarkup(cookie.shape, LOOK[cookie.result ?? "golden"]);
         tray.append(el);
         makeMovable(el, { x, y });
       });
@@ -183,7 +246,7 @@ export function play({ chef, meter }) {
         moved += 1;
         meter(0.6 + (moved / 6) * 0.4);
         if (moved < 6) chef.say(["Voorzichtig, ze zijn heet!", "Rustig aan, goed zo.", "Heerlijk!"][moved % 3] + ` Nog ${6 - moved} te gaan.`, "happy");
-        else done();
+        else finish();
       };
 
       track(stage, el, {
@@ -200,12 +263,12 @@ export function play({ chef, meter }) {
           carry(p.x - offset.x, p.y - offset.y);
         },
         async onEnd(p) {
-          const at = { x: p.x - offset.x, y: p.y - offset.y };
-          if (at.x > 305) {
-            dropOnRack(at);
+          const spot = { x: p.x - offset.x, y: p.y - offset.y };
+          if (spot.x > 305) {
+            dropOnRack(spot);
           } else {
             spatula.setAttribute("opacity", "0");
-            await glide(el, { ...at, s: 1.06 }, home, 250);
+            await glide(el, { ...spot, s: 1.06 }, home, 250);
             chef.say("Schuif hem naar het afkoelrooster!", "neutral");
           }
         },
@@ -221,22 +284,33 @@ export function play({ chef, meter }) {
       ovenScene.style.display = "none";
       rackScene.style.display = "";
       rackScene.classList.add("scene-in");
-      controls.hidden = true;
       chef.say("Schuif nu elk koekje met de spatel naar het afkoelrooster.", "wow");
     }
 
-    function done() {
-      const firstTry = misses === 0;
-      const close = accuracy.every((a) => a < 0.06);
-      const stars = firstTry && close ? 3 : misses <= 1 ? 2 : 1;
-      chef.say("Ze koelen lekker af. Wat ruiken ze heerlijk!", "happy");
+    // ---------- done ----------
+
+    function finish() {
+      const golden = counts.golden;
+      const stars = golden === 6 ? 3 : golden >= 4 ? 2 : 1;
+      if (full) chef.say("Ze koelen lekker af. Wat ruiken ze heerlijk!", "happy");
       resolve({
-        heading: "Goudbruin!",
+        heading: golden === 6 ? "Goudbruin!" : "Gebakken!",
         stars,
-        detail: firstTry ? "Allebei de bakplaten in één keer perfect." : `Perfect gebakken in ${tries} pogingen.`,
+        detail: golden === 6 ? "Alle zes de koekjes precies goudbruin." : `${golden} van de 6 koekjes precies goudbruin.`,
       });
     }
-
-    startRound();
   });
+}
+
+function shuffle(list) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function pick(list) {
+  return list[Math.floor(Math.random() * list.length)];
 }

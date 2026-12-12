@@ -109,6 +109,17 @@ export function markRevealed() {
   saveProgress(progress);
 }
 
+/** The family gave the sign: she may unwrap the big present (kept, so a reload carries on). */
+export function unwrapAllowed() {
+  return Boolean(loadProgress().unwrapGo);
+}
+
+export function markUnwrapAllowed() {
+  const progress = loadProgress();
+  progress.unwrapGo = true;
+  saveProgress(progress);
+}
+
 /** Her guess before the reveal: the ids of the presents she thinks are real (null: no guess yet). */
 export function savedGuess() {
   const guess = loadProgress().guess;
@@ -135,13 +146,27 @@ export function markFinale() {
 /** Dev mode: forget the ending (guess, reveal, celebration, secret), keep the games. */
 export function resetEnding() {
   const progress = loadProgress();
-  for (const key of ["guess", "revealed", "finale", "secretSeen"]) delete progress[key];
+  for (const key of ["guess", "unwrapGo", "revealed", "finale", "secretSeen"]) delete progress[key];
   saveProgress(progress);
 }
+
+// What else she leaves on this device: games halfway, her cookies' shapes, her
+// prints, the family's photos and "she has flown before". ?reset clears it all.
+const PLAY_KEYS = [
+  "secret-santa-bakken",
+  "secret-santa-cookies",
+  "secret-santa-dobbelen",
+  "secret-santa-foto",
+  "secret-santa-prints",
+  "secret-santa-family-photos",
+  "secret-santa-family-seen",
+  "secret-santa-flown",
+];
 
 export function resetProgress() {
   try {
     localStorage.removeItem(STORAGE_KEY);
+    for (const key of PLAY_KEYS) localStorage.removeItem(key);
   } catch {
     // nothing to clear
   }

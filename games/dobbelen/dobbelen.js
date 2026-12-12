@@ -7,6 +7,9 @@
 //    2. Pienter       two rounds, the silver tray, chain reactions (pienter.js)
 //  then the present is won.
 //
+//  The first time it's a shorter evening: two missions on the card and one
+//  round of Pienter. "Nog een keer spelen" plays the full one (game.full).
+//
 //  After round 1 her result is saved, so a reload carries on with round 2.
 //  Dev mode: ?dev&step=2 starts at round 2; ?dev&seed=7 makes the dice
 //  repeatable; window.dobbelDev has handles for testing.
@@ -145,7 +148,7 @@ function stat(text) {
 
 const state = {};
 const dev = {};
-const ctx = { tray, say, talk, stat, random, buttons, waitThrow, dev, state, fit };
+const ctx = { tray, say, talk, stat, random, buttons, waitThrow, dev, state, fit, full: game.full };
 
 if (game.isDev) {
   // for tests: dobbelDev.worp = [[...6 values], ...] queues throws; dobbelDev.pienter = { y: [3, 5], ... } queues dice
@@ -346,7 +349,7 @@ async function wipeBoard() {
 /** Turn the board over: the clean side goes down, Pienter comes up. */
 async function flipBoard() {
   const card = $("tableau-card");
-  $("face-pienter").innerHTML = pienterMarkup();
+  $("face-pienter").innerHTML = pienterMarkup(game.full ? undefined : 1);
   card.classList.add("is-flipping-out");
   $("bak").classList.add("is-swapping"); // the round 1 dice go, round 2's come
   sfx("swish");
@@ -406,7 +409,7 @@ async function run() {
     document.body.dataset.phase = "play";
     $("face-worp").hidden = true;
     $("face-pienter").hidden = false;
-    $("face-pienter").innerHTML = pienterMarkup();
+    $("face-pienter").innerHTML = pienterMarkup(game.full ? undefined : 1);
     say("Welkom terug! We gaan verder met Pienter.", "happy");
     await sleep(1800);
   }

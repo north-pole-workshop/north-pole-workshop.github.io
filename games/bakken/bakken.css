@@ -5,7 +5,6 @@
 
 /* Steps with buttons under the stage leave room for them */
 .kitchen-page[data-scene="roll"] { --chrome: 300px; }
-.kitchen-page[data-scene="bake"] { --chrome: 308px; }
 
 /* A new step's drawing fades in */
 .kitchen-stage.is-entering {
@@ -54,8 +53,31 @@
 .oven-glow { animation: oven-glow 1.6s ease-in-out infinite alternate; }
 @keyframes oven-glow { from { opacity: 0.75; } to { opacity: 1; } }
 .oven-off .oven-glow { animation: none; opacity: 0.15; transition: opacity 400ms ease; }
-.cookies-hop { transform-box: fill-box; transform-origin: 50% 100%; animation: cookies-hop 500ms ease-out; }
-@keyframes cookies-hop { 40% { transform: translateY(-10px); } }
+/* each cookie bakes at its own pace (the times are set per cookie by bake.js), so
+   the browser does the browning: nothing has to be redrawn every frame */
+.oven-cookie { cursor: pointer; }
+.oven-cookie .c-gold { animation: ck-gold var(--g-dur, 1s) linear var(--g-delay, 0s) both; }
+.oven-cookie .c-burn { animation: ck-burn var(--b-dur, 1s) linear var(--b-delay, 0s) both; }
+@keyframes ck-gold { from { opacity: 0.24; } to { opacity: 1; } }
+@keyframes ck-burn { from { opacity: 0; } to { opacity: 1; } }
+/* golden brown right now: a twinkle says "take me out!" */
+.oven-cookie__glint { opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; animation: ck-glint var(--r-dur, 1s) ease-in-out var(--r-delay, 0s) both; pointer-events: none; }
+@keyframes ck-glint {
+  0% { opacity: 0; transform: scale(0.3); }
+  18%, 82% { opacity: 1; transform: scale(1) rotate(25deg); }
+  100% { opacity: 0; transform: scale(0.3) rotate(45deg); }
+}
+/* out of the oven: the colour stays as it was the moment she took it out */
+.oven-cookie.is-out .c-gold,
+.oven-cookie.is-out .c-burn,
+.oven-cookie.is-out .oven-cookie__glint { animation: none; }
+.oven-cookie.is-out .oven-cookie__glint { opacity: 0; }
+.oven-cookie.is-out { cursor: default; pointer-events: none; }
+.oven-cookie.is-early .oven-cookie__wiggle { transform-box: fill-box; transform-origin: 50% 100%; animation: ck-wiggle 360ms ease-in-out; }
+@keyframes ck-wiggle { 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
+.oven-cookie__smoke { pointer-events: none; }
+.landing-spot { fill: none; stroke: #fff; stroke-width: 3; stroke-dasharray: 7 7; opacity: 0.5; }
+.landing-label { font-family: var(--font-display); font-size: 17px; font-weight: 700; fill: #fff; text-anchor: middle; stroke: rgb(40 20 8 / 0.55); stroke-width: 4px; paint-order: stroke; }
 .bake-cookie { cursor: grab; }
 .bake-cookie.is-done { cursor: default; pointer-events: none; }
 .scene-in { animation: scene-in 450ms ease both; }

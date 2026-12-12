@@ -14,12 +14,17 @@
 //    wish    the thing on her wish list the game is about. She sees it on her
 //            list once she has played the game, and picks from these when she
 //            guesses at the end. Write it plainly or keep it vague.
-//    real    true if she actually gets this one. Only shown at the reveal.
+//    real    true if she actually gets this one. Only shown at the reveal:
+//            at the very end she unwraps every real one herself, inside the
+//            big present, in this same wrapping paper.
+//    realPhoto  optional, for a real one: a photo of the actual present
+//            (e.g. "photos/echt-bakken.jpg"), shown when she unwraps it
 //    color   wrapping paper: "cranberry", "frost", "gold", "plum" or "holly"
 //    spot    where it hides in the living room: "couch", "tree", "stocking",
 //            "armchair", "curtain" or "table" (one present per spot, up to 6)
 //    game    folder of the game, or null while you're still making it (the
-//            present then stays stuck: "Wordt nog ingepakt")
+//            present is then left out until it has one; see the bottom of
+//            this file)
 //    hint    the card that comes out of the present after she wins: a teaser,
 //            not the answer. Keep it short: the card goes by itself after
 //            enough time to read it (12 seconds at most), though tapping the
@@ -64,9 +69,25 @@ export const config = {
     // Private name for the connection. Letters, digits and dashes only.
     // It must be unique on PeerJS's free service, so keep it random.
     room: "npw-92c8wtwfm7yp",
-    // Extra relay servers, only if the connection fails on some network
-    // (see the README). null uses the free ones PeerJS provides.
+    // true: she can only start once the watch page is connected and showing
+    // her screen (a waiting screen until then). Add ?start to the address to
+    // play without it, e.g. while you test.
+    requireWatching: true,
+    // The back-up route, used when the direct connection doesn't come up:
+    // free public message brokers (the third one uses port 443, which almost
+    // no network blocks). Everything is encrypted before it leaves her phone
+    // or the laptop. [] switches the back-up route off.
+    relays: [
+      "wss://broker.emqx.io:8084/mqtt",
+      "wss://broker.hivemq.com:8884/mqtt",
+      "wss://mqtt.eclipseprojects.io/mqtt",
+    ],
+    // Extra STUN/TURN servers for the direct route, added to the free ones
+    // built in (see the README). null: just the built-in ones.
     iceServers: null,
+    // Optional: the address that hands out TURN passwords for a free TURN
+    // account (e.g. Open Relay by Metered, see the README), apiKey included.
+    turnCredentialsUrl: null,
   },
 
   // Her photos. Drop image files with these names into the photos/ folder
@@ -101,6 +122,7 @@ export const config = {
       title: "Kerstbakkerij",
       wish: "Houten keukengerei",
       real: true,
+      realPhoto: null, // e.g. "photos/echt-bakken.jpg": shown when she unwraps it at the end
       color: "cranberry",
       spot: "couch",
       game: "games/bakken/",
@@ -156,16 +178,17 @@ export const config = {
   ],
 
   // The big reveal, once every game is played. First she guesses which
-  // things from her list she really gets; then the big present opens and
-  // shows this, plus the presents marked `real: true` above.
+  // things from her list she really gets. Then she unwraps the big present
+  // herself: the bow, the paper, the lid, and inside each present marked
+  // `real: true` above, one by one. After that this shows, with all of them.
   reveal: {
     heading: "Dit krijg je écht!",
-    message: "Schrijf hier wat ze echt krijgt.",
+    message: "Schrijf hier wat ze echt krijgt.", // while it still says "Schrijf hier", she sees no message
     photo: null, // e.g. "photos/onthulling.jpg", a picture of the real present
     video: null, // e.g. "photos/onthulling.mp4", the family showing it
-    // true: you open it with the big button on the family's watch page, so
-    // you pick the moment. If the watch page isn't connected, she can open
-    // it herself. false: she always opens it herself.
+    // true: she may only start unwrapping once you press the big button on
+    // the family's watch page, so you pick the moment. If the watch page
+    // isn't connected, she can start herself. false: she can always start.
     familyButton: true,
   },
 
@@ -176,7 +199,46 @@ export const config = {
   secret: {
     afterReveal: true, // only once the big reveal is done (false: any time)
     heading: "Een geheimpje, alleen voor jou",
-    message: "Schrijf hier je geheime bericht.",
+    message: "Schrijf hier je geheime bericht.", // while it still says "Schrijf hier", there's no envelope
     video: null, // e.g. "photos/message.mp4"
   },
 };
+
+// ---------------------------------------------------------------------------
+// (Nothing to edit below this line.)
+// A present without a game yet (game: null) is left out of the quest
+// altogether: not in the room, not on her wish list, not in the counts or
+// the guess. So the games that are ready make a complete quest, and the
+// ending comes once those are played. With ?dev in the address it shows up
+// anyway, stuck in the room as "Wordt nog ingepakt".
+// ---------------------------------------------------------------------------
+const devMode = (() => {
+  try {
+    const params = new URLSearchParams(location.search);
+    if (params.has("dev")) return params.get("dev") !== "off";
+    return sessionStorage.getItem("secret-santa-dev") === "1";
+  } catch {
+    return false;
+  }
+})();
+if (!devMode) config.presents = config.presents.filter((present) => present.game);
+
+// Example text that's still in place ("Schrijf hier ...") never reaches her
+// screen: it's left out, or a general line takes its place. The watch page
+// lists what's left to fill in, under "Klaar voor kerstavond?".
+config.unfilled = [];
+const isExample = (text) => typeof text === "string" && /^\s*schrijf hier\b/i.test(text);
+if (isExample(config.reveal?.message)) {
+  config.reveal.message = "";
+  config.unfilled.push("reveal.message");
+}
+if (isExample(config.secret?.message)) {
+  config.secret.message = ""; // no envelope behind the frame then (unless there's a video)
+  config.unfilled.push("secret.message");
+}
+for (const present of config.presents) {
+  if (isExample(present.hint?.message)) {
+    present.hint.message = "Zou je het echt krijgen? Of was het alleen een spelletje?";
+    config.unfilled.push(`hint:${present.id}`);
+  }
+}

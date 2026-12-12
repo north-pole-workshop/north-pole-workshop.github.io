@@ -9,6 +9,8 @@
 //  print: "Hallo Mare!".
 //
 //  Stars: fewer wrong taps and a quick pairing is more stars.
+//  The short version (the first time): fewer devices nearby, a quicker list
+//  and a code of three colours instead of four.
 // ==========================================================================
 
 import { config } from "../../js/config.js";
@@ -33,7 +35,7 @@ const OTHERS = [
 ];
 const CODES = ["3K", "7Q", "9X", "5B", "2M", "8T", "4R"];
 
-export async function playPair({ printer, say, talk }) {
+export async function playPair({ printer, say, talk, full = true }) {
   const started = performance.now();
   let mistakes = 0;
   const list = $("bt-list");
@@ -69,10 +71,10 @@ export async function playPair({ printer, say, talk }) {
   say("Hij staat aan! Je telefoon zoekt naar apparaten...");
   const devices = shuffle([
     ...codes.map((code, k) => ({ name: `MiniPrint-${code}`, icon: "printer", mine: k === 0 })),
-    ...shuffle(OTHERS).slice(0, 3),
+    ...shuffle(OTHERS).slice(0, full ? 3 : 2),
   ]);
   for (const device of devices) {
-    await sleep(420);
+    await sleep(full ? 420 : 300);
     list.append(row(device));
     sfx("tick");
   }
@@ -137,9 +139,10 @@ export async function playPair({ printer, say, talk }) {
   codeBox.hidden = false;
   const keys = [...codeBox.querySelectorAll(".code-key")];
   const dots = [...$("bt-dots").children];
-  const code = Array.from({ length: 4 }, () => Math.floor(Math.random() * 4));
+  const code = Array.from({ length: full ? 4 : 3 }, () => Math.floor(Math.random() * 4));
   // no colour three times in a row, that's no fun
   for (let k = 2; k < code.length; k++) if (code[k] === code[k - 1] && code[k] === code[k - 2]) code[k] = (code[k] + 1) % 4;
+  dots.forEach((dot, k) => (dot.hidden = k >= code.length)); // a dot for each colour
 
   const setKeys = (on) => keys.forEach((key) => (key.disabled = !on));
   async function showCode() {
