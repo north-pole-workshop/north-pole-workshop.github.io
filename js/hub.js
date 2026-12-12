@@ -2,11 +2,16 @@
 //  The hub: a living room with the presents hidden around it.
 //
 //  She spots a present peeking out, grabs it and pulls it free. It hops out
-//  into the open with a gift tag; tapping it starts its game. Winning brings
-//  her back here, where the present unwraps... and inside is only a question
-//  mark and a hint. Her wish list (the list button at the top) collects the
-//  hints. Once every game is played, the big question (js/question.js)
-//  reveals what she really gets.
+//  into the open with a gift tag; tapping it opens its game (the screen gets
+//  wrapped in that present's paper on the way). Winning brings her back
+//  here, where the present unwraps... and inside is only a question mark: a
+//  hint card grows out of it, then flies to the wish list taped on the wall
+//  and writes itself there. Once every game is played, the big question
+//  (js/question.js) reveals what she really gets.
+//
+//  No popups to close: Kaneel the cat says what's what in little speech
+//  bubbles (js/companion.js), and tapping things in the room makes the camera
+//  zoom in on them (js/camera.js).
 //
 //  URL extras (handy while building):
 //    ?dev       dev tools on every page (reset, find all, unwrap all, win now)
@@ -27,7 +32,6 @@ import {
   findPresent,
   introSeen,
   markIntroSeen,
-  starsOf,
   secretSeen,
   revealedYear,
   resetEnding,
@@ -46,6 +50,10 @@ import { doorNeeded, showDoor } from "./door.js";
 import { wireHugButtons } from "./cheers.js";
 import { setupQuestion } from "./question.js";
 import { setupWishlist } from "./wishlist.js";
+import { setupCompanion } from "./companion.js";
+import { setupHints } from "./hints.js";
+import { camera } from "./camera.js";
+import { leaveTo } from "./transition.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const PULL_MAX = 90;   // how far a present stretches while pulled (room units)
@@ -59,8 +67,6 @@ const scene = document.getElementById("scene");
 const zoneLayer = document.getElementById("zone-layer");
 const outLayer = document.getElementById("out-layer");
 const heldLayer = document.getElementById("held-layer");
-const reveal = document.getElementById("reveal");
-const intro = document.getElementById("intro");
 const swipeHint = document.getElementById("swipe-hint");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -81,9 +87,7 @@ if (location.search) history.replaceState(null, "", location.pathname);
 
 // ---------- Text from config ----------
 
-document.getElementById("greeting").textContent = `Ho ho ho, ${config.recipientName}!`;
-document.getElementById("reveal-from").textContent = `Van ${config.fromName}`;
-document.getElementById("intro-from").textContent = `Van ${config.fromName}`;
+document.getElementById("greeting").textContent = `Ho\u00a0ho\u00a0ho, ${config.recipientName}!`; // wraps before her name, if at all
 document.getElementById("hud-tools").append(soundButton());
 
 // ==========================================================================
@@ -101,7 +105,7 @@ function stateOf(present) {
 }
 
 function tagStatus(gift) {
-  if (gift.state === "unwrapped") return "Bekijk je hint";
+  if (gift.state === "unwrapped") return "Tik voor je hint";
   const state = presentState(gift.present.id);
   if (state === "wrapping") return "Wordt nog ingepakt";
   if (state === "locked") return "Nog niet";
@@ -205,7 +209,7 @@ function fitTag(gift) {
 
 const LIST_ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="2.5" fill="#f7eedf"/><path d="M8 8h8M8 12h8M8 16h5" stroke="#7e1a2b" stroke-width="2" stroke-linecap="round"/><circle cx="18.5" cy="18.5" r="4.5" fill="#e2a73a"/><path d="M17.2 17.3a1.4 1.4 0 1 1 1.9 1.3c-.5.2-.6.5-.6.9" fill="none" stroke="#2e1e12" stroke-width="1.3" stroke-linecap="round"/><circle cx="18.5" cy="21" r=".75" fill="#2e1e12"/></svg>`;
 
-// The list button in the top bar: how many games she has played; tap for her wish list
+// The list button in the top bar: how many games she has played; tap to read her wish list on the wall
 function updateProgress() {
   const total = config.presents.length;
   const done = config.presents.filter((p) => isUnwrapped(p.id)).length;
@@ -326,18 +330,26 @@ scene.addEventListener("keydown", (event) => {
 
 function activate(gift) {
   if (gift.state === "unwrapped") {
-    openReveal(gift.present);
+    hints.show(gift);
   } else if (gift.state === "found") {
     const state = presentState(gift.present.id);
     if (state === "ready") {
-      sfx("whoosh");
-      setTimeout(() => (location.href = new URL(gift.present.game, location.href).href), 150);
+      play(gift);
     } else {
       jiggle(gift, "is-stuck");
       bubble(gift, state === "wrapping" ? "Wordt nog ingepakt!" : "Nog niet! Eerst een ander cadeau.");
       sfx("stuck");
     }
   }
+}
+
+// Off to its game, wrapped in this present's paper
+function play(gift) {
+  if (!gift.present.game) return;
+  hints.hide();
+  companion.hush();
+  sfx("whoosh");
+  leaveTo(new URL(gift.present.game, location.href).href, { color: gift.present.color, from: gift.box });
 }
 
 async function popOut(gift) {
@@ -358,6 +370,11 @@ async function popOut(gift) {
   sfx("land");
   burstFrom(gift.box, 45);
   keepInView(gift);
+  markIntroSeen();
+  if (!told.has("found") && !config.presents.some((p) => p.id !== gift.present.id && (isFound(p.id) || isUnwrapped(p.id)))) {
+    told.add("found");
+    companion.say([{ text: "Je hebt er een! Tik erop om het spelletje te spelen.", mood: "happy" }], { interrupt: true });
+  }
 }
 
 // On phones, glide the room so a present that landed near the edge is in full view
@@ -522,83 +539,87 @@ function clearRoomMemory() {
 }
 
 // ==========================================================================
-//  Notes: the intro and the reveal
+//  Kaneel: the welcome, and a nudge now and then
 // ==========================================================================
 
-// After a game: not the real present, but a hint about the thing on her list
-function openReveal(present) {
-  document.getElementById("reveal-heading").textContent = present.hint?.heading ?? "Hmm... wat zou het zijn?";
-  document.getElementById("reveal-message").textContent = present.hint?.message ?? "";
-  document.getElementById("reveal-wish").hidden = !present.wish;
-  document.getElementById("reveal-wish-text").textContent = present.wish ?? "";
-
-  // her best score, and a way to go for three stars
-  const best = starsOf(present.id);
-  const stars = document.getElementById("reveal-stars");
-  stars.hidden = !best;
-  stars.innerHTML = best ? `Je beste score: <span>${"★".repeat(best)}${"☆".repeat(3 - best)}</span>` : "";
-  const replay = document.getElementById("reveal-replay");
-  replay.hidden = !present.game;
-  if (present.game) replay.href = new URL(present.game, location.href).href;
-  replay.textContent = best && best < 3 ? "Ga voor drie sterren" : "Nog een keer spelen";
-
-  reveal.showModal();
-  sfx("paper");
-  liveEvent("hint", { id: present.id, title: present.title, wish: present.wish ?? "", heading: present.hint?.heading ?? "" });
-}
-
-for (const dialog of [reveal, intro]) {
-  // Tapping outside a note closes it
-  dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) dialog.close();
-  });
-}
-
-intro.addEventListener("close", () => {
-  markIntroSeen();
-  showSwipeHint();
-});
-
+const told = new Set(); // things Kaneel already said this visit
 const allPlayed = () => config.presents.every((p) => isUnwrapped(p.id));
 
-// After a hint: the big question once every game is played, otherwise point at her wish list
-reveal.addEventListener("close", () => {
-  if (revealedYear()) return;
-  if (allPlayed()) setTimeout(() => question.start(), reducedMotion ? 0 : 700);
-  else listTip();
-});
-
-// ---------- "Je hint staat op je verlanglijstje!" under the list button (once a visit) ----------
-
-const TIP_KEY = "secret-santa-list-tip";
-
-function listTip() {
-  try {
-    if (sessionStorage.getItem(TIP_KEY)) return;
-    sessionStorage.setItem(TIP_KEY, "1");
-  } catch {
-    // show it anyway
+// The very first visit: Kaneel says hello instead of a note to close
+async function welcome() {
+  const name = config.recipientName;
+  const cat = config.catName ?? "Kaneel";
+  await companion.say([
+    { text: `Mrrrauw! Welkom, ${name}! Ik ben ${cat}.`, mood: "happy" },
+    "Je Secret Santa heeft cadeaus verstopt, hier in de kamer.",
+    "In elk cadeau zit een spelletje over iets van je verlanglijstje.",
+    { text: "Maar wat je écht krijgt... dat blijft een geheim tot het eind!", hold: 400 },
+  ]);
+  const first = [...gifts.values()].find((g) => g.state === "hidden");
+  if (first && !anyFoundNow()) {
+    pointAt(first);
+    await companion.say(`Zie je daar iets glinsteren, ${first.spot.label}? Trek het eruit!`);
   }
-  const pill = document.getElementById("progress");
-  pill.classList.remove("is-bumped");
-  void pill.offsetWidth;
-  pill.classList.add("is-bumped");
-  sfx("blip");
-
-  const box = pill.getBoundingClientRect();
-  const centre = box.left + box.width / 2;
-  const x = Math.min(Math.max(centre, 130), innerWidth - 130);
-  const tip = document.createElement("p");
-  tip.className = "hud-tip";
-  tip.setAttribute("role", "status");
-  tip.textContent = "Je hint staat op je verlanglijstje!";
-  tip.style.left = `${x}px`;
-  tip.style.top = `${box.bottom + 12}px`;
-  tip.style.setProperty("--arrow", `${centre - x}px`);
-  document.body.append(tip);
-  setTimeout(() => tip.classList.add("is-leaving"), 3800);
-  setTimeout(() => tip.remove(), 4300);
+  markIntroSeen();
+  showSwipeHint();
+  if (runaways.total && runaways.caughtCount() < runaways.total) {
+    await wait(1500);
+    companion.say(`P.S. Er zijn ook ${runaways.total} peperkoekmannetjes uit de keuken ontsnapt. Kun jij ze vangen?`);
+  }
 }
+
+const anyFoundNow = () => config.presents.some((p) => isFound(p.id) || isUnwrapped(p.id));
+
+// Glide the room to a present and make it sparkle for a while
+function pointAt(gift) {
+  scrollToSceneX(gift.state === "hidden" || gift.state === "stuck" ? gift.spot.hide.x : gift.spot.out.x, true);
+  gift.el.classList.add("is-hinted");
+  setTimeout(() => gift.el.classList.remove("is-hinted"), 7000);
+}
+
+// ---------- A nudge when she's been looking around for a while ----------
+
+const IDLE_AFTER = 45 * 1000;
+let idleTimer = null;
+let nudges = 0;
+
+function resetIdle() {
+  clearTimeout(idleTimer);
+  if (nudges >= 3) return;
+  idleTimer = setTimeout(nudge, nudges ? IDLE_AFTER + 15 * 1000 : IDLE_AFTER);
+}
+
+function nudge() {
+  const busy = camera.isFocused() || hints.isShowing() || companion.isTalking() || document.querySelector("dialog[open]")
+    || !document.getElementById("door-screen").hidden || drag;
+  if (busy) {
+    resetIdle();
+    return;
+  }
+  const all = [...gifts.values()];
+  const hidden = all.filter((g) => g.state === "hidden");
+  const waiting = all.filter((g) => g.state === "found" && presentState(g.present.id) === "ready");
+  const lines = [];
+  let target = null;
+  if (waiting.length) {
+    target = waiting[0];
+    lines.push(`Daar ligt nog een cadeau op je te wachten: ${target.present.title}!`);
+  } else if (hidden.length) {
+    target = hidden[nudges % hidden.length];
+    lines.push([`Psst... kijk eens ${target.spot.label}!`, `Volgens mij glinstert er iets ${target.spot.label}...`, `Hmm, wat zit er ${target.spot.label}?`][nudges % 3]);
+  } else if (allPlayed() && revealedYear() && runaways.total && runaways.caughtCount() < runaways.total) {
+    const left = runaways.total - runaways.caughtCount();
+    lines.push(left === 1 ? "Er loopt nog één peperkoekmannetje rond... zie jij hem?" : `Er lopen nog ${left} peperkoekmannetjes rond...`);
+  }
+  if (!lines.length) return;
+  nudges += 1;
+  if (target) pointAt(target);
+  companion.say(lines);
+  resetIdle();
+}
+
+for (const type of ["pointerdown", "keydown", "wheel"]) addEventListener(type, resetIdle, { passive: true });
+room.addEventListener("scroll", resetIdle, { passive: true });
 
 // ==========================================================================
 //  The unwrap moment, back from a won game
@@ -611,35 +632,56 @@ async function playUnwrap(id) {
   scrollToSceneX(gift.spot.out.x, true);
   // Give the watch page a moment to connect, so the family sees it open
   await liveReady();
-  await new Promise((resolve) => setTimeout(resolve, reducedMotion ? 0 : 350));
+  await wait(reducedMotion ? 0 : 900); // the wrapping paper tears open first
 
   liveEvent("unwrap", { id, title: gift.present.title, wish: gift.present.wish ?? "" });
   setState(gift, "unwrapped");
   updateProgress();
 
-  if (reducedMotion) {
-    openReveal(gift.present);
+  if (!reducedMotion) {
+    gift.el.classList.add("is-unwrapping");
+    sfx("rip");
+    buzz([20, 30, 20]);
+    setTimeout(() => {
+      burstFrom(gift.box);
+      sfx("chime");
+    }, 520);
+    // inside: not the present, just a question mark...
+    setTimeout(() => sfx("wonder"), 900);
+    await wait(1900);
+    gift.el.classList.remove("is-unwrapping");
+  }
+
+  // the hint grows out of it, then goes onto her wish list
+  await hints.show(gift, { fresh: true });
+  afterHint();
+}
+
+// After a new hint: the big question once every game is played, otherwise how many are left
+async function afterHint() {
+  if (revealedYear()) return;
+  if (allPlayed()) {
+    const said = companion.say({ text: "Dat was het laatste spelletje! Maar wat krijg je nou écht...?", mood: "happy" }, { interrupt: true });
+    await Promise.race([said, wait(reducedMotion ? 2000 : 3400)]);
+    startQuestion();
     return;
   }
-  gift.el.classList.add("is-unwrapping");
-  sfx("rip");
-  buzz([20, 30, 20]);
-  setTimeout(() => {
-    burstFrom(gift.box);
-    sfx("chime");
-  }, 520);
-  // inside: not the present, just a question mark...
-  setTimeout(() => sfx("wonder"), 900);
-  setTimeout(() => {
-    gift.el.classList.remove("is-unwrapping");
-    openReveal(gift.present);
-  }, 1900);
+  const left = config.presents.filter((p) => !isUnwrapped(p.id)).length;
+  companion.say(left === 1 ? "Nog één cadeau te gaan!" : `Nog ${left} cadeaus te gaan!`);
+}
+
+// The big question takes the whole screen: everything else in the room steps back first
+function startQuestion() {
+  camera.release();
+  hints.hide();
+  companion.hush();
+  question.start();
 }
 
 // The end: the celebration once the big present is open, then the secret behind the frame
 async function celebrate() {
   await finale.maybeCelebrate();
-  if (memories.hasSecret() && !secretSeen()) setTimeout(() => memories.nudgeSecret(), 4500);
+  if (memories.hasSecret() && !secretSeen()) setTimeout(() => memories.nudgeSecret(), 1200);
 }
 
 // ==========================================================================
@@ -654,38 +696,53 @@ document.fonts?.ready.then(() => gifts.forEach((gift) => gift.state && gift.stat
 
 updateProgress();
 fillPhotos(scene);
+const companion = setupCompanion({ cat: document.getElementById("cat") });
 const roomLife = setupRoomLife({ scene, bubbleAt });
 const runaways = setupRunaways({ scene, bubbleAt, scrollToSceneX });
-const finale = setupFinale({ scene, bubbleAt, scrollToSceneX, roomLife, runawayTotal: runaways.total });
-const memories = setupMemories({ bubbleAt, scrollToSceneX });
+const finale = setupFinale({ scene, scrollToSceneX, roomLife, runawayTotal: runaways.total, companion });
+const memories = setupMemories({ bubbleAt, scrollToSceneX, companion });
 const question = setupQuestion({ onDone: celebrate });
 const wishlist = setupWishlist({
-  onBigQuestion: () => question.start(),
+  companion,
+  onBigQuestion: () => startQuestion(),
   onRevealAgain: () => question.showAgain(),
 });
-document.getElementById("progress").addEventListener("click", () => wishlist.open());
+wishlist.render({ skip: justUnwrapped }); // its line gets written when the hint card flies in
+const hints = setupHints({ room, wishlist, companion, scrollToSceneX, onReplay: (gift) => play(gift) });
+
+// the list button: go and read the wish list on the wall (or come back from it)
+document.getElementById("progress").addEventListener("click", () => {
+  if (camera.focusedOn(wishlist.paper)) camera.release();
+  else wishlist.open();
+});
+camera.onChange((focused) => {
+  if (focused) {
+    hideBubble();
+    hideSwipeHint(false);
+  }
+  companion.reposition();
+});
 wireHugButtons(document);
 restoreScroll();
 startLive({ page: "de woonkamer", kind: "hub" });
 
-const anyProgress = config.presents.some((p) => isFound(p.id) || isUnwrapped(p.id));
-
 function settleIn() {
-  if (!introSeen() && !anyProgress) {
-    intro.showModal();
-    sfx("paper");
+  resetIdle();
+  if (!introSeen() && !anyFoundNow()) {
+    setTimeout(welcome, reducedMotion ? 0 : 500);
     return;
   }
   showSwipeHint();
   // every game played: carry on with the ending, wherever she was
   if (allPlayed()) {
-    if (!revealedYear()) setTimeout(() => question.start(), 900);
+    if (!revealedYear()) setTimeout(startQuestion, 900);
     else if (!finale.hasHappened()) setTimeout(() => celebrate(), 900);
     else if (memories.hasSecret() && !secretSeen()) setTimeout(() => memories.nudgeSecret(), 900);
   }
 }
 
 if (justUnwrapped) {
+  resetIdle();
   playUnwrap(justUnwrapped);
 } else if (doorNeeded({ force: forceDoor })) {
   showDoor(settleIn);
@@ -728,4 +785,8 @@ if (dev) {
     },
     { label: "Dev-modus uit", onClick: () => { location.search = "?dev=off"; } },
   ]);
+}
+
+function wait(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }

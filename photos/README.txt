@@ -5,7 +5,8 @@ Name each photo like this, and it shows up in the right place by itself.
 Captions (and different file names, if you prefer) are set in js/config.js
 under "photos".
 
-In the living room (tapping any of them opens the photo album):
+In the living room (tapping a frame zooms in on it, and she can swipe
+through every photo right there in the frame):
   wall.jpg       the big framed photo above the couch (landscape works best)
   mantel.jpg     the little frame on the mantel
   globe.jpg      inside the snow globe on the windowsill (a face close-up looks great)
@@ -20,7 +21,7 @@ Optional, for the big reveal at the end (set reveal.photo / reveal.video in js/c
   onthulling.jpg   e.g. a photo of what she really gets
   onthulling.mp4   e.g. the family showing it
 
-Extra photos for the album only:
+Extra photos that only show up when she swipes through a frame:
   album-1.jpg, album-2.jpg, album-3.jpg   (add more in js/config.js)
 
 Optional video for the secret behind the frame:

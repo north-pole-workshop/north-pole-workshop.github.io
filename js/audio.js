@@ -415,6 +415,12 @@ const SFX = {
     noise({ type: "highpass", freq: 3000, decay: 0.02, gain: 0.22 });
     tone(2000, { decay: 0.02, gain: 0.04 });
   },
+  // a pencil writing a few words
+  scribble() {
+    for (let i = 0; i < 9; i++) {
+      noise({ t: i * 0.1 + Math.random() * 0.03, type: "bandpass", freq: 3200 + Math.random() * 1800, q: 3, attack: 0.01, decay: 0.07, gain: 0.05 });
+    }
+  },
   // a curious "hmm?": two notes up and a little bend, like a question
   wonder(t = 0) {
     bell(hz("G5"), { t, decay: 0.9, gain: 0.11 });

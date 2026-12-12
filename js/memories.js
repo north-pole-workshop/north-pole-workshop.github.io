@@ -1,10 +1,12 @@
 // ==========================================================================
-//  The living room's little extras:
-//    - the photo frames: tap to open the photo album (swipe through photos)
-//    - the snow globe on the windowsill: tap, then shake it
-//    - the secret: at the end of the album, the big frame tips crooked and an
-//      envelope with your secret note (and video) drops out onto the couch
-//      (once the big reveal is done, unless config.secret.afterReveal is false)
+//  The living room's little extras, all without popups: the camera zooms in
+//  on the thing she taps (js/camera.js) and it comes alive right there.
+//    - the photo frames: the photos change inside the frame itself (swipe,
+//      tap, or the arrows beside it)
+//    - the snow globe on the windowsill: tap it to shake it
+//    - the secret: once the big reveal is done, a peek behind the big frame
+//      drops an envelope onto the couch; tapped, it opens and the letter
+//      slides out of it (unless config.secret.afterReveal is false)
 //    - the cat on the armchair, who doesn't like being poked awake
 // ==========================================================================
 
@@ -14,115 +16,157 @@ import { albumPhotos, photoFor, loads } from "./photos.js";
 import { liveEvent } from "./live.js";
 import { burstFrom } from "./confetti.js";
 import { sfx, buzz } from "./audio.js";
+import { camera } from "./camera.js";
 
 const $ = (id) => document.getElementById(id);
 
-export function setupMemories({ bubbleAt, scrollToSceneX, onLetterClosed = () => {} }) {
+export function setupMemories({ bubbleAt, scrollToSceneX, companion }) {
   const frame = $("photo-frame");
   const frameBorder = frame.querySelector(".r-frame__border"); // a steady anchor for speech bubbles
+  const mantel = $("mantel-frame");
   const secret = $("secret");
+  const secretBody = secret.querySelector(".r-secret__body");
+  const globe = $("snow-globe");
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const hasSecret = () => Boolean(config.secret?.message || config.secret?.video);
   const secretUnlocked = () => hasSecret() && (config.secret.afterReveal === false || Boolean(revealedYear()));
+  const told = new Set(); // things Kaneel already said this visit
 
   // ==========================================================================
-  //  Photo album
+  //  Photo frames: the photos change inside the frame
   // ==========================================================================
 
-  const album = $("album");
-  const card = $("album-card");
-  const img = $("album-photo");
-  let cards = [];
+  const viewer = $("frame-viewer");
+  const windowEl = $("frame-window");
+  const shots = [...windowEl.querySelectorAll(".frame-shot")]; // two, to crossfade between photos
+  const caption = $("frame-caption");
+  const count = $("frame-count");
+  let photos = [];
   let index = 0;
+  let showing = 0;     // which of the two <img>s is on top
+  let frameOpen = null; // { el, photoEl }
 
-  async function openAlbum(startSlot, { atSecret = false } = {}) {
-    const photos = await albumPhotos();
-    cards = photos.map((p) => ({ kind: "photo", ...p }));
-    if (hasSecret()) cards.push({ kind: "secret" });
-    if (!cards.length) cards.push({ kind: "empty" });
-    const start = cards.findIndex((c) => c.slot === startSlot);
-    index = atSecret ? cards.length - 1 : Math.max(0, start);
-    show();
-    album.showModal();
-    liveEvent("album", { photos: photos.length });
-    sfx("paper");
+  async function openFrame(slot) {
+    const el = slot === "mantel" ? mantel : frame;
+    if (el === frame && frame.classList.contains("is-wiggling")) {
+      frame.classList.remove("is-wiggling"); // she found it
+    }
+    const photoEl = el.querySelector(`image[data-photo="${slot}"]`);
+    const listing = albumPhotos(); // checked while the camera moves, so the tap feels instant
+    liveEvent("album", {});
+    frameOpen = { el, photoEl };
+    const arrived = await camera.focus(el, {
+      measure: slot === "mantel" ? el : frameBorder,
+      maxScale: slot === "mantel" ? 6 : 3.6,
+      pad: 0.03,
+      onRelease: closeFrame,
+      onLayout: placeViewer,
+    });
+    photos = await listing;
+    if (!arrived || frameOpen?.el !== el || !camera.focusedOn(el)) return;
+    index = Math.max(0, photos.findIndex((p) => p.slot === slot));
+
+    if (photos.length) {
+      shots.forEach((shot) => shot.classList.remove("is-on"));
+      setShot(photos[index], true);
+      viewer.hidden = false;
+      viewer.classList.toggle("is-single", photos.length < 2);
+      placeViewer();
+      requestAnimationFrame(() => viewer.classList.add("is-open"));
+    }
+
+    // the secret, behind the big frame
+    if (slot === "wall" && secretUnlocked() && !secretSeen()) {
+      camera.setChips([{ label: "Kijk achter de lijst", onClick: peekBehindFrame }]);
+      companion.say("Psst... er zit iets achter deze lijst!", { interrupt: true });
+    } else if (slot === "wall" && hasSecret() && !secretUnlocked() && !told.has("locked")) {
+      told.add("locked");
+      companion.say(["Hmm, er zit iets achter deze lijst...", "Maar eerst alle spelletjes spelen!"], { interrupt: true });
+    } else if (!photos.length && !told.has("nophoto")) {
+      told.add("nophoto");
+      companion.say("Hier komt nog een foto van jou!", { interrupt: true });
+    } else if (photos.length > 1 && !told.has("swipe")) {
+      told.add("swipe");
+      companion.say("Veeg of tik op de foto voor de volgende.", { interrupt: true });
+    }
   }
 
-  function show() {
-    const item = cards[index];
-    const isPhoto = item.kind === "photo";
-    img.hidden = !isPhoto;
-    $("album-secret").hidden = item.kind === "photo";
-    if (isPhoto) {
-      img.src = item.src;
-      img.alt = item.caption || "Een foto";
-      $("album-caption").textContent = item.caption;
-    } else if (item.kind === "secret") {
-      const ready = secretUnlocked();
-      const seen = secretSeen();
-      $("album-caption").textContent = "";
-      $("album-secret-title").textContent = seen ? "Je geheime briefje" : ready ? "Nog één ding..." : "Psst...";
-      $("album-secret-text").textContent = seen
-        ? "Het ligt op de bank, waar het neerviel."
-        : ready
-          ? "Er zit iets verstopt achter de grote fotolijst."
-          : "Er zit iets verstopt achter de grote fotolijst. Speel eerst al je spelletjes, dan mag je kijken!";
-      $("album-peek").textContent = seen ? "Nog eens lezen" : "Kijk achter de lijst";
-      $("album-peek").hidden = !ready;
-    } else {
-      $("album-caption").textContent = "Vrolijk kerstfeest!";
-      $("album-secret-title").textContent = "";
-      $("album-secret-text").textContent = "";
-      $("album-peek").hidden = true;
+  function placeViewer() {
+    if (!frameOpen) return;
+    const r = frameOpen.photoEl.getBoundingClientRect();
+    Object.assign(windowEl.style, { left: `${r.left}px`, top: `${r.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+    const frameBox = (frameOpen.el === frame ? frameBorder : frameOpen.el).getBoundingClientRect();
+    viewer.style.setProperty("--frame-left", `${frameBox.left}px`);
+    viewer.style.setProperty("--frame-right", `${innerWidth - frameBox.right}px`);
+    viewer.style.setProperty("--frame-mid", `${frameBox.top + frameBox.height / 2}px`);
+    viewer.style.setProperty("--frame-bottom", `${frameBox.bottom}px`);
+    viewer.style.setProperty("--frame-x", `${frameBox.left + frameBox.width / 2}px`);
+  }
+
+  function setShot(photo, instant = false) {
+    const next = shots[instant ? showing : 1 - showing];
+    const [blur, img] = next.querySelectorAll("img");
+    blur.src = photo.src;
+    img.src = photo.src;
+    img.alt = photo.caption || "Een foto";
+    if (!instant) {
+      shots[showing].classList.remove("is-on");
+      showing = 1 - showing;
     }
-    $("album-count").textContent = cards.length > 1 ? `${index + 1} / ${cards.length}` : "";
-    $("album-prev").disabled = index === 0;
-    $("album-next").disabled = index === cards.length - 1;
+    next.classList.add("is-on");
+    caption.textContent = photo.caption ?? "";
+    caption.hidden = !photo.caption;
+    count.textContent = photos.length > 1 ? `${index + 1} / ${photos.length}` : "";
   }
 
   function go(step) {
-    const next = index + step;
-    if (next < 0 || next >= cards.length) return;
-    index = next;
+    if (photos.length < 2) return;
+    index = (index + step + photos.length) % photos.length;
+    setShot(photos[index]);
     sfx("paper");
-    card.classList.remove("is-turning-left", "is-turning-right");
-    void card.offsetWidth;
-    card.classList.add(step > 0 ? "is-turning-left" : "is-turning-right");
-    show();
   }
 
-  $("album-prev").addEventListener("click", () => go(-1));
-  $("album-next").addEventListener("click", () => go(1));
-  album.addEventListener("keydown", (event) => {
+  function closeFrame() {
+    if (!frameOpen) return;
+    frameOpen = null;
+    viewer.classList.remove("is-open");
+    setTimeout(() => {
+      if (!frameOpen) viewer.hidden = true;
+    }, 250);
+  }
+
+  $("frame-prev").addEventListener("click", () => go(-1));
+  $("frame-next").addEventListener("click", () => go(1));
+  addEventListener("keydown", (event) => {
+    if (!frameOpen) return;
     if (event.key === "ArrowLeft") go(-1);
     if (event.key === "ArrowRight") go(1);
   });
-  album.addEventListener("click", (event) => {
-    if (event.target === album) album.close();
-  });
 
-  // swipe through the photos
+  // swipe, or tap for the next photo
   let swipe = null;
-  card.addEventListener("pointerdown", (event) => {
-    if (event.target.closest("button")) return;
-    swipe = { id: event.pointerId, x: event.clientX };
-    card.setPointerCapture(event.pointerId);
+  windowEl.addEventListener("pointerdown", (event) => {
+    swipe = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    windowEl.setPointerCapture?.(event.pointerId);
   });
-  card.addEventListener("pointermove", (event) => {
+  windowEl.addEventListener("pointermove", (event) => {
     if (!swipe || event.pointerId !== swipe.id) return;
-    card.style.translate = `${(event.clientX - swipe.x) * 0.6}px 0`;
+    windowEl.style.setProperty("--drag", `${(event.clientX - swipe.x) * 0.35}px`);
   });
-  const endSwipe = (event) => {
+  const endSwipe = (event, cancelled) => {
     if (!swipe || event.pointerId !== swipe.id) return;
     const dx = event.clientX - swipe.x;
+    const dy = event.clientY - swipe.y;
     swipe = null;
-    card.style.translate = "";
-    if (dx < -50) go(1);
-    else if (dx > 50) go(-1);
+    windowEl.style.setProperty("--drag", "0px");
+    if (cancelled) return;
+    if (dx < -40) go(1);
+    else if (dx > 40) go(-1);
+    else if (Math.hypot(dx, dy) < 10) go(1);
   };
-  card.addEventListener("pointerup", endSwipe);
-  card.addEventListener("pointercancel", endSwipe);
+  windowEl.addEventListener("pointerup", (event) => endSwipe(event, false));
+  windowEl.addEventListener("pointercancel", (event) => endSwipe(event, true));
 
   // ==========================================================================
   //  The secret behind the frame
@@ -131,9 +175,9 @@ export function setupMemories({ bubbleAt, scrollToSceneX, onLetterClosed = () =>
   const RESTING = { x: 812, y: 724, r: -9 }; // where the envelope lands, on the couch seat
 
   async function peekBehindFrame() {
-    album.close();
+    await camera.release();
     scrollToSceneX(870, true);
-    await wait(reducedMotion ? 0 : 450);
+    await wait(reducedMotion ? 0 : 250);
     frame.classList.remove("is-wiggling");
     frame.classList.add("is-swung");
     await wait(reducedMotion ? 0 : 350);
@@ -149,6 +193,8 @@ export function setupMemories({ bubbleAt, scrollToSceneX, onLetterClosed = () =>
     bubbleAt(secret, "Er viel iets uit! Tik op de envelop.");
     markSecretSeen();
     liveEvent("secret", {});
+    // the frame straightens itself again after a while
+    setTimeout(() => frame.classList.remove("is-swung"), 6000);
   }
 
   // In front of the furniture (but behind the presents' layers)
@@ -191,90 +237,127 @@ export function setupMemories({ bubbleAt, scrollToSceneX, onLetterClosed = () =>
     secret.setAttribute("tabindex", "0");
   }
 
-  $("album-peek").addEventListener("click", () => {
-    if (secretSeen()) {
-      album.close();
-      openLetter();
-    } else {
-      peekBehindFrame();
-    }
-  });
+  // ---------- The letter slides out of the envelope ----------
 
-  function openLetter() {
-    letterWasOpen = true;
-    sfx("paper");
-    const letter = $("letter");
-    const video = $("letter-video");
+  const letter = $("letter");
+  const letterVideo = $("letter-video");
+  let letterOpen = false;
+
+  async function openLetter() {
+    if (letterOpen) {
+      camera.release();
+      return;
+    }
+    letterOpen = true;
+    liveEvent("letter", {});
     $("letter-from").textContent = `Van ${config.fromName}`;
     $("letter-heading").textContent = config.secret.heading ?? "Een geheimpje, alleen voor jou";
     $("letter-message").textContent = config.secret.message ?? "";
     const clip = config.secret.video ? photoFor({ src: config.secret.video }) : null;
-    video.hidden = !clip;
-    if (clip && video.getAttribute("src") !== clip.src) video.src = clip.src;
-    letter.showModal();
-    liveEvent("letter", {});
+    letterVideo.hidden = !clip;
+    if (clip && letterVideo.getAttribute("src") !== clip.src) letterVideo.src = clip.src;
+
+    // the envelope low on the screen, so the letter has room to come out above it
+    const arrived = await camera.focus(secret, { measure: secretBody, maxScale: 2.4, alignY: 0.84, onRelease: closeLetter, onLayout: placeLetter });
+    if (!arrived || !letterOpen) return;
+    secret.classList.add("is-open");
+    sfx("paper");
+    await wait(reducedMotion ? 0 : 520);
+    if (!letterOpen) return;
+    letter.hidden = false;
+    placeLetter();
+    requestAnimationFrame(() => letter.classList.add("is-open"));
   }
 
-  let letterWasOpen = false;
-  $("letter").addEventListener("close", () => {
-    $("letter-video").pause();
-    if (letterWasOpen) onLetterClosed();
-  });
+  // It comes out of the top of the envelope; on a short screen it may cover the envelope instead
+  function placeLetter() {
+    const r = secretBody.getBoundingClientRect();
+    const width = Math.min(innerWidth - 24, 440);
+    const left = Math.min(Math.max(12, r.left + r.width / 2 - width / 2), innerWidth - width - 12);
+    const top = 10;
+    const bar = 72; // the camera's buttons at the bottom
+    let bottomEdge = r.top + r.height * 0.3;
+    const needed = Math.min(letter.scrollHeight, innerHeight - top - bar);
+    if (bottomEdge - top < needed) bottomEdge = Math.min(innerHeight - bar, top + needed);
+    Object.assign(letter.style, {
+      width: `${width}px`,
+      left: `${left}px`,
+      bottom: `${innerHeight - bottomEdge}px`,
+      maxHeight: `${bottomEdge - top}px`,
+      transformOrigin: `${r.left + r.width / 2 - left}px 100%`,
+    });
+  }
+
+  function closeLetter() {
+    if (!letterOpen) return;
+    letterOpen = false;
+    letterVideo.pause();
+    letter.classList.remove("is-open");
+    setTimeout(() => {
+      if (!letterOpen) letter.hidden = true;
+      secret.classList.remove("is-open");
+    }, reducedMotion ? 0 : 320);
+  }
 
   // ==========================================================================
-  //  Snow globe
+  //  Snow globe: the camera comes close, she taps to shake it
   // ==========================================================================
 
-  const globeView = $("globe-view");
-  const globeSvg = $("globe-svg");
-  buildFlakes();
+  const plaque = $("globe-plaque");
+  plaque.textContent = `Fijne kerst, ${config.recipientName}`;
+  const squeezePlaque = () => {
+    plaque.removeAttribute("textLength");
+    try {
+      if (plaque.getComputedTextLength() > 36) {
+        plaque.setAttribute("textLength", "36");
+        plaque.setAttribute("lengthAdjust", "spacingAndGlyphs");
+      }
+    } catch {
+      // not rendered yet
+    }
+  };
+  squeezePlaque();
+  document.fonts?.ready.then(squeezePlaque);
 
   async function openGlobe() {
-    const photo = photoFor("globe");
-    if (photo && (await loads(photo.src))) $("globe-photo").setAttribute("href", photo.src);
-    $("globe-caption").textContent = photo?.caption ?? "";
-    const plaque = $("globe-plaque");
-    plaque.textContent = `Fijne kerst, ${config.recipientName}`;
-    globeView.showModal();
-    // squeeze a long name onto the plaque
-    plaque.removeAttribute("textLength");
-    if (plaque.getComputedTextLength() > 140) {
-      plaque.setAttribute("textLength", "140");
-      plaque.setAttribute("lengthAdjust", "spacingAndGlyphs");
-    }
-    shakeGlobe();
     liveEvent("globe", {});
+    const arrived = await camera.focus(globe, { maxScale: 7.5, onRelease: () => hideCaption() });
+    if (!arrived) return;
+    shakeGlobe();
+    const photo = photoFor("globe");
+    if (photo?.caption && (await loads(photo.src))) showCaption(photo.caption, globe);
+    if (!told.has("globe")) {
+      told.add("globe");
+      companion.say("Tik op de sneeuwbol om hem te schudden!", { interrupt: true });
+    }
   }
 
   function shakeGlobe() {
     sfx("shake");
     setTimeout(() => sfx("sparkle"), 250);
     buzz(15);
-    globeSvg.classList.remove("is-shaken");
-    void globeSvg.getBoundingClientRect();
-    globeSvg.classList.add("is-shaken");
+    globe.classList.remove("is-shaken");
+    void globe.getBoundingClientRect();
+    globe.classList.add("is-shaken");
   }
 
-  function buildFlakes() {
-    const holder = $("globe-flakes");
-    let markup = "";
-    for (let i = 0; i < 46; i++) {
-      const x = 50 + Math.random() * 260;
-      const y = 40 + Math.random() * 270;
-      const r = (1.6 + Math.random() * 2.6).toFixed(1);
-      const sx = ((Math.random() - 0.5) * 220).toFixed(0);
-      const sy = (-(80 + Math.random() * 200)).toFixed(0);
-      markup += `<circle class="flake" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r}" fill="#fff"
-        style="--d: ${(5 + Math.random() * 5).toFixed(1)}s; --delay: ${(-Math.random() * 10).toFixed(1)}s; --sx: ${sx}px; --sy: ${sy}px"/>`;
-    }
-    holder.innerHTML = markup;
+  // a caption under something the camera is close to (the globe's photo)
+  function showCaption(text, under) {
+    const r = under.getBoundingClientRect();
+    caption.textContent = text;
+    caption.hidden = false;
+    viewer.hidden = false;
+    viewer.classList.add("is-open", "is-caption-only");
+    viewer.style.setProperty("--frame-bottom", `${r.bottom}px`);
+    viewer.style.setProperty("--frame-x", `${r.left + r.width / 2}px`);
   }
 
-  $("globe-shake").addEventListener("click", shakeGlobe);
-  globeSvg.addEventListener("click", shakeGlobe);
-  globeView.addEventListener("click", (event) => {
-    if (event.target === globeView) globeView.close();
-  });
+  function hideCaption() {
+    viewer.classList.remove("is-open", "is-caption-only");
+    setTimeout(() => {
+      if (!frameOpen) viewer.hidden = true;
+    }, 250);
+  }
 
   // ==========================================================================
   //  The cat
@@ -290,15 +373,20 @@ export function setupMemories({ bubbleAt, scrollToSceneX, onLetterClosed = () =>
     "Zzz... ik droom van peperkoek.",
   ];
   let catLine = 0;
+  let poked = false;
 
   function pokeCat() {
-    if (cat.classList.contains("is-awake")) return;
+    if (poked) return;
+    poked = true;
     cat.classList.add("is-awake");
     bubbleAt(cat, CAT_LINES[catLine++ % CAT_LINES.length]);
     sfx("mrrp");
     setTimeout(() => sfx("purr"), 350);
     liveEvent("cat", {});
-    setTimeout(() => cat.classList.remove("is-awake"), 2600);
+    setTimeout(() => {
+      poked = false;
+      if (!companion.isTalking()) cat.classList.remove("is-awake"); // still awake while she's talking up top
+    }, 2600);
   }
 
   // ==========================================================================
@@ -307,16 +395,22 @@ export function setupMemories({ bubbleAt, scrollToSceneX, onLetterClosed = () =>
 
   const actions = {
     "photo-frame": () => {
+      if (camera.focusedOn(frame)) return; // taps on the photo itself are handled by the viewer
       if (frame.classList.contains("is-swung")) {
-        frame.classList.remove("is-swung"); // straighten it again
-      } else if (secretUnlocked() && !secretSeen()) {
-        openAlbum(null, { atSecret: true }); // the big moment: straight to the surprise
-      } else {
-        openAlbum("wall");
+        // still crooked from the peek: let it swing back first, then come close
+        frame.classList.remove("is-swung");
+        setTimeout(() => openFrame("wall"), reducedMotion ? 0 : 950);
+        return;
       }
+      openFrame("wall");
     },
-    "mantel-frame": () => openAlbum("mantel"),
-    "snow-globe": openGlobe,
+    "mantel-frame": () => {
+      if (!camera.focusedOn(mantel)) openFrame("mantel");
+    },
+    "snow-globe": () => {
+      if (camera.focusedOn(globe)) shakeGlobe();
+      else openGlobe();
+    },
     secret: () => secret.classList.contains("is-revealed") && openLetter(),
     cat: pokeCat,
   };
@@ -340,7 +434,7 @@ export function setupMemories({ bubbleAt, scrollToSceneX, onLetterClosed = () =>
       scrollToSceneX(870, true);
       setTimeout(() => {
         frame.classList.add("is-wiggling");
-        bubbleAt(frameBorder, "Psst... er zit nog iets achter deze lijst!");
+        companion.say(["Psst... de grote fotolijst wiebelt!", "Er zit nog iets achter. Tik erop!"], { interrupt: true });
       }, 500);
     },
   };

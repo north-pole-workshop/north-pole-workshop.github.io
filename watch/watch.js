@@ -189,8 +189,8 @@ function onHerEvent(tag, data = {}) {
       break;
 
     case "album":
-      setNow(`${name} bekijkt`, "het fotoalbum");
-      addToFeed("Ze bladert door het fotoalbum");
+      setNow(`${name} bekijkt`, "de foto's aan de muur");
+      addToFeed("Ze bekijkt de foto's in de fotolijst");
       break;
 
     case "globe":
@@ -276,12 +276,14 @@ function onHerEvent(tag, data = {}) {
       addToFeed("Ze heeft haar diploma opgeslagen");
       break;
 
-    case "win":
+    case "win": {
+      const stars = data.stars ? `${"★".repeat(data.stars)}${"☆".repeat(3 - data.stars)}  ` : "";
       setNow(`${name} heeft gewonnen`, data.title);
-      addToFeed(`${name} heeft „${data.title}” gewonnen!`, { detail: data.message, big: true });
+      addToFeed(`${name} heeft „${data.title}” gewonnen!`, { detail: `${stars}${data.message ?? ""}`.trim(), big: true });
       burstFrom(device, 260);
       sfx("fanfare");
       break;
+    }
 
     case "unwrap":
       unwrapped.add(data.id);
@@ -301,8 +303,8 @@ function onHerEvent(tag, data = {}) {
       break;
 
     case "list":
-      setNow(`${name} bekijkt`, "haar verlanglijstje");
-      addToFeed("Ze bekijkt haar verlanglijstje");
+      setNow(`${name} leest`, "haar verlanglijstje aan de muur");
+      addToFeed("Ze leest haar verlanglijstje aan de muur");
       break;
 
     case "step":

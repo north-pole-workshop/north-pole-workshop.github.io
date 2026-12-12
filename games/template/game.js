@@ -6,7 +6,9 @@
 //       in its title, wish and hint)
 //    4. Replace the demo below with your game and call game.win() at the end
 //
-//  Winning unwraps the present back in the living room and opens its hint.
+//  Winning shows a ribbon with her score that carries on by itself: back in
+//  the living room the present unwraps and its hint card comes out (no
+//  popups to close anywhere). Give game.win() stars: 1 to 3 for a rating.
 //  Open it with ?dev in the URL to get a "Nu winnen" button while testing.
 // ==========================================================================
 
@@ -31,6 +33,7 @@ target.addEventListener("click", () => {
     target.disabled = true;
     game.win({
       heading: "Open!",
+      stars: 3, // optional: 1, 2 or 3
       message: "Tien tikken, en hij ging open.",
     });
   }

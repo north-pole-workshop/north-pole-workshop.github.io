@@ -63,7 +63,7 @@ export function setupQuestion({ onDone = () => {} } = {}) {
     sfx("wonder", 0.5);
     buzz(20);
     liveEvent("question", {});
-    $("question-go").focus();
+    if (matchMedia("(pointer: fine)").matches) $("question-go").focus();
   }
 
   $("question-go").addEventListener("click", toGuess);
@@ -192,7 +192,7 @@ export function setupQuestion({ onDone = () => {} } = {}) {
     setTimeout(() => duckMusic(false), 2500);
     const guess = savedGuess() ?? [];
     liveEvent("unveil", { real: realOnes().map((p) => p.wish), guess: guess.map(wishOf), score: scoreText(guess) });
-    $("unveil-close").focus({ preventScroll: true });
+    if (matchMedia("(pointer: fine)").matches) $("unveil-close").focus({ preventScroll: true });
   }
 
   /** Fill in the reveal: the heading, the real presents, her score, your message, photo and video. */

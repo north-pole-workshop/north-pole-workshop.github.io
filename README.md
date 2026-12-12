@@ -2,11 +2,17 @@
 
 A small static site: a cosy living room with presents hidden around it. Every present holds
 a minigame about something on her wish list, and she can play them in any order. Winning a
-game doesn't give her the real present, only a question mark and a hint. Her wish list
-fills up with "Houten keukengerei?" and the like, and the question keeps growing: which of
-these does she actually get? Once every game is played she guesses, and then you open the
-big present from the family's laptop, at the moment you choose.
+game doesn't give her the real present, only a question mark and a hint. The wish list on
+the wall fills up with "Houten keukengerei?" and the like, and the question keeps growing:
+which of these does she actually get? Once every game is played she guesses, and then you
+open the big present from the family's laptop, at the moment you choose.
 No build step, no frameworks, just HTML, CSS and JavaScript modules served by GitHub Pages.
+
+**No popups to close.** Everything happens in the room itself: tap something and the camera
+zooms in on it; Kaneel the cat says what's what in little speech bubbles that go away by
+themselves; hints grow out of the opened presents and fly onto the wish list on the wall;
+games end with a ribbon that carries on by itself; and going in and out of a game wraps the
+screen in that present's paper. See "No popups: how the room talks to her" below.
 
 Everything she and the family see on the site is in Dutch. This README and the code comments
 are in English.
@@ -19,23 +25,27 @@ index.html             the hub: the living room (the drawing is inline SVG in he
 manifest.webmanifest   name and icon if she adds it to her home screen
 .nojekyll              tells GitHub Pages to serve files as-is (keep it)
 
-css/style.css          shared look: colors, fonts, buttons, dialogs
-css/room.css           the living room: layout, animations, presents, wish list, big question
+css/style.css          shared look: colors, fonts, buttons, the win ribbon, the wrapping paper
+css/room.css           the living room: layout, animations, presents, Kaneel, camera, big question
 js/config.js           <- the file you edit: her name, the presents, hints and the reveal
 js/room.js             hiding spots (where each present hides and lands) and the present drawing
-js/hub.js              the room's behaviour: grabbing, pulling out, unwrapping, hints
-js/wishlist.js         her wish list (the list button in the top bar)
+js/hub.js              the room's behaviour: grabbing, pulling out, unwrapping, Kaneel's welcome
+js/camera.js           zooms the room in on what she taps (instead of opening popups)
+js/companion.js        Kaneel's speech bubbles at the top of the screen
+js/hints.js            the hint card that grows out of an opened present
+js/wishlist.js         her wish list, taped to the wall (it writes itself)
+js/transition.js       the wrapping paper between the room and the games
 js/question.js         the ending: the big question, her guess and the reveal
-js/photos.js           fills every photo spot from config.photos (and the album list)
-js/memories.js         the photo album, snow globe, secret envelope and the cat
+js/photos.js           fills every photo spot from config.photos
+js/memories.js         photos in the frames, the snow globe, the secret envelope and the cat
 js/door.js             the front door she knocks on at the start of each visit
 js/room-life.js        lamp, sleigh, fire, ornament notes, music box, stocking names
 js/runaways.js         the five runaway gingerbread cookies
-js/finale.js           the celebration after the reveal, and the certificate
+js/finale.js           the celebration after the reveal, and the certificate on the wall
 js/audio.js            all music and sound effects, made in the browser
 js/cheers.js           the family's cheers popping up on her screen, and her hugs back
 js/progress.js         saves progress in the browser (localStorage)
-js/game-kit.js         what every game imports: setupGame(), win(), shuffle()
+js/game-kit.js         what every game imports: setupGame(), win(), showRibbon(), shuffle()
 js/confetti.js         the confetti burst
 js/live.js             sends her screen to the watch page (live view)
 js/vendor/             PeerJS and rrweb, the two free libraries the live view uses
@@ -85,8 +95,9 @@ and open `http://<your-computer's-local-IP>:8000` on the phone. Or just push and
 Everything is in `js/config.js`:
 
 - `recipientName` ("Mare") and `fromName` ("je Secret Santa") fill in the greeting, the
-  sign-off on the notes, the door mat, the snow globe, the certificate and the watch page.
-- `catName` is the cat on the armchair, who is also the chef in the baking game ("Kaneel").
+  sign-off on the letter, the door mat, the snow globe, the certificate and the watch page.
+- `catName` is the cat on the armchair ("Kaneel"), who talks to her in the room and is
+  also the chef in the baking game.
 - `stockings` are the names on the three stockings; `"{name}"` is her name.
 - `sequential: false` lets her play the presents in any order (`true`: one after another).
 - Each present has:
@@ -96,7 +107,7 @@ Everything is in `js/config.js`:
   - `real`: `true` if she actually gets it (only revealed at the very end)
   - `color` and `spot`: the wrapping paper and where it hides
   - `game`: its folder, or `null` while you're still making it
-  - `hint`: the note after she wins it, a teaser and not the answer
+  - `hint`: the card that comes out of the present after she wins it, a teaser and not the answer
 - `reveal`: what the big present shows at the end (see below).
 - `secret`: the letter behind the frame, a last surprise after the reveal.
 
@@ -110,16 +121,21 @@ Don't rename a present's `id` once she's started, or that present wraps itself u
 
 ## How "Wat zou het worden?" plays
 
-1. **The intro note** tells her that every present holds a game about something on her wish
-   list, that she can play them in any order, and that what she really gets stays a secret
-   until the end.
-2. **After each game** the present unwraps... and inside is a question mark. The hint note
-   shows the thing from her list ("Van je verlanglijstje: Houten keukengerei?") and your
-   teaser. The first time, a tip points at the list button in the top bar.
-3. **Her wish list** (the list button, which also counts the games she's played) shows every
-   game she's played with its wish and a question mark, and "? ? ?" for the rest.
-4. **The big question.** After the last game the room goes quiet and a big present with a
-   question mark drops in: "Alle spelletjes gespeeld! Maar wat krijg je nou écht?"
+1. **Kaneel says hello.** The first time, the cat tells her (in a few speech bubbles) that
+   every present holds a game about something on her wish list, that she can play them in
+   any order, and that what she really gets stays a secret until the end. Then the room
+   glides over to a sparkling present.
+2. **After each game** the present unwraps... and inside is a question mark. A hint card
+   grows out of it with the thing from her list ("Van je verlanglijstje: Houten
+   keukengerei?") and your teaser. After a moment (or a tap) the card flies to the wish list
+   on the wall and the line writes itself, and Kaneel says how many presents are left.
+3. **Her wish list** is a paper taped to the wall between the photo frame and the fireplace:
+   every game she's played with its wish and a question mark, and "? ? ?" for the rest.
+   Tapping it (or the list button in the top bar, which also counts the games) zooms in;
+   tapping a line there has Kaneel repeat its hint.
+4. **The big question.** After the last game a big present with a question mark drops into
+   the room (which stays dimly visible behind it): "Alle spelletjes gespeeld! Maar wat krijg
+   je nou écht?"
 5. **Her guess.** She ticks the things she thinks she really gets ("Meer mag ook"), or taps
    "Ik heb geen idee!". The family sees her guess on the laptop.
 6. **Your moment.** The big present waits for your sign: on the watch page a big button
@@ -136,24 +152,53 @@ Don't rename a present's `id` once she's started, or that present wraps itself u
    `reveal.video`, files in `photos/`). If you'd rather tell or show her yourself, leave
    out the message, photo and video and mark nothing real: it then says
    "Je Secret Santa vertelt het je nu!".
-8. **The celebration.** Closing the reveal turns the lights down, snow falls inside, a
-   banner says "Vrolijk kerstfeest, Mare!" and her certificate appears on the wall. Then the
-   frame wiggles: the secret letter is the last little surprise.
+8. **The celebration.** "Vrolijk kerstfeest!" turns the lights down, snow falls inside, a
+   banner says "Vrolijk kerstfeest, Mare!" and her certificate appears on the wall, and the
+   camera goes over to look at it. Then the frame wiggles: the secret letter is the last
+   little surprise.
 
 Everything is saved, so a reload carries on where she was (her guess, the waiting present).
-Afterwards her wish list shows "Echt!" on the real ones and "jouw gok" on her guesses, with a
-button to see the reveal again.
+Afterwards the real ones on her wish list are circled in red with "Echt!", her guesses say
+"jouw gok", and zooming in on the list offers "Bekijk de onthulling nog eens".
+
+## No popups: how the room talks to her
+
+There are no notes or windows with a close button. Instead:
+
+- **The camera.** Tapping the photo frames, the snow globe, the wish list, the envelope or the
+  certificate zooms the room in on it (`js/camera.js`). She zooms back out with "Terug" at the
+  bottom, by tapping anywhere else in the room, or with Escape on a laptop. Extra buttons for
+  that thing sit next to "Terug" ("Opslaan als foto" for the certificate, for example).
+- **Kaneel** (`js/companion.js`) talks in little speech bubbles at the top of the screen. They
+  go away by themselves after long enough to read; a tap skips to the next line. If she's
+  been looking around for a while without finding anything, Kaneel points at a hiding spot
+  (at most three times a visit).
+- **Hint cards** (`js/hints.js`) grow out of the opened present, with a thin bar showing how
+  long until they go by themselves. A tap anywhere puts it away (a fresh one flies to the wish
+  list). Tapping the opened present again brings it back, with "Nog een keer spelen".
+- **In the games** a win or a finished baking step shows a gift tag on a ribbon across the
+  screen (`showRibbon()` in `js/game-kit.js`). Its button fills up and it carries on by itself
+  (about 4 seconds between steps, 5 to 9 after a win, depending on how much there is to
+  read). Tapping the tag itself stops the countdown if she wants a longer look.
+- **Wrapping paper** (`js/transition.js`). Tapping a present to play wraps the screen in that
+  present's paper, growing from the present; the game page tears it open. Coming back to the
+  room works the same way. Each page has a one-line script in its `<head>` for this; keep it
+  in new games (it's in `games/template/index.html`).
+- The only full-screen moment left is the big question at the end, on purpose.
 
 ## Changing the words
 
 All the text is Dutch. To reword something, search for it in these files:
 
 - Gift tags, wishes, hints, the reveal and the secret letter: `js/config.js`
-- The welcome note, buttons, the big question, the certificate and the room's labels: `index.html`
-- The wish list and the big question's other lines: `js/wishlist.js` and `js/question.js`
-- Speech bubbles in the room: `js/hub.js` (presents), `js/memories.js` (album, envelope, cat),
-  `js/runaways.js` (gingerbread cookies), `js/room-life.js` (music box)
-- What the chef says, and each game's win message: the game's own `.js` file in `games/`
+- What Kaneel says: `js/hub.js` (the welcome, nudges, "Nog 3 cadeaus te gaan!"),
+  `js/wishlist.js` (the wish list), `js/memories.js` (frames, snow globe, the secret),
+  `js/finale.js` (the certificate) and `js/hints.js` (the card flying to the list)
+- The big question's lines and the room's labels: `js/question.js` and `index.html`
+- The certificate itself (it's drawn as a picture): `drawCertificate()` in `js/finale.js`
+- Speech bubbles over things in the room: `js/hub.js` (presents), `js/memories.js` (envelope,
+  cat), `js/runaways.js` (gingerbread cookies), `js/room-life.js` (music box)
+- What the chef says, and each game's win ribbon: the game's own `.js` file in `games/`
 - The family's watch page: `watch/index.html` and `watch/watch.js`
 
 ## The living room
@@ -164,15 +209,15 @@ and `table` (under the tablecloth). Pick one per present with `spot` in `js/conf
 
 How it plays:
 
-1. The first time, a note explains how it works (see above).
+1. The first time, Kaneel explains how it works (see above).
 2. Presents she can take sparkle now and then. She **grabs one and pulls**: it stretches,
    then pops free and hops out onto the rug with a gift tag. A plain tap only tugs it and
    says "Pak hem vast en trek hem eruit!".
 3. Presents that aren't available yet are **stuck**: they barely budge and say so. That's
    the placeholders without a game, or with `sequential: true` every present but the next.
 4. Tapping a present on the rug opens its game. Winning brings her back to the room, where
-   it unwraps with confetti, a question mark pops up out of it and the hint opens. Found
-   presents stay out on later visits.
+   it unwraps with confetti, a question mark pops up out of it and the hint card grows out.
+   Found presents stay out on later visits.
 
 On phones the room is wider than the screen and she swipes to look around (a hint shows
 the first time). On laptops and landscape tablets the whole room fits.
@@ -194,11 +239,12 @@ spot's `zone` is the invisible area she can grab). The drawing itself is plain S
   sparks, every ornament on the tree plays a note, and the music box on the side table turns
   the music on and off. The cat wakes up and purrs.
 - **The certificate.** After the reveal, a framed "Diploma Kerstkampioen" appears on the wall
-  above the armchair, listing every game with her stars and the runaways she caught.
-  "Opslaan als foto" saves it to her phone as `Kerstdiploma.png` (or shares it straight to
-  WhatsApp and the like).
-- **Play again.** A played present's hint shows her best stars and a "Nog een keer spelen"
-  button, so she can go for three stars. The certificate always shows her best.
+  above the armchair: the real certificate, painted into the frame, listing every game with
+  her stars and the runaways she caught. Tapping it zooms in; "Opslaan als foto" saves it to
+  her phone as `Kerstdiploma.png` (or shares it straight to WhatsApp and the like).
+- **Play again.** A played present's hint card shows her best stars and a "Nog een keer
+  spelen" button ("Ga voor drie sterren" below three), so she can go for three stars. The
+  certificate always shows her best.
 
 ## Sound
 
@@ -213,7 +259,7 @@ It's all synthesised in the browser by `js/audio.js`, so there are no audio file
   iPhones it follows the switch, so tell her to flip it if she hears nothing.
 - Android phones also give a little buzz for big moments.
 
-## Her photos, the album and the surprise
+## Her photos and the surprise
 
 Photo spots, each showing a painted winter scene until you add a photo:
 
@@ -224,36 +270,39 @@ Photo spots, each showing a painted winter scene until you add a photo:
 | Inside the snow globe on the windowsill | `globe.jpg` |
 | A pinned polaroid in each step of the baking game (the last one also shows when she wins) | `mix.jpg`, `roll.jpg`, `bake.jpg`, `decorate.jpg` |
 | Optional, on the reveal at the end (set `reveal.photo`) | e.g. `onthulling.jpg` |
-| Extra photos that only appear in the album | `album-1.jpg`, `album-2.jpg`, `album-3.jpg` |
+| Extra photos she can swipe to in the frames | `album-1.jpg`, `album-2.jpg`, `album-3.jpg` |
 
-Names and captions are set under `photos` in `js/config.js`; add as many album photos as
+Names and captions are set under `photos` in `js/config.js`; add as many extra photos as
 you like there. Open the site with `?dev` to see which file each empty spot is waiting for.
 Keep photos around 1200 px wide so they load quickly on her phone. The repository is public,
 so the photos can be seen by anyone who finds it.
 
 What she can do in the room:
 
-- **Tap a photo frame** to open the photo album: every photo that exists, with captions.
-  She swipes or uses the arrows to flip through.
-- **Tap the snow globe** to see it up close, with her photo inside, and shake it.
+- **Tap a photo frame**: the camera zooms in and the photos change right inside the frame
+  (every photo that exists, with its caption on a little label underneath). She swipes, taps
+  the photo, or uses the arrows. Portrait photos aren't cut off: the empty sides are a soft
+  blurred copy of the photo.
+- **Tap the snow globe**: the camera comes close (her photo is inside, "Fijne kerst, Mare" is
+  on the base) and every tap shakes it.
 - **Poke the cat** on the armchair. She opens her eyes and says something.
-- **The secret.** The album's last page says something is hidden behind the big picture
-  frame. Once the big reveal is done (`afterReveal`), she can peek: the frame tips crooked
-  and an envelope flutters down onto the couch. Tapping it opens your secret note, with an
-  optional video (for example the whole family saying "Vrolijk kerstfeest!"). After the
-  celebration, the frame wiggles to point her at it. The envelope stays on the couch
-  afterwards, so she can read it again.
+- **The secret.** Before the big reveal, zooming in on the big frame makes Kaneel wonder
+  what's behind it. Once the reveal is done (`afterReveal`), there's a "Kijk achter de lijst"
+  button: the frame tips crooked and an envelope flutters down onto the couch. Tapping it
+  zooms in, the envelope opens and your letter slides out, with an optional video (for
+  example the whole family saying "Vrolijk kerstfeest!"). After the celebration, the frame
+  wiggles to point her at it. The envelope stays on the couch, so she can read it again.
 
-Write the note under `secret` in `js/config.js`. For a video, put a short `.mp4` in `photos/`
+Write the letter under `secret` in `js/config.js`. For a video, put a short `.mp4` in `photos/`
 and set `video: "photos/message.mp4"`. The family sees all of it on the watch page too.
 
 ## The baking game (Kerstbakkerij)
 
 One present, four steps on one page (`games/bakken/`), together a batch of gingerbread with
 wooden utensils. It's inspired by the wooden cooking utensils on her list. A chef cat explains
-each step and cheers her on. After each step a card shows her stars and the button for the
-next step; after the last one she wins the present (one star rating: the average). Nobody can
-fail: a dark tray just gets swapped for a fresh one.
+each step and cheers her on. After each step a ribbon shows her stars and moves on to the
+next step by itself; after the last one she wins the present (one star rating: the average).
+Nobody can fail: a dark tray just gets swapped for a fresh one.
 
 | Step | What she does | Stars for |
 | --- | --- | --- |
@@ -273,7 +322,7 @@ for example `TURNS_NEEDED` in `mix.js`, `ROLL_NEEDED` in `roll.js`, `GOLDEN` and
 `starsFor(seconds, three, two)` calls.
 
 **Changing what the chef says:** every line is a `chef.say("...")` in the step's `.js` file;
-each step's heading and line for its card are in the `resolve({...})` at its end.
+each step's heading and line for its ribbon are in the `resolve({...})` at its end.
 
 **Testing it:** `games/bakken/?dev&step=3` starts at step 3, and **Nu winnen** skips the
 whole game.
@@ -288,12 +337,14 @@ whole game.
 5. Build the game. When she wins, call:
 
    ```js
-   game.win({ heading: "Het is je gelukt!", message: "Elke zin die je maar wilt." });
+   game.win({ heading: "Het is je gelukt!", stars: 3, message: "Elke zin die je maar wilt." });
    ```
 
-   That saves progress, shows the win dialog with confetti, and its button takes her back
-   to the room, where the present unwraps and her hint opens. Once every present is played,
-   the big question starts by itself.
+   That saves progress and shows the win ribbon with confetti (`stars` is optional, 1 to 3).
+   It carries on by itself to the room, where the present unwraps and her hint card comes
+   out. Once every present is played, the big question starts by itself. For a ribbon
+   between rounds of your own game, use `await showRibbon({ kicker, heading, stars,
+   message, action: { label: "Verder" } })` from `js/game-kit.js`.
 
 Want the chef cat in your game? Use the shared kit like the baking game does:
 `setupKitchen("your-id")` from `games/kitchen/kitchen.js` gives you `chef.say()`, `meter()`,
@@ -311,7 +362,7 @@ Tips for phone-friendly games:
 
 Open `https://north-pole-workshop.github.io/watch/` on your laptop and leave it open. As soon as
 she opens the quest on her phone, her screen appears in a phone frame: every card flip, tap,
-win dialog and unwrap, with confetti on the laptop and a running "so far" list next to it.
+zoom, win and unwrap, with confetti on the laptop and a running "so far" list next to it.
 Connect the laptop to a TV if you can.
 
 While the watch page is connected, her screen shows a small "Live met de familie" badge,
@@ -320,8 +371,9 @@ so she knows. Only the quest's own pages are shared, never the rest of her phone
 **Cheer her on** ("Moedig Mare aan"). The watch page has buttons for hearts, applause and
 the like, a few quick phrases ("Je kunt het!", "Bijna!") and a box to type a short message.
 They pop up on her screen while she plays. To change the quick phrases, edit the `data-say`
-buttons in `watch/index.html`. When she's reading a note and the family is watching, she
-gets a "Stuur de familie een knuffel" (send a hug) button, which fills the laptop with hearts.
+buttons in `watch/index.html`. While the family is watching, a heart appears in her top
+bar: tapping it sends a hug ("Stuur de familie een knuffel"), which fills the laptop with
+hearts. The reveal at the end has a hug button too.
 
 **The big button.** At the end, when she has guessed, a gold panel appears at the top of the
 watch page with her guess and "Maak het grote cadeau open". That's yours to press: her phone

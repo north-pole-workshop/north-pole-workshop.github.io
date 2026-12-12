@@ -62,14 +62,14 @@ export function pinPhoto(stage, slot, at = POLAROID_AT[slot] ?? { x: 506, y: 112
   fillPhotos(stage);
 }
 
-/** For a one-step kitchen game: show the win dialog with a star rating after a short pause. */
+/** For a one-step kitchen game: the win ribbon with a star rating, after a short pause. */
 export async function finish(game, { heading, stars, detail }) {
   const before = starsOf(game.id);
   saveStars(game.id, stars);
   const best = before && stars > before ? " Nieuw record!" : "";
   sfx("sparkle");
   await sleep(1100);
-  game.win({ heading, message: `${starText(stars)}  ${detail}${best}`, photo: game.id });
+  game.win({ heading, stars, message: `${detail}${best}`, photo: game.id });
 }
 
 /** 3 stars if done within `three` seconds, 2 within `two`, otherwise 1. */

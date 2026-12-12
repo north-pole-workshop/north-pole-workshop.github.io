@@ -6,15 +6,17 @@
 //    3. bake.js      bakken (oven timing, the spatula and cooling rack)
 //    4. decorate.js  versieren (icing, candy, sprinkles, the platter)
 //
-//  Each step's drawing is a <template> in index.html. Between steps a card
-//  shows her stars; after the last one she wins the present. If she leaves
+//  Each step's drawing is a <template> in index.html. Between steps a ribbon
+//  shows her stars and carries on by itself; after the last one she wins
+//  the present. If she leaves
 //  halfway (or the page reloads), she carries on at the step she was at.
 //
 //  Dev mode: ?dev&step=3 starts at step 3 (handy while tuning a step).
 // ==========================================================================
 
-import { setupKitchen, pinPhoto, sleep, sfx, starText } from "../kitchen/kitchen.js";
+import { setupKitchen, pinPhoto, sleep, sfx } from "../kitchen/kitchen.js";
 import { starsOf, saveStars } from "../../js/progress.js";
+import { showRibbon } from "../../js/game-kit.js";
 import { liveEvent } from "../../js/live.js";
 import * as mix from "./mix.js";
 import * as roll from "./roll.js";
@@ -66,7 +68,7 @@ async function run() {
   const before = starsOf(GAME_ID);
   saveStars(GAME_ID, overall);
   const record = before && overall > before ? " Nieuw record!" : "";
-  game.win({ heading: last.heading, message: `${starText(overall)}  ${last.detail}${record}` });
+  game.win({ kicker: `Alle ${STEPS.length} stappen klaar!`, heading: last.heading, stars: overall, message: `${last.detail}${record}` });
 }
 
 /** Swap the step's drawing into the stage. */
@@ -84,39 +86,19 @@ function showStep(step, index, { quiet = false } = {}) {
   pinPhoto(stage, step.id);
 }
 
-/** The card between steps: her stars, and on to the next step. */
-function stepCard(index, result) {
-  return new Promise((resolve) => {
-    const next = STEPS[index + 1];
-    const dialog = document.createElement("dialog");
-    dialog.className = "step-card";
-    dialog.setAttribute("aria-labelledby", "step-card-heading");
-    dialog.innerHTML = `
-      <p class="step-card__kicker"></p>
-      <h2 id="step-card-heading"></h2>
-      <p class="step-card__stars" aria-label="${result.stars} van de 3 sterren">${[...starText(result.stars)]
-        .map((s, i) => `<span style="animation-delay: ${200 + i * 160}ms">${s}</span>`).join("")}</p>
-      <p class="step-card__detail"></p>
-      <ol class="step-card__dots" aria-hidden="true">${STEPS.map((_, i) => `<li${i <= index ? ' class="is-done"' : ""}></li>`).join("")}</ol>
-      <button class="btn" type="button"></button>`;
-    dialog.querySelector(".step-card__kicker").textContent = `Stap ${index + 1} van ${STEPS.length} klaar!`;
-    dialog.querySelector("h2").textContent = result.heading;
-    dialog.querySelector(".step-card__detail").textContent = result.detail;
-    const button = dialog.querySelector("button");
-    button.textContent = `Verder: ${next.name.toLowerCase()}`;
-    button.addEventListener("click", () => {
-      dialog.close();
-      dialog.remove();
-      sfx("whoosh");
-      resolve();
-    });
-    // the button is the way on (Escape doesn't skip it)
-    dialog.addEventListener("cancel", (event) => event.preventDefault());
-    document.body.append(dialog);
-    dialog.showModal();
-    button.focus();
-    sfx("chime");
-    liveEvent("step-done", { n: index + 1, total: STEPS.length, name: STEPS[index].name, stars: result.stars });
+/** Between steps: her stars on a ribbon, and on to the next step by itself. */
+async function stepCard(index, result) {
+  const next = STEPS[index + 1];
+  sfx("chime");
+  liveEvent("step-done", { n: index + 1, total: STEPS.length, name: STEPS[index].name, stars: result.stars });
+  await showRibbon({
+    kicker: `Stap ${index + 1} van ${STEPS.length} klaar!`,
+    heading: result.heading,
+    stars: result.stars,
+    message: result.detail,
+    dots: { done: index + 1, total: STEPS.length },
+    action: { label: `Verder: ${next.name.toLowerCase()}` },
+    auto: 3800,
   });
 }
 

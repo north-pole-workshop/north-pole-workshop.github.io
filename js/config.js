@@ -20,8 +20,10 @@
 //            "armchair", "curtain" or "table" (one present per spot, up to 6)
 //    game    folder of the game, or null while you're still making it (the
 //            present then stays stuck: "Wordt nog ingepakt")
-//    hint    the note she reads after winning: a teaser, not the answer.
-//            Use "\n" for a new line.
+//    hint    the card that comes out of the present after she wins: a teaser,
+//            not the answer. Keep it short: the card goes by itself after
+//            enough time to read it (12 seconds at most), though tapping the
+//            present shows it again. Use "\n" for a new line.
 // ==========================================================================
 
 export const config = {
@@ -56,7 +58,7 @@ export const config = {
   // (or change the names here). Any that are missing show a painted winter
   // scene instead, so nothing breaks. Captions are optional.
   photos: {
-    // In the living room. Tapping any of them opens the photo album.
+    // In the living room. Tapping a frame zooms in on it; she swipes through all the photos right there.
     wall: { src: "photos/wall.jpg", caption: "" },       // the big frame above the couch
     mantel: { src: "photos/mantel.jpg", caption: "" },   // the little frame on the mantel
     globe: { src: "photos/globe.jpg", caption: "" },     // inside the snow globe on the windowsill
@@ -67,7 +69,7 @@ export const config = {
     bake: { src: "photos/bake.jpg", caption: "" },
     decorate: { src: "photos/decorate.jpg", caption: "" },
 
-    // Extra photos that only appear in the album. Add as many as you like.
+    // Extra photos that only show up when she swipes through a frame. Add as many as you like.
     album: [
       { src: "photos/album-1.jpg", caption: "" },
       { src: "photos/album-2.jpg", caption: "" },
@@ -148,8 +150,9 @@ export const config = {
   },
 
   // A last surprise after the reveal: the big frame tips crooked and an
-  // envelope with this note falls out. Add a video too if you like, e.g. the
-  // family saying "Vrolijk kerstfeest" (an .mp4 in the photos/ folder).
+  // envelope falls out; tapped, this letter slides out of it. Add a video too
+  // if you like, e.g. the family saying "Vrolijk kerstfeest" (an .mp4 in the
+  // photos/ folder).
   secret: {
     afterReveal: true, // only once the big reveal is done (false: any time)
     heading: "Een geheimpje, alleen voor jou",

@@ -78,23 +78,49 @@ onFamilyMessage((kind, text) => {
   }
 });
 
-// "Send the family a hug" buttons
+// "Send the family a hug" buttons. data-hug="icon": an icon button (in the top bar),
+// which says thanks in a little tip under it instead of changing its text.
 export function wireHugButtons(root = document) {
   const buttons = [...root.querySelectorAll("[data-hug]")];
   if (!buttons.length) return;
   for (const button of buttons) {
     const label = button.textContent;
+    const icon = button.dataset.hug === "icon";
     button.addEventListener("click", () => {
       liveEvent("hug", {});
       floatEmoji("❤️", 6);
       sfx("hug");
-      button.textContent = "Knuffel verstuurd!";
+      buzz(20);
       button.disabled = true;
+      if (icon) {
+        button.classList.add("is-sent");
+        tipUnder(button, "Knuffel verstuurd!");
+      } else {
+        button.textContent = "Knuffel verstuurd!";
+      }
       setTimeout(() => {
-        button.textContent = label;
+        if (!icon) button.textContent = label;
+        button.classList.remove("is-sent");
         button.disabled = false;
       }, 3000);
     });
   }
   onWatchChange((watching) => buttons.forEach((button) => (button.hidden = !watching)));
+}
+
+/** A small note under a button for a few seconds. */
+export function tipUnder(anchor, text, ms = 2600) {
+  const box = anchor.getBoundingClientRect();
+  const centre = box.left + box.width / 2;
+  const x = Math.min(Math.max(centre, 110), innerWidth - 110);
+  const tip = document.createElement("p");
+  tip.className = "hud-tip";
+  tip.setAttribute("role", "status");
+  tip.textContent = text;
+  tip.style.left = `${x}px`;
+  tip.style.top = `${box.bottom + 12}px`;
+  tip.style.setProperty("--arrow", `${centre - x}px`);
+  document.body.append(tip);
+  setTimeout(() => tip.classList.add("is-leaving"), ms);
+  setTimeout(() => tip.remove(), ms + 500);
 }

@@ -4,8 +4,9 @@
 //  Once the big present is open (js/question.js) and she closes it, the lamp
 //  goes off, snow falls inside the room, a banner says "Vrolijk kerstfeest",
 //  and a framed "Diploma Kerstkampioen" appears on the wall above the
-//  armchair. Tapping it shows the certificate (every game with her stars),
-//  which she can save to her phone as a picture.
+//  armchair: the real certificate, with every game and her stars, painted
+//  right into the frame. The camera comes close so she can read it, and she
+//  can save it to her phone as a picture. No popup: it hangs in the room.
 // ==========================================================================
 
 import { config } from "./config.js";
@@ -13,26 +14,32 @@ import { isUnwrapped, starsOf, finaleYear, markFinale, revealedYear, loadProgres
 import { sfx, buzz } from "./audio.js";
 import { liveEvent } from "./live.js";
 import { burst } from "./confetti.js";
+import { camera } from "./camera.js";
 
 const $ = (id) => document.getElementById(id);
 
-export function setupFinale({ scene, bubbleAt, scrollToSceneX, roomLife, runawayTotal }) {
+export function setupFinale({ scene, scrollToSceneX, roomLife, runawayTotal, companion }) {
   const frame = $("certificate-frame");
-  const dialog = $("certificate");
+  const frameEdge = frame.querySelector(".r-certificate__frame");
+  const wallPicture = $("certificate-picture");
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const allUnwrapped = () => config.presents.every((p) => isUnwrapped(p.id));
   const catName = config.catName ?? "Kaneel";
-  let picture = null; // the certificate as a PNG file, made when the dialog opens
+  let canvas = null; // the certificate, drawn once per visit (and again after the celebration)
 
-  if (finaleYear()) scene.classList.add("is-certified");
+  if (finaleYear()) {
+    scene.classList.add("is-certified");
+    paintWall();
+  }
 
   // ---------- the celebration ----------
 
-  /** Resolves once the certificate is on the wall (or straight away if it already happened). */
+  /** Resolves once she has looked at the certificate on the wall (or straight away if it already happened). */
   async function celebrate() {
     if (finaleYear() || !allUnwrapped() || !revealedYear()) return;
     markFinale();
     liveEvent("finale", {});
+    const painting = paintWall();
 
     roomLife.setNight(true, { quiet: true });
     sfx("fanfare");
@@ -50,12 +57,18 @@ export function setupFinale({ scene, bubbleAt, scrollToSceneX, roomLife, runaway
     banner.hidden = true;
     banner.classList.remove("is-leaving");
 
-    // the certificate appears on the wall
-    scrollToSceneX(1516, true);
+    // the certificate appears on the wall, and the camera goes to have a look
+    await painting;
+    scrollToSceneX(1518, true);
     await wait(reducedMotion ? 0 : 600);
     scene.classList.add("is-certified", "is-certifying");
     sfx("chime");
-    bubbleAt(frame, "Een diploma, speciaal voor jou! Tik erop.");
+    await wait(reducedMotion ? 0 : 1100);
+    companion.say([
+      { text: "Kijk! Je diploma hangt aan de muur.", mood: "happy" },
+      "Met al je sterren erop. Je kunt hem ook bewaren als foto!",
+    ], { interrupt: true });
+    await view();
   }
 
   function letItSnow(ms) {
@@ -79,7 +92,7 @@ export function setupFinale({ scene, bubbleAt, scrollToSceneX, roomLife, runaway
     }, ms + 2200);
   }
 
-  // ---------- the certificate ----------
+  // ---------- the certificate on the wall ----------
 
   function details() {
     const caught = Object.keys(loadProgress().runaways ?? {}).length;
@@ -94,42 +107,42 @@ export function setupFinale({ scene, bubbleAt, scrollToSceneX, roomLife, runaway
     };
   }
 
-  const starText = (n) => (n ? "★".repeat(n) + "☆".repeat(3 - n) : "gebakken");
-
-  function openCertificate() {
-    const d = details();
-    $("cert-name").textContent = d.name;
-    $("cert-text").textContent = `met kerst ${d.year} alle kerstspelletjes heeft uitgespeeld.`;
-    $("cert-steps").replaceChildren(...d.steps.map((step) => {
-      const li = document.createElement("li");
-      const title = document.createElement("span");
-      title.textContent = step.title;
-      const stars = document.createElement("span");
-      stars.className = "certificate__stars";
-      stars.textContent = starText(step.stars);
-      li.append(title, stars);
-      return li;
-    }));
-    $("cert-runaways").textContent = `Ontsnapte koekjes gevangen: ${d.caught} van ${d.total}`;
-    $("cert-chef").textContent = d.cat;
-    $("cert-from").textContent = d.from;
-    dialog.showModal();
-    sfx("paper");
-    liveEvent("certificate", {});
-    scene.classList.remove("is-certifying");
-
-    // make the picture now, so "Opslaan als foto" can share it straight away
-    picture = null;
-    makePicture(d).then((file) => (picture = file)).catch(() => (picture = null));
+  // Paint the real certificate into the little frame (a JPEG is plenty for the wall,
+  // and it reaches the family's watch page too)
+  async function paintWall() {
+    try {
+      canvas = await drawCertificate(details());
+      const small = document.createElement("canvas");
+      small.width = 720;
+      small.height = 900;
+      small.getContext("2d").drawImage(canvas, 0, 0, small.width, small.height);
+      wallPicture.setAttribute("href", small.toDataURL("image/jpeg", 0.86));
+      frame.classList.add("has-picture");
+    } catch {
+      // the little sketch stays in the frame
+    }
   }
 
-  $("cert-save").addEventListener("click", async () => {
-    const file = picture ?? (await makePicture(details()));
+  /** Come close to the certificate. Resolves when the camera leaves it again. */
+  async function view() {
+    liveEvent("certificate", {});
+    let left;
+    const gone = new Promise((resolve) => (left = resolve));
+    const arrived = await camera.focus(frame, { measure: frameEdge, maxScale: 7, pad: 0.05, onRelease: () => left() });
+    scene.classList.remove("is-certifying");
+    if (arrived) camera.setChips([{ label: "Opslaan als foto", onClick: save }]);
+    return gone;
+  }
+
+  async function save() {
+    if (!canvas) await paintWall();
+    const file = await pngFile(canvas);
     if (!file) return;
     if (navigator.canShare?.({ files: [file] })) {
       try {
         await navigator.share({ files: [file], title: "Mijn kerstdiploma" });
         liveEvent("certificate-saved", {});
+        companion.say("Bewaard! Mooi voor in je fotoalbum.", { mood: "happy", interrupt: true });
         return;
       } catch (error) {
         if (error?.name === "AbortError") return;
@@ -144,17 +157,17 @@ export function setupFinale({ scene, bubbleAt, scrollToSceneX, roomLife, runaway
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
     liveEvent("certificate-saved", {});
-  });
+    companion.say("Gedownload! Hij staat bij je foto's of downloads.", { mood: "happy", interrupt: true });
+  }
 
-  dialog.addEventListener("click", (event) => {
-    if (event.target === dialog) dialog.close();
-  });
-
-  frame.addEventListener("click", openCertificate);
+  const open = () => {
+    if (!camera.focusedOn(frame)) view();
+  };
+  frame.addEventListener("click", open);
   frame.addEventListener("keydown", (event) => {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-      openCertificate();
+      open();
     }
   });
 
@@ -169,7 +182,7 @@ export function setupFinale({ scene, bubbleAt, scrollToSceneX, roomLife, runaway
 //  Drawing the certificate as a picture (1080 x 1350, phone-gallery friendly)
 // ==========================================================================
 
-async function makePicture(d) {
+async function drawCertificate(d) {
   const W = 1080;
   const H = 1350;
   await Promise.all([
@@ -251,6 +264,10 @@ async function makePicture(d) {
   }
   seal(ctx, W / 2, sigY - 20);
 
+  return canvas;
+}
+
+async function pngFile(canvas) {
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
   if (!blob) return null;
   return new File([blob], "Kerstdiploma.png", { type: "image/png" });

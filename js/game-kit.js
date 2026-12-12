@@ -5,10 +5,12 @@
 //    const game = setupGame("memory");   // id from js/config.js
 //    ...
 //    game.win();                         // when she wins
+//    game.win({ heading, stars: 2, message })  // with a star rating
 //
 //  setupGame also:
 //    - sends her back to the hub if this game is still locked
-//    - points any link with a data-back attribute at the hub
+//    - points any link with a data-back attribute at the hub (wrapped in
+//      the present's paper on the way, see js/transition.js)
 //    - adds a "Nu winnen" button in dev mode (?dev in the URL)
 //    - starts the live view, so the family can watch on the laptop
 // ==========================================================================
@@ -25,6 +27,7 @@ import { burst } from "./confetti.js";
 import { photoFor, loads } from "./photos.js";
 import { startLive, liveEvent } from "./live.js";
 import { sfx, buzz, soundButton } from "./audio.js";
+import { leaveTo } from "./transition.js";
 import "./cheers.js"; // the family's cheers pop up on game pages too
 
 // photos already known to load (checked when the game starts, so the win screen can show them at once)
@@ -46,8 +49,14 @@ export function setupGame(id, { photo: winPhoto = id } = {}) {
     location.replace(HUB_URL);
   }
 
+  // "Terug": back to the living room, wrapped in this present's paper
   for (const link of document.querySelectorAll("[data-back]")) {
     link.href = HUB_URL.href;
+    link.addEventListener("click", (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      leaveTo(HUB_URL.href, { color: present?.color, from: link });
+    });
   }
 
   // the sound button sits next to Back
@@ -63,15 +72,15 @@ export function setupGame(id, { photo: winPhoto = id } = {}) {
 
   let won = false;
 
-  // photo: the name of a photo in config.photos to show on the win screen
-  // (by default the one named like this game, if there is one)
-  function win({ heading = "Het is je gelukt!", message = "Je cadeau ligt klaar om uit te pakken.", photo = winPhoto } = {}) {
+  // stars: 1 to 3 (optional); photo: the name of a photo in config.photos to
+  // show when she wins (by default the one named like this game, if there is one)
+  function win({ kicker, heading = "Het is je gelukt!", message = "Je cadeau ligt klaar om uit te pakken.", stars = 0, photo = winPhoto } = {}) {
     if (won) return;
     won = true;
     const replay = isUnwrapped(id);
     markUnwrapped(id);
-    liveEvent("win", { id, title: present?.title ?? document.title, heading, message });
-    showWinDialog({ id, heading, message, replay, photo });
+    liveEvent("win", { id, title: present?.title ?? document.title, heading, message, stars });
+    showWin({ id, kicker, heading, stars, message, replay, photo });
     burst();
     sfx("fanfare");
     buzz([40, 60, 40]);
@@ -84,47 +93,110 @@ export function setupGame(id, { photo: winPhoto = id } = {}) {
   return { id, present, win, isDev: dev };
 }
 
-function showWinDialog({ id, heading, message, replay, photo }) {
+function showWin({ id, kicker, heading, stars, message, replay, photo }) {
   const hubLink = new URL(HUB_URL);
   if (!replay) hubLink.searchParams.set("unwrapped", id);
+  const present = findPresent(id);
+  showRibbon({
+    kicker: kicker ?? "Gelukt!",
+    heading,
+    stars,
+    message,
+    photo,
+    action: { label: replay ? "Terug naar de woonkamer" : "Pak je cadeau uit", href: hubLink.href },
+    auto: readTime(`${heading} ${message}`) + (photo && photoFor(photo) ? 1500 : 0),
+  }).then(({ from }) => leaveTo(hubLink.href, { color: present?.color, from }));
+}
 
-  const dialog = document.createElement("dialog");
-  dialog.className = "win";
-  dialog.setAttribute("aria-labelledby", "win-heading");
-  dialog.innerHTML = `
-    <h2 id="win-heading"></h2>
-    <p></p>
-    <a class="btn" href="${hubLink.href}">${replay ? "Terug naar de cadeaus" : "Pak je cadeau uit"}</a>
-  `;
-  dialog.querySelector("h2").textContent = heading;
-  dialog.querySelector("p").textContent = message;
+/** Time to read a few words, give or take. */
+function readTime(text) {
+  return Math.min(9000, Math.max(5000, 2600 + text.length * 40));
+}
 
-  const picture = photo ? photoFor(photo) : null;
-  const addPhoto = () => {
-    const figure = document.createElement("figure");
-    figure.className = "win__photo";
-    const img = document.createElement("img");
-    img.alt = picture.caption || "Een foto";
-    img.onerror = () => figure.remove();
-    img.src = picture.src;
-    figure.append(img);
-    if (picture.caption) {
-      const caption = document.createElement("figcaption");
-      caption.textContent = picture.caption;
-      figure.append(caption);
-    }
-    dialog.prepend(figure);
-  };
-  if (picture && loadsNow.has(picture.src)) addPhoto();
-  // a photo that wasn't checked yet: add it as soon as it turns out to exist
-  else if (picture) loads(picture.src).then((ok) => ok && dialog.isConnected && addPhoto());
+/**
+ * The banner after a win (or a finished step): a gift tag on a ribbon across
+ * the screen. There's nothing to close: the button fills up and it carries on
+ * by itself, or straight away with a tap. Tapping the tag itself stops the
+ * countdown, for a longer look (the button still goes on).
+ *
+ *   await showRibbon({ kicker, heading, stars, message, photo, dots, action: { label, href }, auto })
+ *
+ * Resolves with { from } (the button) when she goes on. With action.href the
+ * caller does the going (so it can wrap the page up first).
+ */
+export function showRibbon({ kicker = "", heading = "", stars = 0, message = "", photo = null, dots = null, action, auto = 5000 }) {
+  return new Promise((resolve) => {
+    const layer = document.createElement("div");
+    layer.className = "ribbon";
+    layer.innerHTML = `
+      <div class="ribbon__band" aria-hidden="true"></div>
+      <section class="ribbon__card" role="status" aria-live="polite">
+        <p class="ribbon__kicker"></p>
+        <h2 class="ribbon__heading"></h2>
+        ${stars ? `<p class="ribbon__stars" aria-label="${stars} van de 3 sterren">${[1, 2, 3]
+          .map((n) => `<span class="${n <= stars ? "is-on" : ""}" style="animation-delay: ${450 + n * 170}ms">${n <= stars ? "★" : "☆"}</span>`).join("")}</p>` : ""}
+        <p class="ribbon__message"></p>
+        ${dots ? `<ol class="ribbon__dots" aria-hidden="true">${Array.from({ length: dots.total }, (_, i) => `<li class="${i < dots.done ? "is-done" : ""}"></li>`).join("")}</ol>` : ""}
+        <${action.href ? "a" : "button type=\"button\""} class="btn ribbon__go"><span class="ribbon__fill" aria-hidden="true"></span><span class="ribbon__label"></span></${action.href ? "a" : "button"}>
+      </section>`;
+    const card = layer.querySelector(".ribbon__card");
+    layer.querySelector(".ribbon__kicker").textContent = kicker;
+    layer.querySelector(".ribbon__kicker").hidden = !kicker;
+    layer.querySelector(".ribbon__heading").textContent = heading;
+    layer.querySelector(".ribbon__message").textContent = message;
+    layer.querySelector(".ribbon__message").hidden = !message;
+    const go = layer.querySelector(".ribbon__go");
+    go.querySelector(".ribbon__label").textContent = action.label;
+    if (action.href) go.href = action.href;
+    layer.style.setProperty("--auto", `${auto}ms`);
 
-  // Keep the dialog up if Escape is pressed; the button is the way forward
-  dialog.addEventListener("cancel", (event) => event.preventDefault());
+    // her photo, pinned to the tag like a polaroid (once it's known to load)
+    const picture = photo ? photoFor(photo) : null;
+    const addPhoto = () => {
+      const figure = document.createElement("figure");
+      figure.className = "ribbon__photo";
+      const img = document.createElement("img");
+      img.alt = picture.caption || "Een foto";
+      img.onerror = () => figure.remove();
+      img.src = picture.src;
+      figure.append(img);
+      if (picture.caption) {
+        const caption = document.createElement("figcaption");
+        caption.textContent = picture.caption;
+        figure.append(caption);
+      }
+      card.prepend(figure);
+      card.classList.add("has-photo");
+    };
+    if (picture && loadsNow.has(picture.src)) addPhoto();
+    else if (picture) loads(picture.src).then((ok) => ok && layer.isConnected && addPhoto());
 
-  document.body.append(dialog);
-  dialog.showModal();
-  dialog.querySelector("a").focus();
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      layer.classList.add("is-leaving");
+      sfx("whoosh");
+      if (!action.href) setTimeout(() => layer.remove(), 450);
+      resolve({ from: go });
+    };
+    let timer = setTimeout(finish, auto + 700);
+
+    go.addEventListener("click", (event) => {
+      event.preventDefault(); // the caller goes there, wrapped in paper
+      finish();
+    });
+    // a tap on the tag: stay a while
+    card.addEventListener("click", (event) => {
+      if (event.target.closest(".ribbon__go") || done) return;
+      clearTimeout(timer);
+      layer.classList.add("is-paused");
+    });
+    document.body.append(layer);
+    // keyboard and mouse: ready to press Enter (on a phone a focus ring would only distract)
+    if (matchMedia("(pointer: fine)").matches) go.focus({ preventScroll: true });
+  });
 }
 
 /** Small floating toolbar shown only in dev mode (folded behind a "Dev" button on phones). */
