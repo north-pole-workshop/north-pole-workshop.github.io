@@ -497,6 +497,29 @@ const SFX = {
     noise({ t: t + length, type: "highpass", freq: 3800, attack: 0.004, decay: 1.6, gain: 0.24 });
     tone(95, { t: t + length, to: 48, glide: 0.25, decay: 0.6, gain: 0.45 });
   },
+  // ---------- the dice game ----------
+  // dice landing on the felt of the dice tray, and knocking into each other
+  dice(count = 6) {
+    const hits = 4 + Math.round(Math.min(6, count) * 1.5);
+    let t = 0.04;
+    for (let i = 0; i < hits; i++) {
+      const k = 1 - i / hits;
+      noise({ t, type: "lowpass", freq: 700 + Math.random() * 600, decay: 0.05, gain: 0.05 + 0.14 * k });
+      if (Math.random() < 0.65) noise({ t: t + 0.004, type: "bandpass", freq: 2400 + Math.random() * 1800, q: 5, decay: 0.025, gain: 0.03 + 0.05 * k });
+      t += 0.03 + i * 0.011 + Math.random() * 0.03;
+    }
+  },
+  // a felt-tip marker on a wipe-clean board: two squeaky strokes per cross
+  marker(strokes = 1) {
+    for (let i = 0; i < Math.min(5, strokes); i++) {
+      noise({ t: i * 0.1, type: "bandpass", freq: 3400 + Math.random() * 1000, q: 7, attack: 0.012, decay: 0.07, gain: 0.05 });
+      noise({ t: i * 0.1 + 0.065, type: "bandpass", freq: 3000 + Math.random() * 1000, q: 7, attack: 0.012, decay: 0.06, gain: 0.045 });
+    }
+  },
+  // the eraser rubbing over the board
+  wipe(seconds = 0.3) {
+    for (let t = 0; t < Math.min(3, seconds); t += 0.12) noise({ t, freq: 1200 + Math.random() * 600, q: 0.8, attack: 0.03, decay: 0.08, gain: 0.05 });
+  },
 };
 
 /**

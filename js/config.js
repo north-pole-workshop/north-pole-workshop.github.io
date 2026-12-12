@@ -124,21 +124,22 @@ export const config = {
       },
     },
 
-    // Room for more games. Copy games/template/ to make one, set `game` to its
-    // folder and fill in the rest. Delete the ones you don't need.
     {
-      id: "spel-3",
-      title: "Spelletje 3",
-      wish: "Iets van je lijstje",
-      real: false,
+      id: "dobbelen",
+      title: "Dobbelavond",
+      wish: "Keer op Keer deluxe & Clever deluxe",
+      real: false, // true if you're getting her the dice games (or one of them: say which in `reveal`)
       color: "gold",
       spot: "stocking",
-      game: null,
+      game: "games/dobbelen/",
       hint: {
         heading: "Hmm... wat zou het zijn?",
-        message: "Schrijf hier een hint.",
+        message: "Gooien, kiezen, afkruisen... en daarna alles weer uitvegen.\nZou je ze echt krijgen? Of was het alleen een spelletje?",
       },
     },
+
+    // Room for more games. Copy games/template/ to make one, set `game` to its
+    // folder and fill in the rest. Delete the ones you don't need.
     {
       id: "spel-4",
       title: "Spelletje 4",

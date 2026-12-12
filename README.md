@@ -61,7 +61,8 @@ watch/playout.js       plays her screen back at her own pace (smooth, in her ord
 
 games/bakken/          Kerstbakkerij, the baking game: four steps on one page
 games/fotoprinter/     Klik & Print, the photo printer game: pair, take photos, print, selfie
-games/kitchen/         the chef cat, cookies, wooden utensils and touch helpers both games use
+games/dobbelen/        Dobbelavond, the dice game: Worp op Worp and Pienter on one wipe-clean board
+games/kitchen/         the chef cat, cookies, wooden utensils and touch helpers the games use
 games/template/        a starter to copy for each new game
 games/memory/          a finished example game (memory) you can use or copy
 
@@ -92,7 +93,8 @@ and open `http://<your-computer's-local-IP>:8000` on the phone. Or just push and
 | Add to the URL | What it does |
 | --- | --- |
 | `?dev` | Dev mode for this tab: a **Nu winnen** (win now) button in games, plus **Opnieuw beginnen** (reset progress), **Alles vinden** (find all), **Alles uitpakken** (unwrap all) and **Finale** (every game played, ending from the start: the big question) in the room. On a phone they fold away behind a small **Dev** button in the corner. It also lets you open games that aren't ready. |
-| `?dev&step=3` | In the baking game or the photo game: start at that step (handy while tuning one step). |
+| `?dev&step=3` | In the baking game or the photo game: start at that step (handy while tuning one step). In the dice game, `step=2` starts at Pienter. |
+| `?dev&seed=7` | In the dice game: the same dice every time (any number), handy for trying something twice. |
 | `?dev=off` | Leave dev mode. |
 | `?reset` | Clear all progress on this device. |
 | `?door` | Show the flight and the front door again (normally once per visit). |
@@ -106,7 +108,8 @@ Everything is in `js/config.js`:
 - `recipientName` ("Mare") and `fromName` ("je Secret Santa") fill in the greeting, the
   sign-off on the letter, the door mat, the snow globe, the certificate and the watch page.
 - `catName` is the cat on the armchair ("Kaneel"), who talks to her in the room, is the
-  chef in the baking game and the photographer in the photo game.
+  chef in the baking game, the photographer in the photo game and her game-night partner
+  in the dice game.
 - `flight` is the flight at the start of each visit: where she flies from and to, what's on
   her boarding pass, and her time zone for the watch page. `flight: null` skips it.
 - `stockings` are the names on the three stockings; `"{name}"` is her name.
@@ -122,11 +125,12 @@ Everything is in `js/config.js`:
 - `reveal`: what the big present shows at the end (see below).
 - `secret`: the letter behind the frame, a last surprise after the reveal.
 
-Right now there are two finished games (the baking game, `bakken`, and the photo printer
-game, `fotoprinter`) and two placeholders (`spel-3`, `spel-4`) with `game: null`. In the
-room they stay stuck ("Wordt nog ingepakt") until you give them a game. Delete the ones you don't need, or add more (the room
-has six hiding spots). The ending only starts once every present has been played, so while
-placeholders are left, use dev mode's **Finale** to try it.
+Right now there are three finished games (the baking game, `bakken`, the photo printer
+game, `fotoprinter`, and the dice game, `dobbelen`) and one placeholder (`spel-4`) with
+`game: null`. In the room a placeholder stays stuck ("Wordt nog ingepakt") until you give it
+a game. Delete it if you don't need it, or add more (the room has six hiding spots). The
+ending only starts once every present has been played, so while a placeholder is left, use
+dev mode's **Finale** to try it.
 
 Don't rename a present's `id` once she's started, or that present wraps itself up again.
 
@@ -406,12 +410,53 @@ and the silly devices (`OTHERS`) at the top of `pair.js`. The village is plain S
 **Testing it:** `games/fotoprinter/?dev&step=2` starts at the photo hunt (with stand-in
 prints for the steps before), and `step=3` at the selfie. **Nu winnen** skips the whole game.
 
+## The dice game (Dobbelavond)
+
+One present (`games/dobbelen/`, in the stocking), inspired by the two dice games on her list,
+Keer op Keer deluxe and Clever deluxe. It's a game night with Kaneel: two quick rounds that
+play a real part of each game's loop, on one double-sided board. Like every present it's a
+"maybe": set `real: true` in `js/config.js` if you're giving her the games (if it's only one
+of the two, say which in `reveal.message`). The wish line names both; change it to
+whatever you like.
+
+It starts with a **deluxe box** on the table. She taps it, the lid flies off, and out come a
+wipe-clean board and a dice tray.
+
+| Round | How it plays | Stars for |
+| --- | --- | --- |
+| 1. Worp op Worp (`worp.js`, after Keer op Keer) | A board of 9 columns and 7 rows of coloured boxes, with stars, column points and 4 jokers (!). Each throw has 3 colour dice and 3 number dice. She picks one of each and crosses off exactly that many connected boxes of that colour, starting in the middle column E or next to earlier crosses. A joker face (?) stands for any colour or number and costs an exclamation mark. She and Kaneel take turns throwing: the thrower picks first and the other picks from the four dice that are left. Kaneel has his own little board next to his face. It's played like the deluxe edition's cooperative side, with a mission card: fill column E, cross 3 stars, fill one more column. | Few throws (8 or fewer: 3 stars) |
+| Between | Kaneel hands her the eraser: she wipes the board clean with her finger (a tap on the eraser does it for her), and the board flips over. | |
+| 2. Pienter (`pienter.js`, after Clever) | Six dice: white, yellow, blue, green, orange and pink. She throws, picks one and uses it in its colour's area; every lower die slides onto the silver tray. She throws what's left, three picks in all. Then Kaneel takes his turn (he always grabs the highest), and she may use one die from his silver tray. White counts as any colour; blue counts blue + white. Bonus boxes fire straight away and can set each other off: crosses, numbers, a re-roll, +1 (another die from the silver tray) and paw prints (worth as much as her weakest area at the end). Two rounds, then the areas are added up. | Points (45 or more: 3 stars) |
+
+**The deluxe touches:** the dice roll in a felt-lined dice tray; the colour dice and boxes have
+shapes on them as well as colours (like the deluxe dice for colour-blind players); she draws
+with a marker and wipes it off again ("no score pad needed"); the silver tray is a real tray on
+the table; and Pienter has a new colour, as Clever deluxe has: flamingo pink, a small nod to
+Bonaire. The names and boards are original (no copied score sheets or logos).
+
+**Never too long:** Kaneel plays along and leaves her good dice, and the dice quietly help a
+little more the longer round 1 takes, so the missions are done in about 6 to 10 throws. The
+whole game takes 4 or 5 minutes. After round 1 her result is saved, so a reload starts at
+Pienter.
+
+**On the watch page** the family sees the dice tumble and the crosses appear, and the list
+follows along: what she threw (once the dice have landed), the columns she fills, every
+mission, chain reactions and the final scores.
+
+**Changing things:** what Kaneel says is in `worp.js` and `pienter.js`. The board, the stars,
+the column points, the missions and the dice's helping hand are in `worp-rules.js`; Pienter's
+areas, bonuses and the number of rounds in `pienter-rules.js`. Those two files are only rules
+(no drawing), so they're easy to change.
+
+**Testing it:** `games/dobbelen/?dev&step=2` starts at Pienter, and `?dev&seed=7` gives the
+same dice every time. **Nu winnen** skips the whole game.
+
 ## Adding a game
 
-1. Pick a present in `js/config.js` (one of the placeholders, say `spel-3`) and fill in its
+1. Pick a present in `js/config.js` (the placeholder `spel-4`, or a new one) and fill in its
    `title` (the game's name), `wish` (the thing on her list it's about), `real` and `hint`.
 2. Copy `games/template/` to a new folder, e.g. `games/sneeuwbal/`.
-3. In the new `game.js`, set `GAME_ID` to the present's `id` (`"spel-3"`).
+3. In the new `game.js`, set `GAME_ID` to the present's `id` (`"spel-4"`).
 4. In `config.js`, set that present's `game` to `"games/sneeuwbal/"`.
 5. Build the game. When she wins, call:
 

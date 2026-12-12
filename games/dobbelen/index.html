@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dobbelavond</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0d2620">
+  <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+  <link rel="preload" href="../../assets/fonts/grandstander.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../kitchen/kitchen.css">
+  <link rel="stylesheet" href="dobbelen.css">
+  <!-- Arriving wrapped in a present's paper (js/transition.js): covered until it tears open -->
+  <script>try{var w=JSON.parse(sessionStorage.getItem("secret-santa-wrap"));if(w&&Date.now()-w.t<4000){var r=document.documentElement;r.classList.add("is-arriving");r.style.setProperty("--wrap",w.wrap);r.style.setProperty("--ribbon",w.ribbon)}}catch(e){}</script>
+</head>
+<body class="game-page dice-page" data-phase="intro">
+  <!--
+    "Dobbelavond": a game night with Kaneel, about two dice games on her
+    wish list. Two rounds on one double-sided, wipe-clean board:
+      1. Worp op Worp   colour + number, cross connected boxes (worp.js)
+      2. Pienter        pick dice, the lower ones go to the silver tray (pienter.js)
+    In between she wipes the board clean and it flips over (dobbelen.js).
+    The dice and their tray are in dice.js; the rules (without drawing)
+    in worp-rules.js and pienter-rules.js.
+  -->
+  <header class="game-bar">
+    <a class="btn btn--quiet btn--small" href="../../" data-back aria-label="Terug naar de woonkamer">Terug</a>
+    <h1 class="game-title">Dobbelavond</h1>
+    <p class="game-stat" id="step-text"></p>
+  </header>
+
+  <main class="avond" id="avond">
+    <div class="avond__cat">
+      <div id="chef"></div>
+      <!-- Kaneel's own little board (round 1): he plays along -->
+      <div class="cat-board" id="cat-board" hidden aria-label="Het bord van Kaneel"></div>
+    </div>
+
+    <!-- The board: one side "Worp op Worp", the other "Pienter" -->
+    <section class="tableau" id="tableau" aria-label="Speelbord">
+      <div class="tableau__card" id="tableau-card">
+        <div class="tableau__face" id="face-worp"></div>
+        <div class="tableau__face" id="face-pienter" hidden></div>
+      </div>
+      <!-- the eraser, between the two rounds -->
+      <div class="eraser" id="eraser" hidden aria-label="De wisser">
+        <span class="eraser__felt"></span>
+        <span class="eraser__grip"></span>
+      </div>
+    </section>
+
+    <!-- The deluxe dice tray (and, in round 2, the silver tray) -->
+    <section class="bak" id="bak" aria-label="Dobbelbak">
+      <div class="bak__felt" id="bak-felt"></div>
+      <div class="bak__side">
+        <div class="bak__platter" id="bak-platter"><span class="bak__label">Zilveren schaal</span></div>
+        <div class="bak__cat" id="bak-cat"><span class="bak__label" data-cat-name>Kaneel</span></div>
+      </div>
+      <div class="bak__slots" id="bak-slots">
+        <span class="bak__label" id="slots-label">Jouw keuze</span>
+        <span class="bak__slot"></span><span class="bak__slot"></span><span class="bak__slot"></span>
+      </div>
+      <div class="bak__dice" id="bak-dice"></div>
+    </section>
+
+    <div class="avond__actions" id="actions">
+      <button class="btn btn--big dice-go" type="button" id="btn-throw" hidden>Gooien</button>
+      <button class="btn btn--quiet dice-small" type="button" id="btn-reroll" hidden>↻ Opnieuw gooien</button>
+      <button class="btn btn--quiet dice-small" type="button" id="btn-done" hidden>Klaar</button>
+      <button class="btn btn--quiet dice-small" type="button" id="btn-pass" hidden>Passen</button>
+    </div>
+  </main>
+
+  <!-- The box it all came in -->
+  <div class="deluxe-box" id="deluxe-box" hidden>
+    <button class="deluxe-box__box" type="button" id="box-open" aria-label="Doe de doos open">
+      <span class="deluxe-box__base"></span>
+      <span class="deluxe-box__lid">
+        <span class="deluxe-box__dice" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="deluxe-box__title">Dobbelavond</span>
+        <span class="deluxe-box__sub">deluxe-editie</span>
+        <span class="deluxe-box__note">2 spellen · uitwisbaar · met dobbelbak</span>
+      </span>
+    </button>
+    <p class="deluxe-box__hint">Tik op de doos</p>
+  </div>
+
+  <script type="module" src="dobbelen.js"></script>
+</body>
+</html>

@@ -30,6 +30,7 @@ const screen = $("screen");
 const feed = $("feed");
 
 const name = config.recipientName;
+const cat = config.catName ?? "de kat";
 document.title = `Meekijken met ${name}`;
 $("watch-title").textContent = `We kijken mee met ${name}`;
 
@@ -334,14 +335,18 @@ function onHerEvent(tag, data = {}) {
       addToFeed("Ze leest haar verlanglijstje aan de muur");
       break;
 
-    case "step":
-      setNow(`${name} is bij stap ${data.n} van ${data.total}:`, data.name);
-      if (data.n > 1) addToFeed(`Stap ${data.n} van ${data.total}: ${data.name}`);
+    case "step": {
+      const word = data.word ?? "stap"; // the dice game has "potjes"
+      setNow(`${name} is bij ${word} ${data.n} van ${data.total}:`, data.name);
+      if (data.n > 1) addToFeed(`${word[0].toUpperCase()}${word.slice(1)} ${data.n} van ${data.total}: ${data.name}`);
       break;
+    }
 
-    case "step-done":
-      addToFeed(`Stap ${data.n} klaar: ${"★".repeat(data.stars)}${"☆".repeat(3 - data.stars)}`, { detail: data.name });
+    case "step-done": {
+      const word = data.word ?? "stap";
+      addToFeed(`${word[0].toUpperCase()}${word.slice(1)} ${data.n} klaar: ${"★".repeat(data.stars)}${"☆".repeat(3 - data.stars)}`, { detail: data.name });
       break;
+    }
 
     // ---------- the photo printer game ----------
 
@@ -388,6 +393,59 @@ function onHerEvent(tag, data = {}) {
     case "photo-wall":
       setNow(`${name} bewondert`, "haar fotomuur");
       addToFeed(`Haar fotomuur hangt vol: ${data.count} foto's!`, { big: true });
+      break;
+
+    // ---------- the dice game ----------
+
+    case "dice-box":
+      setNow(`${name} opent`, "de deluxe-doos");
+      addToFeed("Ze opent de deluxe-doos: twee dobbelspellen!");
+      break;
+
+    case "dice-throw":
+      setNow(data.by === "cat" ? `${cat} gooit:` : `${name} gooit:`, data.text);
+      break;
+
+    case "dice-hold":
+      if (data.text) setNow(`${name} kiest`, data.text);
+      break;
+
+    case "dice-cat":
+      setNow(`${cat} neemt`, `${data.text}. ${name} kiest uit de rest`);
+      break;
+
+    case "dice-move":
+      setNow(data.text === "passen" ? `${name} past` : `${name} zet:`, data.text === "passen" ? "deze keer niks" : data.text);
+      break;
+
+    case "dice-column":
+      addToFeed(`Kolom ${data.col} vol! +${data.points}`);
+      break;
+
+    case "dice-mission":
+      addToFeed(`Missie ${data.n} van ${data.total} gehaald: ${data.text}`, { big: data.n === data.total });
+      break;
+
+    case "dice-wipe":
+      if (data.step === "start") setNow(`${name} veegt`, "het bord schoon");
+      else if (data.step === "done") addToFeed("Bord schoongeveegd, geen scoreblok nodig");
+      else if (data.step === "flipped") addToFeed("Bord omgedraaid: nu Pienter!");
+      break;
+
+    case "dice-round":
+      addToFeed(`Pienter, ronde ${data.n} van ${data.total}`);
+      break;
+
+    case "dice-reroll":
+      setNow(`${name} gebruikt`, "een herkansing");
+      break;
+
+    case "dice-chain":
+      addToFeed(`Kettingreactie! ${data.n} bonussen achter elkaar`, { big: data.n >= 3 });
+      break;
+
+    case "dice-score":
+      addToFeed(`${data.name}: ${data.total} punten`, { big: true, detail: data.throws ? `in ${data.throws} worpen` : "" });
       break;
 
     // ---------- the big question at the end ----------
