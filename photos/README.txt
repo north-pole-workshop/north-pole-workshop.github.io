@@ -17,6 +17,11 @@ In the four steps of the baking game (pinned in the kitchen):
   bake.jpg       step 3, bakken (bake)
   decorate.jpg   step 4, versieren (decorate); also shown when she wins the game
 
+Optional, in the photo printer game:
+  fotoprinter.jpg   printed if she'd rather not take a selfie (otherwise Kaneel
+                    prints a selfie of his own). Her own prints from that game show
+                    up in the living-room frames by themselves.
+
 Optional, for the big reveal at the end (set reveal.photo / reveal.video in js/config.js):
   onthulling.jpg   e.g. a photo of what she really gets
   onthulling.mp4   e.g. the family showing it

@@ -47,6 +47,7 @@ import { setupRoomLife } from "./room-life.js";
 import { setupRunaways } from "./runaways.js";
 import { setupFinale } from "./finale.js";
 import { doorNeeded, showDoor } from "./door.js";
+import { flightWanted, showFlight, welcomeWord } from "./flight.js";
 import { wireHugButtons } from "./cheers.js";
 import { setupQuestion } from "./question.js";
 import { setupWishlist } from "./wishlist.js";
@@ -349,7 +350,7 @@ function play(gift) {
   hints.hide();
   companion.hush();
   sfx("whoosh");
-  leaveTo(new URL(gift.present.game, location.href).href, { color: gift.present.color, from: gift.box });
+  leaveTo(new URL(gift.present.game, location.href).href, { color: gift.present.color, from: gift.box, to: gift.present.title });
 }
 
 async function popOut(gift) {
@@ -550,7 +551,7 @@ async function welcome() {
   const name = config.recipientName;
   const cat = config.catName ?? "Kaneel";
   await companion.say([
-    { text: `Mrrrauw! Welkom, ${name}! Ik ben ${cat}.`, mood: "happy" },
+    { text: `Mrrrauw! ${welcomeWord()}, ${name}! Ik ben ${cat}.`, mood: "happy" },
     "Je Secret Santa heeft cadeaus verstopt, hier in de kamer.",
     "In elk cadeau zit een spelletje over iets van je verlanglijstje.",
     { text: "Maar wat je écht krijgt... dat blijft een geheim tot het eind!", hold: 400 },
@@ -591,7 +592,7 @@ function resetIdle() {
 
 function nudge() {
   const busy = camera.isFocused() || hints.isShowing() || companion.isTalking() || document.querySelector("dialog[open]")
-    || !document.getElementById("door-screen").hidden || drag;
+    || document.getElementById("door-screen")?.hidden === false || drag;
   if (busy) {
     resetIdle();
     return;
@@ -725,6 +726,10 @@ camera.onChange((focused) => {
 wireHugButtons(document);
 restoreScroll();
 startLive({ page: "de woonkamer", kind: "hub" });
+// back from a close look at something: the family's watch page says she's looking around again
+camera.onChange((focused) => {
+  if (!focused) liveEvent("look", { at: "room" });
+});
 
 function settleIn() {
   resetIdle();
@@ -745,7 +750,9 @@ if (justUnwrapped) {
   resetIdle();
   playUnwrap(justUnwrapped);
 } else if (doorNeeded({ force: forceDoor })) {
-  showDoor(settleIn);
+  // a new visit: fly in from where she is, then knock on the front door
+  if (flightWanted() && !params.has("noflight")) showFlight(() => showDoor(settleIn));
+  else showDoor(settleIn);
 } else {
   settleIn();
 }

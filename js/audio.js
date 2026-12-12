@@ -31,6 +31,7 @@ let musicBus;
 let verb;
 let noiseBuf;
 let unlocked = false;
+let musicHeld = false; // held back during the flight at the start, until she's inside
 const listeners = new Set();
 
 /** Change the defaults before the first tap (the watch page uses this). */
@@ -82,6 +83,13 @@ let ducked = false;
 const musicLevel = () => (ducked ? MUSIC_LEVEL * 0.12 : MUSIC_LEVEL);
 
 /** Turn the music right down for a big moment (a drumroll), and back up after. */
+/** Holds the music back (true) or lets it play (false), e.g. until she's inside the house. */
+export function holdMusic(hold) {
+  if (musicHeld === hold) return;
+  musicHeld = hold;
+  if (ac) apply();
+}
+
 export function duckMusic(on) {
   ducked = on;
   if (!ac || !music.timer) return;
@@ -92,7 +100,7 @@ export function duckMusic(on) {
 function apply() {
   const settings = soundSettings();
   if (ac) out.gain.setTargetAtTime(settings.sound ? 1 : 0, ac.currentTime, 0.05);
-  if (unlocked && settings.sound && settings.music && options.allowMusic) music.start();
+  if (unlocked && settings.sound && settings.music && options.allowMusic && !musicHeld) music.start();
   else music.stop();
   for (const fn of listeners) fn(settings);
 }
@@ -427,6 +435,55 @@ const SFX = {
     bell(hz("C6"), { t: t + 0.13, decay: 0.9, gain: 0.11 });
     tone(hz("E6"), { t: t + 0.28, to: hz("A6"), glide: 0.3, type: "triangle", attack: 0.02, hold: 0.12, decay: 0.5, gain: 0.06, vibrato: 7 });
   },
+  // ---------- the photo printer game ----------
+  // a camera shutter: a quick double clack
+  shutter() {
+    noise({ type: "highpass", freq: 2600, decay: 0.03, gain: 0.3 });
+    tone(220, { to: 90, glide: 0.04, decay: 0.05, gain: 0.25 });
+    noise({ t: 0.07, type: "bandpass", freq: 1800, q: 1.2, decay: 0.04, gain: 0.22 });
+    tone(160, { t: 0.07, to: 80, glide: 0.04, decay: 0.05, gain: 0.18 });
+  },
+  // the camera has found focus: two soft beeps
+  focus() {
+    tone(2200, { decay: 0.05, gain: 0.04 });
+    tone(2200, { t: 0.09, decay: 0.06, gain: 0.04 });
+  },
+  // the little printer at work: a motor hum and the paper stepping out
+  printer(seconds = 3.4) {
+    tone(112, { type: "sawtooth", attack: 0.1, hold: Math.max(0.1, seconds - 0.25), decay: 0.15, gain: 0.022, vibrato: 10 });
+    for (let t = 0; t < seconds; t += 0.45) noise({ t, type: "bandpass", freq: 700, q: 1.6, attack: 0.04, hold: 0.4, decay: 0.06, gain: 0.04 });
+    for (let t = 0.12; t < seconds; t += 0.1) tone(1700 + Math.random() * 200, { t, decay: 0.012, gain: 0.016 });
+  },
+  // Bluetooth connected
+  connect() {
+    ["E5", "G#5", "B5", "E6"].forEach((n, i) => bell(hz(n), { t: i * 0.08, decay: 1.1, gain: 0.11 }));
+  },
+  // the printer's coloured light (and her keys): one note per colour
+  led(index = 0) {
+    bell(hz(["C5", "E5", "G5", "C6"][index] ?? "C5"), { decay: 0.6, gain: 0.16 });
+  },
+  // not that one
+  nope() {
+    tone(220, { type: "triangle", decay: 0.12, gain: 0.12 });
+    tone(185, { t: 0.13, type: "triangle", decay: 0.2, gain: 0.12 });
+  },
+  // a robin singing a few notes
+  tweet() {
+    [0, 0.11, 0.22, 0.42, 0.5, 0.58].forEach((t, i) =>
+      tone(3000 + (i % 3) * 450, { t, to: 4300 - (i % 2) * 900, glide: 0.06, attack: 0.004, decay: 0.07, gain: 0.035 }));
+  },
+  // the cabin chime: bing... bong
+  cabin() {
+    bell(hz("C6"), { decay: 1.5, gain: 0.12 });
+    bell(hz("A5"), { t: 0.5, decay: 1.9, gain: 0.12 });
+  },
+  // wheels on the runway
+  touchdown() {
+    noise({ type: "lowpass", freq: 320, attack: 0.004, decay: 0.45, gain: 0.5 });
+    tone(72, { to: 36, glide: 0.3, decay: 0.45, gain: 0.42 });
+    noise({ t: 0.02, type: "bandpass", freq: 2300, q: 3, decay: 0.14, gain: 0.07 });
+    noise({ t: 0.16, type: "bandpass", freq: 2100, q: 3, decay: 0.18, gain: 0.06 });
+  },
   // a snare roll that gets faster and louder, then a crash (2.4 seconds)
   drumroll(t = 0) {
     const length = 2.4;
@@ -442,9 +499,104 @@ const SFX = {
   },
 };
 
+/**
+ * The plane's engines, for the flight at the start: a rumble and a whine.
+ * Returns { set(level 0..1, seconds), stop(seconds) }, or null before the first tap.
+ */
+export function engineSound() {
+  if (!ac || !unlocked) return null;
+  try {
+    const t0 = ac.currentTime;
+    const amp = ac.createGain();
+    amp.gain.value = 0.0001;
+    amp.connect(sfxBus);
+
+    const rumble = ac.createBufferSource();
+    rumble.buffer = noiseBuf;
+    rumble.loop = true;
+    const low = ac.createBiquadFilter();
+    low.type = "lowpass";
+    low.frequency.value = 260;
+    low.Q.value = 0.6;
+    rumble.connect(low);
+    low.connect(amp);
+
+    const hum = ac.createOscillator();
+    hum.type = "sawtooth";
+    hum.frequency.value = 58;
+    const humFilter = ac.createBiquadFilter();
+    humFilter.type = "lowpass";
+    humFilter.frequency.value = 170;
+    const humAmp = ac.createGain();
+    humAmp.gain.value = 0.22;
+    hum.connect(humFilter);
+    humFilter.connect(humAmp);
+    humAmp.connect(amp);
+
+    const whine = ac.createOscillator();
+    whine.type = "sine";
+    whine.frequency.value = 1500;
+    const whineAmp = ac.createGain();
+    whineAmp.gain.value = 0;
+    whine.connect(whineAmp);
+    whineAmp.connect(amp);
+
+    rumble.start(t0);
+    hum.start(t0);
+    whine.start(t0);
+
+    const set = (level, seconds = 1) => {
+      const t = ac.currentTime;
+      const k = Math.max(0.05, seconds / 3);
+      amp.gain.cancelScheduledValues(t);
+      amp.gain.setTargetAtTime(Math.max(0.0001, level * 0.24), t, k);
+      low.frequency.setTargetAtTime(200 + level * 900, t, k);
+      hum.frequency.setTargetAtTime(52 + level * 34, t, k);
+      whine.frequency.setTargetAtTime(1300 + level * 1500, t, k);
+      whineAmp.gain.setTargetAtTime(level * 0.018, t, k);
+    };
+    return {
+      set,
+      stop(seconds = 1) {
+        set(0, seconds);
+        setTimeout(() => {
+          try {
+            rumble.stop();
+            hum.stop();
+            whine.stop();
+            amp.disconnect();
+          } catch {
+            // already stopped
+          }
+        }, seconds * 1000 + 400);
+      },
+    };
+  } catch {
+    return null;
+  }
+}
+
+const sfxListeners = new Set();
+
+/**
+ * fn(name, args) runs for every sound effect she could hear (after her first
+ * tap), so the family's watch page can play it too.
+ */
+export function onSfx(fn) {
+  sfxListeners.add(fn);
+}
+
 /** Play a sound effect by name (see SFX above). Silent until the first tap or when sound is off. */
 export function sfx(name, ...args) {
-  if (!ac || !unlocked || !soundSettings().sound) return;
+  if (!ac || !unlocked) return;
+  sfxListeners.forEach((fn) => {
+    try {
+      fn(name, args);
+    } catch {
+      // the live view never breaks a sound
+    }
+  });
+  if (!soundSettings().sound) return;
   try {
     SFX[name]?.(...args);
   } catch {

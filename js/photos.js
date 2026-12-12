@@ -16,7 +16,8 @@ const NS = "http://www.w3.org/2000/svg";
 
 // Album order: the living room first, then any extra photos, then the games
 const ROOM_SLOTS = ["wall", "mantel", "globe"];
-const GAME_SLOTS = ["mix", "roll", "bake", "decorate"];
+const GAME_SLOTS = ["mix", "roll", "bake", "decorate", "fotoprinter"];
+const PRINTS_KEY = "secret-santa-prints"; // what she printed in the photo printer game
 
 /** { slot, src, caption } for a named photo, or null if none is set. */
 export function photoFor(slot) {
@@ -69,10 +70,20 @@ export function loads(src) {
   return loadCache.get(src);
 }
 
-/** The photos that actually load, in album order. */
+/** The prints she made in the photo printer game (kept on her phone). */
+export function savedPrints() {
+  try {
+    const list = JSON.parse(localStorage.getItem(PRINTS_KEY));
+    return Array.isArray(list) ? list.map((p) => photoFor({ src: p.src, caption: p.caption })).filter(Boolean) : [];
+  } catch {
+    return [];
+  }
+}
+
+/** The photos that actually load, in album order (her own prints last). */
 export async function albumPhotos() {
   const extras = (config.photos?.album ?? []).map((entry) => photoFor(entry));
-  const list = [...ROOM_SLOTS.map((s) => photoFor(s)), ...extras, ...GAME_SLOTS.map((s) => photoFor(s))].filter(Boolean);
+  const list = [...ROOM_SLOTS.map((s) => photoFor(s)), ...extras, ...GAME_SLOTS.map((s) => photoFor(s)), ...savedPrints()].filter(Boolean);
   const checked = await Promise.all(list.map(async (photo) => ((await loads(photo.src)) ? photo : null)));
   return checked.filter(Boolean);
 }

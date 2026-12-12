@@ -26,7 +26,7 @@
   container-type: size;
   -webkit-overflow-scrolling: touch;
   /* keep presents clear of the iPhone home bar; the strip below matches the floor */
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-bottom: var(--safe-bottom, env(safe-area-inset-bottom));
   background: #835a3a;
 }
 
@@ -65,10 +65,10 @@
   justify-content: space-between;
   gap: 12px;
   padding:
-    max(12px, env(safe-area-inset-top))
-    max(16px, env(safe-area-inset-right))
+    max(12px, var(--safe-top, env(safe-area-inset-top)))
+    max(16px, var(--safe-right, env(safe-area-inset-right)))
     36px
-    max(16px, env(safe-area-inset-left));
+    max(16px, var(--safe-left, env(safe-area-inset-left)));
   background: linear-gradient(180deg, rgb(8 26 21 / 0.82) 0%, rgb(8 26 21 / 0.5) 55%, rgb(8 26 21 / 0) 100%);
   pointer-events: none;
 }
@@ -89,7 +89,7 @@
 
 /* The "Live with the family" badge sits under the greeting here, away from the presents */
 .room-page .live-badge {
-  top: calc(max(12px, env(safe-area-inset-top)) + 54px);
+  top: calc(max(12px, var(--safe-top, env(safe-area-inset-top))) + 54px);
   bottom: auto;
   transform: translate(-50%, -160%);
 }
@@ -103,7 +103,7 @@
 .room-hint {
   position: absolute;
   left: 50%;
-  bottom: calc(max(14px, env(safe-area-inset-bottom)) + 48px);
+  bottom: calc(max(14px, var(--safe-bottom, env(safe-area-inset-bottom))) + 48px);
   z-index: 10;
   display: inline-flex;
   align-items: center;
@@ -868,7 +868,7 @@
 .door-hint {
   position: absolute;
   left: 50%;
-  bottom: max(22px, env(safe-area-inset-bottom));
+  bottom: max(22px, var(--safe-bottom, env(safe-area-inset-bottom)));
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -1196,7 +1196,7 @@
   gap: 6px;
   box-sizing: border-box;
   min-height: 100%;
-  padding: max(20px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+  padding: max(20px, var(--safe-top, env(safe-area-inset-top))) 20px max(24px, var(--safe-bottom, env(safe-area-inset-bottom)));
 }
 
 .question__present {
@@ -1858,7 +1858,7 @@
   position: fixed;
   left: 0;
   right: 0;
-  bottom: calc(max(12px, env(safe-area-inset-bottom)) + 4px);
+  bottom: calc(max(12px, var(--safe-bottom, env(safe-area-inset-bottom))) + 4px);
   z-index: 30;
   display: flex;
   flex-wrap: wrap;
@@ -1927,7 +1927,7 @@
 .companion {
   position: fixed;
   top: 76px;
-  left: max(10px, env(safe-area-inset-left));
+  left: max(10px, var(--safe-left, env(safe-area-inset-left)));
   z-index: 35;
   display: flex;
   align-items: flex-start;
@@ -2121,6 +2121,17 @@
   z-index: 60;
   transition: none;
   pointer-events: none;
+}
+
+/* off to the wish list on the wall (js/hints.js sets where) */
+.hint-card.is-to-list {
+  animation: hint-to-list 800ms cubic-bezier(0.45, 0, 0.25, 1) forwards;
+}
+
+@keyframes hint-to-list {
+  0% { transform: none; opacity: 1; }
+  55% { transform: translate(calc(var(--dx) * 0.5), calc(var(--dy) * 0.5 - 60px)) scale(var(--k-mid)) rotate(-8deg); opacity: 0.9; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(var(--k)) rotate(-3deg); opacity: 0; }
 }
 
 .hint-card__label {

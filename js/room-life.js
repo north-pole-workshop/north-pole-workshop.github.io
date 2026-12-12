@@ -124,12 +124,18 @@ export function setupRoomLife({ scene, bubbleAt }) {
 
   // ---------- ornaments: a note each ----------
 
+  let flamingoTold = false;
   for (const ornament of scene.querySelectorAll(".r-ornament")) {
     ornament.addEventListener("click", () => {
       ornament.classList.remove("is-ringing");
       void ornament.getBoundingClientRect();
       ornament.classList.add("is-ringing");
       sfx("note", Number(ornament.dataset.note));
+      // the flamingo from Bonaire says hello the first time
+      if (ornament.classList.contains("r-ornament--flamingo") && !flamingoTold) {
+        flamingoTold = true;
+        bubbleAt(ornament, config.flight ? `Een flamingo, net als op ${config.flight.from}!` : "Een flamingo!");
+      }
     });
   }
 

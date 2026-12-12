@@ -83,6 +83,9 @@ export function setupMemories({ bubbleAt, scrollToSceneX, companion }) {
     } else if (slot === "wall" && hasSecret() && !secretUnlocked() && !told.has("locked")) {
       told.add("locked");
       companion.say(["Hmm, er zit iets achter deze lijst...", "Maar eerst alle spelletjes spelen!"], { interrupt: true });
+    } else if (photos.some((p) => p.src.startsWith("data:")) && !told.has("prints")) {
+      told.add("prints");
+      companion.say("Je geprinte foto's zitten er nu ook tussen!", { interrupt: true });
     } else if (!photos.length && !told.has("nophoto")) {
       told.add("nophoto");
       companion.say("Hier komt nog een foto van jou!", { interrupt: true });

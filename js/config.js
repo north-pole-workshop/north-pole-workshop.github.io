@@ -34,6 +34,21 @@ export const config = {
   // The cat on the armchair, who is also the chef in the baking game
   catName: "Kaneel",
 
+  // Each visit starts with a flight from where she is to your house, then the
+  // front door. Set `flight: null` to skip the flight and start at the door.
+  flight: {
+    from: "Bonaire",          // where she is: on her boarding pass, the flight map and the airport
+    fromCode: "BON",
+    to: "Rozenburg",          // where you are
+    number: "KV 2512",        // the flight number on her boarding pass
+    seat: "24A",
+    km: 7750,                 // the distance, counting down on the flight map
+    minutes: 540,             // and the flight time
+    temperature: { from: 29, to: 4 }, // °C, there and here
+    timeZone: "America/Kralendijk",   // the watch page shows what time it is where she is
+    welcome: "Bon bini",      // Kaneel says hello with this ("welcome" in Papiamentu)
+  },
+
   // Names on the three stockings over the fireplace, left to right.
   // "{name}" is her name. Leave a name empty ("") for a plain stocking.
   stockings: ["", "{name}", ""],
@@ -69,6 +84,9 @@ export const config = {
     bake: { src: "photos/bake.jpg", caption: "" },
     decorate: { src: "photos/decorate.jpg", caption: "" },
 
+    // In the photo printer game: printed instead of a selfie if she'd rather not use her camera
+    fotoprinter: { src: "photos/fotoprinter.jpg", caption: "" },
+
     // Extra photos that only show up when she swipes through a frame. Add as many as you like.
     album: [
       { src: "photos/album-1.jpg", caption: "" },
@@ -92,21 +110,22 @@ export const config = {
       },
     },
 
-    // Room for more games. Copy games/template/ to make one, set `game` to its
-    // folder and fill in the rest. Delete the ones you don't need.
     {
-      id: "spel-2",
-      title: "Spelletje 2",
-      wish: "Iets van je lijstje",
-      real: false,
+      id: "fotoprinter",
+      title: "Klik & Print",
+      wish: "Mini fotoprinter",
+      real: false, // true if you're getting her the printer
       color: "frost",
       spot: "tree",
-      game: null,
+      game: "games/fotoprinter/",
       hint: {
         heading: "Hmm... wat zou het zijn?",
-        message: "Schrijf hier een hint.",
+        message: "Klik, zoem, en daar rolt je foto eruit...\nZou je er echt een krijgen? Of was het alleen een spelletje?",
       },
     },
+
+    // Room for more games. Copy games/template/ to make one, set `game` to its
+    // folder and fill in the rest. Delete the ones you don't need.
     {
       id: "spel-3",
       title: "Spelletje 3",

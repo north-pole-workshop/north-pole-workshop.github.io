@@ -7,13 +7,13 @@
 // ==========================================================================
 
 import { config } from "../js/config.js";
-import { burstFrom, burst } from "../js/confetti.js";
-import { configureAudio, sfx, setSound, onSoundChange, soundSettings } from "../js/audio.js";
+import { burst, burstInside } from "../js/confetti.js";
+import { configureAudio, sfx, setSound, onSoundChange, soundSettings, engineSound } from "../js/audio.js";
+import { createPlayout } from "./playout.js";
 
-// The laptop plays sound effects for her big moments (off until someone switches it on)
+// The laptop plays the same sound effects she hears (off until someone switches it on)
 configureAudio({ key: "secret-santa-watch-sound", defaults: { sound: false, music: false }, allowMusic: false });
 
-const BUFFER_MS = 300;          // small delay that smooths out network hiccups
 const QUIET_AFTER_MS = 20000;   // between pages this long = she's probably gone
 const WRAPS = {
   cranberry: ["var(--cranberry)", "var(--gold)"],
@@ -32,7 +32,24 @@ const feed = $("feed");
 const name = config.recipientName;
 document.title = `Meekijken met ${name}`;
 $("watch-title").textContent = `We kijken mee met ${name}`;
+
+// What time it is where she is (config.flight.timeZone), under the title
+if (config.flight?.timeZone) {
+  try {
+    const clock = new Intl.DateTimeFormat("nl-NL", { timeZone: config.flight.timeZone, hour: "2-digit", minute: "2-digit" });
+    const local = $("watch-local");
+    const tick = () => {
+      local.textContent = `Bij ${name} op ${config.flight.from} is het nu ${clock.format(new Date())}`;
+    };
+    tick();
+    local.hidden = false;
+    setInterval(tick, 15000);
+  } catch {
+    // an unknown time zone: leave it out
+  }
+}
 $("cheer-title").textContent = `Moedig ${name} aan`;
+$("screen-away-text").textContent = `${name} kijkt even ergens anders`;
 $("cheer-input").placeholder = `Typ een berichtje voor ${name}`;
 $("cheer-input").setAttribute("aria-label", `Berichtje voor ${name}`);
 $("stage").setAttribute("aria-label", `Het scherm van ${name}`);
@@ -172,6 +189,9 @@ function onHerEvent(tag, data = {}) {
       if (data.kind === "door") {
         setNow(`${name} staat`, "voor de voordeur");
         addToFeed(`${name} staat voor de voordeur`);
+      } else if (data.kind === "flight") {
+        setNow(`${name} zit`, "in het vliegtuig");
+        addToFeed(`${name} zit in het vliegtuig naar ${config.flight?.to ?? "huis"}`);
       } else if (data.kind === "hub") {
         setNow(`${name} kijkt rond in`, data.page ?? "de woonkamer");
         addToFeed(`Ze kijkt rond in ${data.page ?? "de woonkamer"}`);
@@ -184,8 +204,14 @@ function onHerEvent(tag, data = {}) {
     case "found":
       setNow(`${name} vond het cadeau`, data.title);
       addToFeed(`Cadeau „${data.title}” gevonden ${data.spot}!`, { big: true });
-      burstFrom(device, 90);
-      sfx("pop");
+      break;
+
+    case "look":
+      setNow(`${name} kijkt rond in`, "de woonkamer");
+      break;
+
+    case "leave":
+      if (data.to) setNow(`${name} gaat naar`, data.to);
       break;
 
     case "album":
@@ -201,8 +227,6 @@ function onHerEvent(tag, data = {}) {
     case "secret":
       setNow(`${name} vond`, "het geheim!");
       addToFeed("Ze vond een geheime envelop achter de fotolijst!", { big: true });
-      burstFrom(device, 160);
-      sfx("sparkle");
       break;
 
     case "letter":
@@ -212,8 +236,26 @@ function onHerEvent(tag, data = {}) {
 
     case "cat":
       addToFeed(`Ze maakte ${config.catName ?? "de kat"} wakker`);
-      sfx("mrrp");
       break;
+
+    case "flight": {
+      const from = config.flight?.from ?? "het vliegveld";
+      const to = config.flight?.to ?? "huis";
+      if (data.step === "gate") {
+        setNow(`${name} staat op`, `het vliegveld van ${from}`);
+        addToFeed(`${name} staat op het vliegveld van ${from}`);
+      } else if (data.step === "board") {
+        setNow(`${name} stapt in:`, `de Kerstvlucht naar ${to}`);
+        addToFeed(`${name} stapt in! De Kerstvlucht naar ${to} vertrekt`, { big: true });
+      } else if (data.step === "takeoff") {
+        setNow(`${name} vliegt`, `naar ${to}`);
+        addToFeed(`Opgestegen! Dag ${from}`);
+      } else if (data.step === "landed") {
+        setNow(`${name} is geland in`, to);
+        addToFeed(`Geland in ${to}!`, { big: true });
+      }
+      break;
+    }
 
     case "door":
       if (data.step === "outside") {
@@ -222,11 +264,9 @@ function onHerEvent(tag, data = {}) {
       } else if (data.step === "knock") {
         setNow(`${name} klopt`, "op de deur");
         addToFeed("Klop, klop!");
-        sfx("knock");
       } else if (data.step === "inside") {
         setNow(`${name} is`, "binnen!");
         addToFeed(`${name} is binnen!`, { big: true });
-        sfx("bells");
       }
       break;
 
@@ -235,13 +275,10 @@ function onHerEvent(tag, data = {}) {
       addToFeed(`Ze ving een ontsnapt peperkoekmannetje (${data.count} van ${data.total})`);
       runaways = data.count;
       renderShelf();
-      sfx("squeak");
       break;
 
     case "runaways-done":
       addToFeed("Alle ontsnapte peperkoekmannetjes zijn gevangen!", { big: true });
-      burstFrom(device, 160);
-      sfx("fanfare");
       break;
 
     case "lamp":
@@ -250,21 +287,18 @@ function onHerEvent(tag, data = {}) {
 
     case "sleigh":
       addToFeed("Ze zag de slee van de Kerstman!");
-      sfx("bells");
       break;
 
     case "hug":
       setNow(`${name} stuurt jullie`, "een dikke knuffel!");
       addToFeed(`${name} stuurde de familie een knuffel`, { big: true });
       hugHearts();
-      sfx("hug");
       break;
 
     case "finale":
       setNow("Feest!", "Het sneeuwt binnen");
       addToFeed("Feest! Het sneeuwt binnen in de woonkamer", { big: true });
-      burst(innerWidth / 2, innerHeight / 3, 220);
-      sfx("fanfare");
+      burst(innerWidth / 2, innerHeight / 3, 220); // the family celebrates too
       break;
 
     case "certificate":
@@ -280,8 +314,6 @@ function onHerEvent(tag, data = {}) {
       const stars = data.stars ? `${"★".repeat(data.stars)}${"☆".repeat(3 - data.stars)}  ` : "";
       setNow(`${name} heeft gewonnen`, data.title);
       addToFeed(`${name} heeft „${data.title}” gewonnen!`, { detail: `${stars}${data.message ?? ""}`.trim(), big: true });
-      burstFrom(device, 260);
-      sfx("fanfare");
       break;
     }
 
@@ -290,11 +322,6 @@ function onHerEvent(tag, data = {}) {
       renderShelf();
       setNow(`${name} pakt uit`, data.title);
       addToFeed(`Cadeau „${data.title}” open: er zit een hint in!`, { big: true });
-      sfx("rip");
-      setTimeout(() => {
-        burstFrom(device, 260);
-        sfx("chime");
-      }, 500);
       break;
 
     case "hint":
@@ -314,7 +341,53 @@ function onHerEvent(tag, data = {}) {
 
     case "step-done":
       addToFeed(`Stap ${data.n} klaar: ${"★".repeat(data.stars)}${"☆".repeat(3 - data.stars)}`, { detail: data.name });
-      sfx("chime");
+      break;
+
+    // ---------- the photo printer game ----------
+
+    case "pair-label":
+      setNow(`${name} draait`, "de printer om");
+      break;
+
+    case "pair-code":
+      setNow(`${name} tikt`, "de kleurcode na");
+      break;
+
+    case "paired":
+      setNow(`${name} heeft haar printer`, "gekoppeld");
+      addToFeed("Printer gekoppeld via bluetooth!", { detail: data.name });
+      break;
+
+    case "photo-task":
+      setNow(`${name} fotografeert:`, data.title);
+      addToFeed(`Foto-opdracht ${data.n} van ${data.total}: ${data.title}`);
+      break;
+
+    case "photo":
+      addToFeed(`Klik! ${data.title}`, { detail: data.stars ? `${"★".repeat(data.stars)}${"☆".repeat(3 - data.stars)}` : "Mis, nog een keer!" });
+      break;
+
+    case "print":
+      setNow(`${name} print`, data.caption);
+      addToFeed(`Geprint: ${data.caption}`);
+      break;
+
+    case "selfie":
+      if (data.state === "camera") {
+        setNow(`${name} maakt`, "een kerst-selfie");
+        addToFeed("Ze maakt een kerst-selfie!");
+      } else {
+        addToFeed("Geen selfie vandaag: de printer print iets anders");
+      }
+      break;
+
+    case "photo-sleigh":
+      // The sleigh crosses the village every so often: the family hears her bells; the feed stays calm.
+      break;
+
+    case "photo-wall":
+      setNow(`${name} bewondert`, "haar fotomuur");
+      addToFeed(`Haar fotomuur hangt vol: ${data.count} foto's!`, { big: true });
       break;
 
     // ---------- the big question at the end ----------
@@ -322,14 +395,12 @@ function onHerEvent(tag, data = {}) {
     case "question":
       setNow("Alle spelletjes gespeeld!", "Wat krijgt ze écht?");
       addToFeed("Alle spelletjes gespeeld! Tijd voor de grote vraag...", { big: true });
-      sfx("chime");
       break;
 
     case "guess": {
       const guess = data.wishes?.length ? data.wishes.join(", ") : "geen idee!";
       setNow(`${name} gokt`, guess);
       addToFeed(`${name} gokt: ${guess}`, { big: true });
-      sfx("blip");
       break;
     }
 
@@ -343,15 +414,13 @@ function onHerEvent(tag, data = {}) {
     case "opening":
       hideUnveil();
       setNow("Tromgeroffel...", "het cadeau gaat open!");
-      sfx("drumroll");
       break;
 
     case "unveil":
       hideUnveil();
       setNow("Het grote cadeau", "is open!");
       addToFeed(data.real?.length ? `Het grote cadeau is open: ${data.real.join(", ")}!` : "Het grote cadeau is open!", { detail: data.score, big: true });
-      burst(innerWidth / 2, innerHeight / 3, 260);
-      sfx("fanfare");
+      burst(innerWidth / 2, innerHeight / 3, 260); // the family celebrates too
       break;
 
     case "unveil-again":
@@ -362,7 +431,23 @@ function onHerEvent(tag, data = {}) {
 
 // ==========================================================================
 //  Replaying her screen
+//
+//  Each page she opens gets its own rrweb replayer (a "session"). Messages
+//  are decoded in order (big ones arrive zipped), and every event is played
+//  at her pace a fraction of a second late (watch/playout.js), so the screen
+//  moves as smoothly as it did in her hands. On top of the copy of her page
+//  the watch page adds what a page copy can't show: her sounds, confetti,
+//  the wrapping paper between pages, and a note when she's away.
 // ==========================================================================
+
+const playout = createPlayout();
+// for checking the connection from the browser's console: watchStats
+const stats = { messages: { E: 0, C: 0, Z: 0, T: 0 }, bytes: 0, margin: () => Math.round(playout.margin()), sessions: () => sessions };
+window.watchStats = stats;
+const curtain = $("screen-curtain");
+let pendingWrap = null;    // the paper she left a page in, until the next page shows
+let lastNow = null;        // what the "now" panel said before she went away
+let engine = null;         // the plane's engines during the flight
 
 function newSession(conn) {
   const layer = document.createElement("div");
@@ -377,27 +462,58 @@ function newSession(conn) {
     showDebug: false,
     pauseAnimation: false,   // live mode would otherwise freeze CSS animations (like dialogs fading in)
     triggerFocus: false,     // don't let her page steal focus from this one
+    // rrweb's "virtual DOM" is for jumping around in recordings; live, a late change
+    // would switch it on and her screen would stop updating. Always the real page.
+    useVirtualDom: false,
     insertStyleRules: [
       ".live-badge, .confetti-canvas { display: none !important; }",
+      // her selfie camera never leaves her phone: show a note where it would be
+      ".viewfinder__video:not([hidden]) + .viewfinder__private { display: flex !important; }",
       "html { scrollbar-width: none; }",
       "::-webkit-scrollbar { display: none; }",
     ],
   });
 
-  const session = { conn, layer, replayer, started: false, drawn: false, width: 390, height: 844, chunks: new Map() };
+  const session = {
+    conn, layer, replayer,
+    started: false, drawn: false,
+    width: 390, height: 844, insets: null,
+    chunks: new Map(), chain: Promise.resolve(),
+    lastHeard: Date.now(),
+  };
 
   replayer.on("resize", ({ width, height }) => {
     session.width = width;
     session.height = height;
     fit();
   });
-  replayer.on("fullsnapshot-rebuilded", () => show(session));
-  replayer.on("custom-event", (event) => onHerEvent(event.data.tag, event.data.payload));
+  replayer.on("fullsnapshot-rebuilded", async () => {
+    prepareFrame(session);
+    // her CSS files load into the copy now; show it once they're in, so it never flashes unstyled
+    const scrolls = session.initialScroll;
+    await stylesReady(replayer.iframe?.contentDocument);
+    // where things were scrolled to (the living room!) only sticks once the CSS is in
+    const mirror = replayer.getMirror();
+    for (const [id, left, top] of scrolls ?? []) {
+      const node = mirror.getNode(id);
+      if (!node) continue;
+      if (left) node.scrollLeft = left;
+      if (top) node.scrollTop = top;
+    }
+    show(session);
+  });
+  replayer.on("custom-event", (event) => {
+    try {
+      onSessionEvent(session, event.data.tag, event.data.payload ?? {});
+    } catch {
+      // a hiccup in the feed must never stop her screen
+    }
+  });
 
   // If her first screen hasn't arrived after a few seconds, ask for it again
   session.nudge = setTimeout(() => {
     if (!session.drawn && conn.open) conn.send("snapshot");
-  }, 6000);
+  }, 7000);
 
   sessions.push(session);
   return session;
@@ -424,45 +540,319 @@ function show(session) {
   session.layer.classList.add("is-shown");
   $("screen-message").hidden = true;
   fit();
+  openCurtain(session);
 }
 
-function receive(session, message) {
-  if (typeof message !== "string") return;
-  let text = null;
-
-  if (message[0] === "E") {
-    text = message.slice(1);
-  } else if (message[0] === "C") {
-    // C{id}:{index}:{count}:{part}
-    const a = message.indexOf(":");
-    const b = message.indexOf(":", a + 1);
-    const c = message.indexOf(":", b + 1);
-    const id = message.slice(1, a);
-    const index = Number(message.slice(a + 1, b));
-    const count = Number(message.slice(b + 1, c));
-    const parts = session.chunks.get(id) ?? new Array(count);
-    parts[index] = message.slice(c + 1);
-    session.chunks.set(id, parts);
-    if (parts.filter((p) => p !== undefined).length < count) return;
-    session.chunks.delete(id);
-    text = parts.join("");
+// Things only the watch page deals with; the rest goes to the feed
+function onSessionEvent(session, tag, data) {
+  switch (tag) {
+    case "hello":
+      session.reducedMotion = Boolean(data.reducedMotion);
+      if (data.insets) setInsets(session, data.insets);
+      setAway(Boolean(data.away));
+      // a phone: her finger shows as a ring when she touches, never as a mouse arrow
+      device.classList.toggle("is-touch", data.touch !== false);
+      break;
+    case "insets":
+      setInsets(session, data);
+      return;
+    case "sfx":
+      stats.sounds = (stats.sounds ?? 0) + 1;
+      if (typeof data.n === "string") sfx(data.n, ...(Array.isArray(data.a) ? data.a : []));
+      return;
+    case "engine":
+      if (!engine && data.level > 0) engine = engineSound();
+      engine?.set(data.level ?? 0, data.seconds ?? 1);
+      if (data.stop) {
+        engine?.stop(data.seconds ?? 1);
+        engine = null;
+      }
+      return;
+    case "confetti":
+      stats.confetti = (stats.confetti ?? 0) + 1;
+      if (session === shown && data.width) burstInside(screen, data);
+      return;
+    case "touch-up":
+      // her finger left the screen (after a swipe): no ring left behind
+      session.layer.querySelector(".replayer-mouse")?.classList.remove("touch-active");
+      return;
+    case "away":
+      setAway(true);
+      return;
+    case "back":
+      setAway(false);
+      return;
+    case "leave":
+      pendingWrap = { wrap: data.wrap, ribbon: data.ribbon, at: Date.now() };
+      break;
   }
-  if (!text) return;
+  onHerEvent(tag, data);
+}
 
-  let event;
-  try {
-    event = JSON.parse(text);
-  } catch {
+// ---------- Decoding her messages, in order ----------
+
+function receive(session, message) {
+  if (typeof message !== "string" || !message) return;
+  const arrival = Date.now();
+  session.lastHeard = arrival;
+  stats.messages[message[0]] = (stats.messages[message[0]] ?? 0) + 1;
+  stats.bytes += message.length;
+
+  // her clock tick: lines up the clocks (unless messages were queued on her side)
+  if (message[0] === "T") {
+    const [time, busy] = message.slice(1).split(":");
+    if (busy !== "1") playout.sample(Number(time), arrival);
     return;
   }
 
+  // zipped messages are unpacked in the background; everything waits its turn
+  session.chain = session.chain
+    .then(() => decode(session, message))
+    .then((decoded) => {
+      if (!decoded) return;
+      if (decoded.small) playout.sample(decoded.event.timestamp, arrival);
+      play(session, decoded.event);
+    })
+    .catch(() => {});
+}
+
+async function decode(session, message) {
+  const kind = message[0];
+  if (kind === "E") return { event: JSON.parse(message.slice(1)), small: true };
+  if (kind !== "C" && kind !== "Z") return null;
+
+  // C{id}:{index}:{count}:{part} (Z: the same, zipped)
+  const a = message.indexOf(":");
+  const b = message.indexOf(":", a + 1);
+  const c = message.indexOf(":", b + 1);
+  const id = message.slice(0, a);
+  const index = Number(message.slice(a + 1, b));
+  const count = Number(message.slice(b + 1, c));
+  const parts = session.chunks.get(id) ?? new Array(count);
+  parts[index] = message.slice(c + 1);
+  session.chunks.set(id, parts);
+  for (let i = 0; i < count; i++) if (parts[i] === undefined) return null;
+  session.chunks.delete(id);
+  const text = kind === "Z" ? await unzip(parts.join("")) : parts.join("");
+  return { event: JSON.parse(text), small: false };
+}
+
+async function unzip(base64) {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+  return new Response(stream).text();
+}
+
+function play(session, event) {
   if (!session.started) {
-    // Use her clock for timing, so a phone that's a few seconds off doesn't matter
-    session.replayer.startLive(event.timestamp - BUFFER_MS);
+    // the replayer's clock runs on this laptop's time; play times come from the playout
+    session.baseline = Date.now();
+    session.clock = performance.now();
+    session.replayer.startLive(session.baseline);
     session.started = true;
+    guardTimer(session);
   }
+  if (event.type === 2) {
+    session.initialScroll = scrollsIn(event.data?.node);
+    session.bodyId = bodyIn(event.data?.node);
+  }
+  // A touch on something that was gone by the time she lifted her finger (like
+  // the swipe hint) comes without a target, and rrweb would skip it, leaving
+  // her finger ring on screen. Point it at the page itself instead.
+  if (event.type === 3 && event.data?.source === 2 && event.data.id === -1 && session.bodyId) event.data.id = session.bodyId;
+  // Never earlier than "now" on the replayer's clock: rrweb treats a late event as
+  // a jump in time (applied in one go, finger rings left hanging), so a late one
+  // simply plays on the next frame instead
+  const now = session.baseline + (performance.now() - session.clock);
+  event.timestamp = Math.max(playout.playAt(event.timestamp), now + 2, session.lastPlay ?? 0);
+  session.lastPlay = event.timestamp; // and always in her order
   session.replayer.addEvent(event);
 }
+
+// A whole page copy: the id of its <body>
+function bodyIn(root) {
+  const stack = root ? [root] : [];
+  while (stack.length) {
+    const node = stack.pop();
+    if (node.tagName === "body") return node.id;
+    if (node.childNodes) stack.push(...node.childNodes);
+  }
+  return null;
+}
+
+// A whole page copy: where each scrolled element was scrolled to
+function scrollsIn(root) {
+  const found = [];
+  const stack = root ? [root] : [];
+  while (stack.length) {
+    const node = stack.pop();
+    const a = node.attributes;
+    if (a && (a.rr_scrollLeft || a.rr_scrollTop)) found.push([node.id, Number(a.rr_scrollLeft) || 0, Number(a.rr_scrollTop) || 0]);
+    if (node.childNodes) stack.push(...node.childNodes);
+  }
+  return found;
+}
+
+// If one change can't be applied, rrweb's clock would stop and her screen
+// freeze. Catch it, keep playing, and ask her phone for a fresh copy.
+function guardTimer(session) {
+  const timer = session.replayer.timer;
+  if (!timer || timer.__guarded) return;
+  timer.__guarded = true;
+  const safe = (action) => ({
+    ...action,
+    doAction: () => {
+      try {
+        action.doAction();
+      } catch (error) {
+        console.warn("replay action failed", error);
+        resync(session);
+      }
+    },
+  });
+  const addAction = timer.addAction?.bind(timer);
+  const addActions = timer.addActions?.bind(timer);
+  if (addAction) timer.addAction = (action) => addAction(safe(action));
+  if (addActions) timer.addActions = (actions) => addActions(actions.map(safe));
+}
+
+function resync(session) {
+  const now = Date.now();
+  if (now - (session.lastResync ?? 0) < 10000 || !session.conn.open) return;
+  session.lastResync = now;
+  try {
+    session.conn.send("snapshot");
+  } catch {
+    // closing
+  }
+}
+
+// ---------- Making the copy look exactly like her phone ----------
+
+function stylesReady(doc, timeout = 2500) {
+  if (!doc) return Promise.resolve();
+  const links = [...doc.querySelectorAll('link[rel~="stylesheet"]')].filter((link) => !link.sheet);
+  const loaded = links.map((link) => new Promise((resolve) => {
+    link.addEventListener("load", resolve, { once: true });
+    link.addEventListener("error", resolve, { once: true });
+  }));
+  return Promise.race([Promise.all(loaded), new Promise((resolve) => setTimeout(resolve, timeout))]);
+}
+
+function prepareFrame(session) {
+  const frame = session.replayer.iframe;
+  const win = frame?.contentWindow;
+  const doc = frame?.contentDocument;
+  if (!win || !doc) return;
+  if (session.insets) setInsets(session, session.insets);
+  smoothScrolling(win);
+}
+
+// Her notch and home-bar margins: her CSS uses var(--safe-top, env(...)), and
+// the laptop has no notch, so it gets hers
+function setInsets(session, insets) {
+  session.insets = insets;
+  const doc = session.replayer.iframe?.contentDocument;
+  if (!doc?.head) return;
+  let style = doc.getElementById("watch-insets");
+  if (!style) {
+    style = doc.createElement("style");
+    style.id = "watch-insets";
+    doc.head.append(style);
+  }
+  const px = (v) => `${Math.max(0, Number(v) || 0)}px`;
+  style.textContent = `:root { --safe-top: ${px(insets.top)}; --safe-right: ${px(insets.right)}; --safe-bottom: ${px(insets.bottom)}; --safe-left: ${px(insets.left)}; }` +
+    // her phone asks for less motion: the laptop can't answer her CSS's media query for her, so copy its rule
+    (session.reducedMotion ? " *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }" : "");
+}
+
+// Her scroll positions come in about 20 times a second; glide from one to the
+// next (like an online game shows other players) instead of jumping. Each
+// glide takes as long as the wait for that position, so the motion is even.
+function smoothScrolling(win) {
+  const proto = win.Element?.prototype;
+  if (!proto || proto.__glide) return;
+  const native = proto.scrollTo;
+  const glides = new WeakMap();   // element -> { frame, last }
+  proto.__glide = true;
+  proto.scrollTo = function (a, b) {
+    const options = typeof a === "object" && a ? a : { left: a, top: b };
+    const el = this;
+    const left = options.left ?? el.scrollLeft;
+    const top = options.top ?? el.scrollTop;
+    const from = { left: el.scrollLeft, top: el.scrollTop };
+    const state = glides.get(el) ?? { frame: 0, last: 0 };
+    glides.set(el, state);
+    if (state.frame) win.cancelAnimationFrame(state.frame);
+    const start = win.performance.now();
+    const gap = state.last ? start - state.last : 90;
+    state.last = start;
+    const far = Math.abs(left - from.left) > el.clientWidth * 1.5 || Math.abs(top - from.top) > el.clientHeight * 1.5;
+    if (far) {
+      state.frame = 0;
+      native.call(el, { left, top, behavior: "instant" });
+      return;
+    }
+    const duration = Math.min(180, Math.max(40, gap));
+    const step = (now) => {
+      // (a frame's timestamp can be a little before `start`: never step backwards)
+      const k = Math.min(1, Math.max(0, (now - start) / duration));
+      native.call(el, { left: from.left + (left - from.left) * k, top: from.top + (top - from.top) * k, behavior: "instant" });
+      state.frame = k < 1 ? win.requestAnimationFrame(step) : 0;
+    };
+    state.frame = win.requestAnimationFrame(step);
+  };
+}
+
+// ---------- The wrapping paper between her pages ----------
+
+// Her page covered itself in a present's paper and went to the next page:
+// keep the same paper over her screen until that page arrives
+function closeCurtain(wrap) {
+  curtain.style.setProperty("--wrap", wrap.wrap);
+  curtain.style.setProperty("--ribbon", wrap.ribbon);
+  curtain.classList.remove("is-open");
+  curtain.hidden = false;
+}
+
+function openCurtain(session) {
+  if (curtain.hidden) return;
+  // her own page may still be tearing its paper open: then hers shows
+  const doc = session.replayer.iframe?.contentDocument;
+  const tearingHerself = doc?.querySelector(".wrap-reveal") || doc?.documentElement.classList.contains("is-arriving");
+  if (tearingHerself) {
+    curtain.hidden = true;
+    return;
+  }
+  void curtain.offsetWidth;
+  curtain.classList.add("is-open");
+  setTimeout(() => {
+    curtain.hidden = true;
+    curtain.classList.remove("is-open");
+  }, 1150);
+}
+
+// ---------- Away, and connection hiccups ----------
+
+function setAway(away) {
+  if (device.classList.contains("is-away") === away) return;
+  device.classList.toggle("is-away", away);
+  if (away) {
+    lastNow = [$("now-label").textContent, $("now-title").textContent];
+    setNow(`${name} is even`, "in een andere app");
+  } else if (lastNow) {
+    setNow(...lastNow);
+    lastNow = null;
+  }
+}
+
+// Nothing from her page for a while, though it's still connected: say so
+setInterval(() => {
+  const stalled = Boolean(current?.open && shown && Date.now() - shown.lastHeard > 2600) && !device.classList.contains("is-away");
+  device.classList.toggle("is-stalled", stalled);
+}, 500);
 
 // Scale her screen to fill the stage, whatever her phone's size or orientation
 function fit() {
@@ -482,13 +872,23 @@ function fit() {
 
   screen.style.width = `${Math.floor(width * scale)}px`;
   screen.style.height = `${Math.floor(height * scale)}px`;
+  screen.style.setProperty("--k", String(scale)); // her CSS pixels, on this screen
   device.classList.toggle("is-wide", width > height);
 
   for (const session of sessions) {
     const wrapper = session.layer.querySelector(".replayer-wrapper");
     if (!wrapper) continue;
     const s = Math.min((box.width - bezel - room) / session.width, (box.height - bezel - room) / session.height, 2);
-    wrapper.style.transform = `scale(${s})`;
+    // a new page takes its size at once; later changes (turning the phone) glide
+    if (!wrapper.dataset.fitted) {
+      wrapper.style.transition = "none";
+      wrapper.style.transform = `scale(${s})`;
+      void wrapper.offsetWidth;
+      wrapper.style.transition = "";
+      wrapper.dataset.fitted = "1";
+    } else {
+      wrapper.style.transform = `scale(${s})`;
+    }
   }
 }
 
@@ -579,6 +979,12 @@ function accept(conn) {
     device.classList.remove("is-between");
     session = newSession(conn);
     setStatus("live");
+    // big messages may come zipped if this browser can unzip them
+    try {
+      conn.send(typeof DecompressionStream === "function" ? "caps:gzip" : "caps:");
+    } catch {
+      // closing already
+    }
   });
 
   conn.on("data", (message) => {
@@ -590,11 +996,23 @@ function accept(conn) {
     current = null;
     setCheerable(false);
     hideUnveil();
-    // Usually she's just moving to another page; keep the last frame up
-    device.classList.add("is-between");
-    setNow(`${name} gaat naar`, "de volgende pagina");
+    if (engine) {
+      engine.stop(0.6);
+      engine = null;
+    }
+    // Off in another app, and her phone put the page to sleep: keep saying so.
+    // Otherwise she's usually just moving to another page. If she left in a
+    // present's paper, the paper stays over her screen until the next page
+    // tears it open (as on her phone); otherwise the last frame stays, dimmed.
+    const away = device.classList.contains("is-away");
+    const wrapped = !away && pendingWrap && Date.now() - pendingWrap.at < 8000;
+    if (wrapped) closeCurtain(pendingWrap);
+    else if (!away) device.classList.add("is-between");
+    pendingWrap = null;
+    if (!wrapped && !away) setNow(`${name} gaat naar`, "de volgende pagina");
     quietTimer = setTimeout(() => {
       device.classList.remove("is-between");
+      curtain.hidden = true;
       setStatus("waiting");
       setNow(`Wachten tot ${name}`, "terugkomt");
     }, QUIET_AFTER_MS);

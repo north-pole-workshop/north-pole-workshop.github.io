@@ -1,0 +1,1358 @@
+/* ==========================================================================
+   "Klik & Print": the pocket printer game.
+   Kaneel (the chef cat from kitchen.css, in his Christmas hat) talks at the
+   top; under him is one of three steps: the Bluetooth list, the camera, or
+   the photo wall at the end. The printer itself lives in a dock at the
+   bottom of the screen and pops up whenever it prints.
+   ========================================================================== */
+
+.foto-page {
+  /* everything on the camera screen except the viewfinder */
+  --chrome: 300px;
+  --printer-w: min(250px, 62vw);
+}
+
+.foto {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: min(100% - 2 * var(--gutter), 640px);
+  margin: 0 auto;
+  padding: 8px 0 calc(14px + var(--safe-bottom, env(safe-area-inset-bottom)));
+}
+
+.foto .chef {
+  max-width: 520px;
+}
+
+.foto .chef__face {
+  width: 58px;
+  height: 60px;
+}
+
+.foto .chef__bubble {
+  min-height: 48px;
+  padding: 8px 14px;
+}
+
+.foto .chef__text {
+  font-size: clamp(0.95rem, 3.4vw, 1.08rem);
+}
+
+.phase {
+  width: 100%;
+}
+
+.phase[hidden] {
+  display: none;
+}
+
+/* ==========================================================================
+   Step 1: the Bluetooth list (looks a bit like a phone's settings)
+   ========================================================================== */
+
+.phase--pair {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* room at the bottom for the printer on its table */
+  padding-bottom: calc(var(--printer-w) * 0.62 + 18px);
+}
+
+.bt-card {
+  width: min(100%, 460px);
+  padding: 12px 12px 14px;
+  border-radius: 22px;
+  color: #1f2a33;
+  background: #eef1f4;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.4);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.bt-card__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 4px 6px;
+}
+
+.bt-card__logo {
+  width: 24px;
+  height: 24px;
+  color: #2f7fd8;
+}
+
+.bt-card__title {
+  flex: 1;
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+/* the switch is on, of course */
+.bt-card__switch {
+  position: relative;
+  width: 46px;
+  height: 28px;
+  border-radius: 14px;
+  background: #34c759;
+}
+
+.bt-card__switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.25);
+}
+
+.bt-card__sub {
+  margin: 4px 6px 8px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6b7780;
+}
+
+.bt-dots span {
+  animation: bt-dot 1.2s ease-in-out infinite;
+}
+
+.bt-dots span:nth-child(2) { animation-delay: 0.2s; }
+.bt-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes bt-dot {
+  0%, 60%, 100% { opacity: 0.2; }
+  30% { opacity: 1; }
+}
+
+.bt-list {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  list-style: none;
+  background: #fff;
+}
+
+.bt-list:empty {
+  display: none;
+}
+
+.bt-item + .bt-item {
+  border-top: 1px solid #e3e7eb;
+}
+
+.bt-item button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 50px;
+  padding: 6px 12px;
+  border: 0;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bt-item button:active {
+  background: #eef3f8;
+}
+
+.bt-item.is-new {
+  animation: bt-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes bt-in {
+  from { opacity: 0; transform: translateY(-8px); }
+}
+
+.bt-item__icon {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+
+.bt-item__icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.bt-item__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 1rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* narrow phones: only say something about a device once it matters */
+@media (max-width: 400px) {
+  .bt-item__status.is-idle {
+    display: none;
+  }
+}
+
+.bt-item__status {
+  flex: none;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #8a96a0;
+}
+
+.bt-item.is-wrong button {
+  animation: bt-shake 380ms ease;
+}
+
+.bt-item.is-wrong .bt-item__status {
+  color: #c4313f;
+}
+
+@keyframes bt-shake {
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(2px); }
+}
+
+.bt-item.is-busy .bt-item__status::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 6px;
+  vertical-align: -2px;
+  border: 2px solid #c9d3dc;
+  border-top-color: #2f7fd8;
+  border-radius: 50%;
+  animation: bt-spin 700ms linear infinite;
+}
+
+@keyframes bt-spin {
+  to { transform: rotate(360deg); }
+}
+
+.bt-item.is-mine .bt-item__status {
+  color: #2f7fd8;
+}
+
+.bt-item.is-connected .bt-item__status {
+  color: #23a050;
+}
+
+/* the colour code */
+.bt-code {
+  padding: 4px 4px 2px;
+  text-align: center;
+}
+
+.bt-code[hidden] {
+  display: none;
+}
+
+.bt-code__text {
+  margin: 4px 0 12px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.bt-code__keys {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+}
+
+.code-key {
+  width: 58px;
+  height: 58px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 -5px 0 rgb(0 0 0 / 0.2), 0 4px 10px rgb(0 0 0 / 0.2);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms ease, filter 120ms ease;
+}
+
+.code-key[data-color="0"] { background: #ff5a5a; }
+.code-key[data-color="1"] { background: #3cc76a; }
+.code-key[data-color="2"] { background: #3d8bff; }
+.code-key[data-color="3"] { background: #f2b632; }
+
+.code-key:active,
+.code-key.is-lit {
+  transform: scale(1.12);
+  filter: brightness(1.2);
+}
+
+.code-key:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.bt-code__dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 14px 0 2px;
+  padding: 0;
+  list-style: none;
+}
+
+.bt-code__dots li {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #d5dce2;
+  transition: background 200ms ease;
+}
+
+.bt-code__dots li.is-done {
+  background: #2f7fd8;
+}
+
+/* ==========================================================================
+   The pocket printer, docked at the bottom of the screen
+   ========================================================================== */
+
+.printer-dock {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--safe-bottom, env(safe-area-inset-bottom)) + 6px);
+  z-index: 30;
+  width: var(--printer-w);
+  transform: translate(-50%, 130%);
+  transition: transform 520ms cubic-bezier(0.34, 1.25, 0.64, 1);
+  pointer-events: none;
+}
+
+.printer-dock.is-up {
+  transform: translate(-50%, 0);
+}
+
+.printer-dock.is-up .printer {
+  pointer-events: auto;
+}
+
+/* while pairing, the printer stands on a little table */
+.foto-page[data-phase="pair"] .printer-dock::before {
+  content: "";
+  position: absolute;
+  left: -40%;
+  right: -40%;
+  bottom: -10px;
+  height: 46%;
+  border-radius: 18px 18px 0 0;
+  background: linear-gradient(#a06c43, #8f5e38);
+  box-shadow: inset 0 6px 0 #b07a4a;
+  z-index: -1;
+}
+
+.printer {
+  position: relative;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.printer.is-tappable {
+  cursor: pointer;
+}
+
+.printer__flip {
+  position: relative;
+  aspect-ratio: 300 / 200;
+  perspective: 900px;
+}
+
+.printer__face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: transform 650ms cubic-bezier(0.34, 1.2, 0.64, 1);
+}
+
+.printer__face--back {
+  transform: rotateX(180deg);
+}
+
+.printer.is-flipped .printer__face--front {
+  transform: rotateX(-180deg);
+}
+
+.printer.is-flipped .printer__face--back {
+  transform: rotateX(0deg);
+}
+
+.printer__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.printer.is-tappable:not(.is-flipped) .printer__flip {
+  animation: printer-nudge 2.4s ease-in-out infinite;
+}
+
+@keyframes printer-nudge {
+  0%, 70%, 100% { transform: none; }
+  78% { transform: translateY(-6px) rotate(-2deg); }
+  88% { transform: translateY(0) rotate(1.5deg); }
+}
+
+/* the status light */
+.printer__led {
+  transition: fill 120ms ease;
+}
+
+.printer__glow {
+  transition: opacity 120ms ease, fill 120ms ease;
+}
+
+.printer[data-led="red"] .printer__led,
+.printer[data-led="red"] .printer__glow { fill: #ff5a5a; }
+.printer[data-led="green"] .printer__led,
+.printer[data-led="green"] .printer__glow { fill: #3cc76a; }
+.printer[data-led="blue"] .printer__led,
+.printer[data-led="blue"] .printer__glow { fill: #3d8bff; }
+.printer[data-led="gold"] .printer__led,
+.printer[data-led="gold"] .printer__glow { fill: #f2b632; }
+
+.printer[data-led]:not([data-led="off"]) .printer__glow {
+  opacity: 0.55;
+}
+
+.printer[data-led="blink"] .printer__led,
+.printer[data-led="blink"] .printer__glow {
+  fill: #3d8bff;
+  animation: led-blink 420ms steps(1, end) infinite;
+}
+
+@keyframes led-blink {
+  50% { opacity: 0.15; }
+}
+
+/* the paper comes out of the slot on top */
+.printer__paper {
+  position: absolute;
+  left: 22%;
+  bottom: 70%;
+  z-index: 2;
+  width: 56%;
+  aspect-ratio: 168 / 262;
+  overflow: hidden;
+  pointer-events: none;
+  container-type: inline-size;
+}
+
+.print {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 5% 5% 0;
+  background: #fbfbf7;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.28);
+  transform: translateY(100%);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+.print img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  background: #d9dee6;
+  -webkit-user-drag: none;
+}
+
+.print__caption {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-hand);
+  font-size: 11cqw;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ink);
+}
+
+.print.is-printing {
+  animation: print-out var(--print-time, 3.4s) cubic-bezier(0.3, 0.1, 0.4, 1) forwards;
+}
+
+@keyframes print-out {
+  to { transform: translateY(3%); }
+}
+
+/* the picture "develops" as it comes out */
+.print.is-printing img {
+  animation: develop calc(var(--print-time, 3.4s) + 0.6s) ease-out forwards;
+}
+
+@keyframes develop {
+  from { filter: brightness(1.8) saturate(0) contrast(0.55); }
+}
+
+.print.is-ready {
+  transform: translateY(3%);
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.print.is-ready.is-nudging {
+  animation: print-nudge 1.4s ease-in-out infinite;
+}
+
+@keyframes print-nudge {
+  0%, 60%, 100% { transform: translateY(3%); }
+  75% { transform: translateY(-4%); }
+}
+
+/* a print on its way to the pile */
+.print-fly {
+  position: fixed;
+  z-index: 60;
+  margin: 0;
+  transform-origin: 0 0;
+  transition: transform 640ms cubic-bezier(0.5, 0, 0.25, 1), opacity 640ms ease;
+  pointer-events: none;
+  container-type: inline-size;
+}
+
+.print-fly .print {
+  transform: none;
+}
+
+/* ==========================================================================
+   Her pile of prints, bottom left
+   ========================================================================== */
+
+.pile {
+  position: fixed;
+  left: max(var(--gutter), var(--safe-left, env(safe-area-inset-left)));
+  bottom: calc(18px + var(--safe-bottom, env(safe-area-inset-bottom)));
+  z-index: 25;
+  width: 50px;
+  aspect-ratio: 168 / 262;
+}
+
+.pile[hidden] {
+  display: none;
+}
+
+.pile__item {
+  position: absolute;
+  inset: 0;
+  padding: 3px 3px 9px;
+  background: #fbfbf7;
+  box-shadow: 0 3px 8px rgb(0 0 0 / 0.4);
+  transform: rotate(var(--r, 0deg));
+}
+
+.pile__item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pile__item:last-of-type {
+  animation: pile-in 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes pile-in {
+  from { transform: rotate(var(--r, 0deg)) scale(1.25); }
+}
+
+.pile__count {
+  position: absolute;
+  top: -9px;
+  right: -11px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 5px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #fff;
+  background: var(--cranberry);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.35);
+}
+
+/* ==========================================================================
+   Steps 2 and 3: the camera
+   ========================================================================== */
+
+.phase--camera {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.viewfinder {
+  --vf-h: min(calc(100vh - var(--chrome)), calc((100vw - 2 * var(--gutter)) * 1.5), 680px);
+  --vf-h: min(calc(100dvh - var(--chrome)), calc((100vw - 2 * var(--gutter)) * 1.5), 680px);
+  position: relative;
+  height: var(--vf-h);
+  aspect-ratio: 2 / 3;
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #0b1020;
+  box-shadow: 0 0 0 3px #1b2420, 0 16px 40px rgb(0 0 0 / 0.45);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.viewfinder.is-dragging {
+  cursor: grabbing;
+}
+
+.viewfinder__scene,
+.viewfinder__video {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.viewfinder__video {
+  object-fit: cover;
+  transform: scaleX(-1); /* a mirror, like every selfie camera */
+}
+
+.viewfinder__video[hidden],
+.viewfinder__scene[hidden] {
+  display: none;
+}
+
+/* What the family's watch page shows in place of her camera, which never leaves her phone.
+   Hidden here; the watch page shows it while the camera is on (see watch/watch.js). */
+.viewfinder__private {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  padding: 12%;
+  text-align: center;
+  color: #fff;
+  background: radial-gradient(circle at 50% 38%, #3b3570, #17152e 75%);
+}
+
+.viewfinder__private svg {
+  width: 34%;
+  margin-bottom: 0.4em;
+}
+
+.viewfinder__private b {
+  font-size: 1.6em;
+}
+
+.viewfinder__private span {
+  font-size: 0.95em;
+  opacity: 0.85;
+  line-height: 1.35;
+}
+
+/* the lines and brackets a camera app draws */
+.viewfinder__grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent calc(33.33% - 0.5px), rgb(255 255 255 / 0.22) calc(33.33% - 0.5px) calc(33.33% + 0.5px), transparent calc(33.33% + 0.5px) calc(66.66% - 0.5px), rgb(255 255 255 / 0.22) calc(66.66% - 0.5px) calc(66.66% + 0.5px), transparent calc(66.66% + 0.5px)),
+    linear-gradient(180deg, transparent calc(33.33% - 0.5px), rgb(255 255 255 / 0.22) calc(33.33% - 0.5px) calc(33.33% + 0.5px), transparent calc(33.33% + 0.5px) calc(66.66% - 0.5px), rgb(255 255 255 / 0.22) calc(66.66% - 0.5px) calc(66.66% + 0.5px), transparent calc(66.66% + 0.5px));
+}
+
+.viewfinder__brackets {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 38%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: transform 250ms ease;
+}
+
+.viewfinder__brackets i {
+  position: absolute;
+  width: 24%;
+  height: 24%;
+  border: 3px solid rgb(255 255 255 / 0.85);
+  transition: border-color 200ms ease;
+}
+
+.viewfinder__brackets i:nth-child(1) { top: 0; left: 0; border-right: 0; border-bottom: 0; border-radius: 8px 0 0 0; }
+.viewfinder__brackets i:nth-child(2) { top: 0; right: 0; border-left: 0; border-bottom: 0; border-radius: 0 8px 0 0; }
+.viewfinder__brackets i:nth-child(3) { bottom: 0; left: 0; border-right: 0; border-top: 0; border-radius: 0 0 0 8px; }
+.viewfinder__brackets i:nth-child(4) { bottom: 0; right: 0; border-left: 0; border-top: 0; border-radius: 0 0 8px 0; }
+
+.viewfinder__brackets.is-locked {
+  transform: translate(-50%, -50%) scale(0.92);
+}
+
+.viewfinder__brackets.is-locked i {
+  border-color: var(--gold);
+}
+
+.viewfinder__brackets[hidden],
+.viewfinder__task[hidden],
+.viewfinder__zoom[hidden] {
+  display: none;
+}
+
+.viewfinder__task {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  max-width: calc(100% - 20px);
+  margin: 0;
+  padding: 6px 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: #fff;
+  background: rgb(0 0 0 / 0.5);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.viewfinder__task:empty {
+  display: none;
+}
+
+.viewfinder__zoom {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  margin: 0;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--gold);
+  background: rgb(0 0 0 / 0.45);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* falling snow in front of the lens */
+.viewfinder__snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.viewfinder__snow span {
+  position: absolute;
+  top: -10px;
+  width: var(--s);
+  height: var(--s);
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0.85;
+  animation: vf-snow var(--d) linear var(--delay) infinite;
+}
+
+@keyframes vf-snow {
+  to { transform: translate(var(--drift), calc(var(--vf-h) + 20px)); }
+}
+
+.viewfinder__flash {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.viewfinder__flash.is-on {
+  animation: flash 460ms ease-out;
+}
+
+@keyframes flash {
+  from { opacity: 0.95; }
+}
+
+.viewfinder__count {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: clamp(4rem, 22vw, 7rem);
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 6px 24px rgb(0 0 0 / 0.5);
+  pointer-events: none;
+}
+
+.viewfinder__count span {
+  animation: count-pop 900ms ease-out both;
+}
+
+@keyframes count-pop {
+  from { opacity: 0; transform: scale(1.8); }
+  25% { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.8); }
+}
+
+/* the photo she just took */
+.viewfinder__review {
+  position: absolute;
+  inset: 0;
+  background: #000;
+}
+
+.viewfinder__review[hidden] {
+  display: none;
+}
+
+.viewfinder__shot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: shot-in 380ms ease-out;
+}
+
+@keyframes shot-in {
+  from { transform: scale(1.06); filter: brightness(1.6); }
+}
+
+.viewfinder__stars {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 12px;
+  margin: 0;
+  font-size: clamp(2rem, 11vw, 3rem);
+  line-height: 1;
+  letter-spacing: 6px;
+  text-align: center;
+  color: rgb(255 255 255 / 0.35);
+  text-shadow: 0 3px 10px rgb(0 0 0 / 0.5);
+}
+
+.viewfinder__stars span {
+  display: inline-block;
+  animation: star-in 460ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.viewfinder__stars .is-on {
+  color: var(--gold);
+}
+
+@keyframes star-in {
+  from { opacity: 0; transform: scale(0.2) rotate(-40deg); }
+}
+
+/* "Een kerst-selfie?" */
+.viewfinder__ask {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 18px;
+  text-align: center;
+  color: #fff;
+  background: rgb(8 18 30 / 0.55);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+}
+
+.viewfinder__ask[hidden] {
+  display: none;
+}
+
+.viewfinder__ask svg {
+  width: 38%;
+  max-width: 130px;
+}
+
+.viewfinder__ask h2 {
+  margin: 0;
+  font-size: clamp(1.3rem, 6vw, 1.7rem);
+}
+
+.viewfinder__ask p {
+  margin: 0 0 8px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.viewfinder__ask-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* the selfie stickers: drag them around, pinch to resize */
+.viewfinder__stickers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sticker {
+  position: absolute;
+  transform: translate(-50%, -50%) rotate(var(--r, 0deg));
+  pointer-events: auto;
+  touch-action: none;
+  cursor: grab;
+  filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.35));
+}
+
+.sticker svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.sticker.is-held {
+  cursor: grabbing;
+  filter: drop-shadow(0 8px 14px rgb(0 0 0 / 0.45));
+}
+
+/* ---------- the buttons under the viewfinder ---------- */
+
+.camera-controls {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.camera-controls [hidden] {
+  display: none;
+}
+
+.zoom-chips,
+.sticker-chips {
+  display: flex;
+  gap: 8px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.3);
+}
+
+.zoom-chip {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  font: 800 0.9rem/1 var(--font-display);
+  color: #fff;
+  background: rgb(255 255 255 / 0.1);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 150ms ease, color 150ms ease;
+}
+
+.zoom-chip[aria-pressed="true"] {
+  color: var(--gold);
+  background: rgb(0 0 0 / 0.55);
+  transform: scale(1.1);
+}
+
+.sticker-btn {
+  width: 56px;
+  height: 44px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.12);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.sticker-btn svg {
+  width: 100%;
+  height: 100%;
+}
+
+.sticker-btn[aria-pressed="true"] {
+  background: rgb(226 167 58 / 0.25);
+  box-shadow: inset 0 0 0 3px var(--gold);
+}
+
+.shutter-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  width: min(100%, 420px);
+}
+
+.shutter {
+  width: 74px;
+  height: 74px;
+  padding: 5px;
+  border: 5px solid #fff;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.shutter span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 120ms ease;
+}
+
+.shutter:active span {
+  transform: scale(0.86);
+}
+
+.shutter:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.shutter-row__printer {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: #7cc6ff;
+}
+
+.shutter-row__printer svg {
+  width: 16px;
+  height: 16px;
+}
+
+.review-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  min-height: 74px;
+  align-items: center;
+}
+
+/* while printing, the printer takes the place of the buttons */
+.foto-page.is-printing .camera-controls {
+  visibility: hidden;
+}
+
+/* ==========================================================================
+   The end: her photo wall
+   ========================================================================== */
+
+.phase--wall {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 6px;
+}
+
+.wall-lights {
+  width: 100%;
+  height: 44px;
+  overflow: visible;
+}
+
+.wall {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px 14px;
+  width: 100%;
+  margin-top: -18px;
+}
+
+.wall__print {
+  position: relative;
+  width: clamp(96px, 28vw, 150px);
+  transform: rotate(var(--r, 0deg));
+  container-type: inline-size;
+  animation: wall-in 520ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+  animation-delay: var(--delay, 0ms);
+}
+
+@keyframes wall-in {
+  from { opacity: 0; transform: translateY(40px) rotate(0deg) scale(0.6); }
+}
+
+.wall__print .print {
+  position: relative;
+  aspect-ratio: 168 / 262;
+  transform: none;
+}
+
+/* a little wooden peg */
+.wall__print::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  z-index: 2;
+  width: 10px;
+  height: 28px;
+  margin-left: -5px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #c6905b 0 45%, #a87342 45% 55%, #c6905b 55%);
+  box-shadow: 0 2px 3px rgb(0 0 0 / 0.3);
+}
+
+/* ==========================================================================
+   Landscape phones: Kaneel on the left, the step on the right
+   ========================================================================== */
+
+@media (orientation: landscape) and (max-height: 560px) {
+  .foto-page {
+    --chrome: 84px;
+    --printer-w: min(200px, 30vw);
+  }
+
+  .foto {
+    display: grid;
+    grid-template-columns: minmax(170px, 250px) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 20px;
+    width: min(100% - 2 * var(--gutter), 980px);
+    padding-top: 4px;
+  }
+
+  .foto .chef {
+    flex-direction: column;
+    align-items: flex-start;
+    align-self: center;
+  }
+
+  .foto .chef__bubble::before {
+    left: 22px;
+    top: -9px;
+    border: 9px solid transparent;
+    border-bottom-color: var(--paper);
+    border-top: 0;
+    transform: none;
+  }
+
+  .phase {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .phase--pair {
+    padding-bottom: 0;
+    padding-right: calc(var(--printer-w) + 10px);
+  }
+
+  .bt-card {
+    max-height: calc(100dvh - 90px);
+    overflow-y: auto;
+  }
+
+  .printer-dock {
+    left: auto;
+    right: max(10px, var(--safe-right, env(safe-area-inset-right)));
+    transform: translate(0, 130%);
+  }
+
+  .foto-page[data-phase="pair"] .printer-dock::before {
+    left: -12%;
+    right: -12%;
+  }
+
+  .viewfinder__ask {
+    gap: 4px;
+    padding: 10px;
+  }
+
+  .viewfinder__ask svg {
+    display: none;
+  }
+
+  .viewfinder__ask h2 {
+    font-size: 1.15rem;
+  }
+
+  .viewfinder__ask p {
+    margin-bottom: 4px;
+    font-size: 0.82rem;
+    line-height: 1.25;
+  }
+
+  .viewfinder__ask .btn {
+    min-height: 40px;
+    padding: 0.45rem 1rem;
+    font-size: 0.95rem;
+  }
+
+  .printer-dock.is-up {
+    transform: none;
+  }
+
+  .phase--camera {
+    flex-direction: row;
+    justify-content: center;
+    gap: 18px;
+  }
+
+  .camera-controls {
+    width: auto;
+    min-width: 150px;
+  }
+
+  .shutter-row {
+    grid-template-columns: auto;
+    width: auto;
+  }
+
+  .shutter-row__side {
+    display: none;
+  }
+
+  .wall {
+    flex-wrap: nowrap;
+    gap: 10px;
+  }
+
+  .wall__print {
+    width: clamp(64px, 11vw, 110px);
+  }
+}
+
+/* Short phones in portrait: a smaller Kaneel */
+@media (orientation: portrait) and (max-height: 700px) {
+  .foto-page {
+    --chrome: 272px;
+    --printer-w: min(200px, 54vw);
+  }
+
+  .bt-card {
+    padding: 8px 10px 10px;
+  }
+
+  .bt-item__icon {
+    width: 26px;
+    height: 26px;
+  }
+
+  .wall__print {
+    width: clamp(80px, 24vw, 120px);
+  }
+
+  .foto .chef__face {
+    width: 46px;
+    height: 48px;
+  }
+
+  .foto .chef__bubble {
+    min-height: 40px;
+    padding: 6px 12px;
+  }
+
+  .zoom-chip {
+    width: 36px;
+    height: 36px;
+  }
+
+  .shutter {
+    width: 64px;
+    height: 64px;
+  }
+
+  .bt-item button {
+    min-height: 42px;
+  }
+
+  .code-key {
+    width: 50px;
+    height: 50px;
+  }
+}
+
+/* the smallest phones (iPhone SE and the like): a smaller printer, tighter rows,
+   and the selfie question without its picture */
+@media (orientation: portrait) and (max-height: 600px) {
+  .foto-page {
+    --printer-w: min(160px, 50vw);
+  }
+
+  .bt-item button {
+    min-height: 39px;
+  }
+
+  .viewfinder__ask {
+    gap: 4px;
+    padding: 12px;
+  }
+
+  .viewfinder__ask svg {
+    display: none;
+  }
+
+  .viewfinder__ask p {
+    font-size: 0.88rem;
+    line-height: 1.28;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewfinder__snow {
+    display: none;
+  }
+
+  .print.is-printing {
+    animation-duration: 1s;
+  }
+}
+
+/* the title on one line, even on narrow phones */
+.foto-page .game-title {
+  white-space: nowrap;
+}

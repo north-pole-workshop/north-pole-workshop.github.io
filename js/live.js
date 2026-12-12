@@ -9,6 +9,14 @@
 //    - rrweb copies the page's HTML and every change to it (cards flipping,
 //      dialogs opening, taps) so the watch page can rebuild her exact screen.
 //
+//    - Besides the page itself it passes on what the page can't show by
+//      itself: every sound effect, every confetti burst, her phone's notch
+//      and home-bar margins, and when she switches to another app.
+//    - Big messages (the first copy of a page) are zipped before sending,
+//      and recording starts when her phone has a quiet moment, so playing
+//      stays smooth. A tick every second lets the watch page line up the
+//      clocks and play everything back at her pace.
+//
 //  If the watch page isn't open, this quietly retries in the background and
 //  the games work exactly the same. If anything fails, she never sees an error.
 //
@@ -18,12 +26,16 @@
 
 import { config } from "./config.js";
 import { loadProgress } from "./progress.js";
+import { onSfx } from "./audio.js";
+import { onBurst } from "./confetti.js";
 
 const VENDOR = new URL("./vendor/", import.meta.url);
 const OFF_KEY = "secret-santa-live-off";
 const SEEN_KEY = "secret-santa-live-seen";
 const RETRY_DELAYS = [1500, 3000, 6000, 10000];
 const CHUNK_SIZE = 12000; // characters per message, well under every browser's limit
+const ZIP_OVER = 8000;    // zip messages bigger than this (if the watch page can unzip)
+const TICK_MS = 1000;     // the clock tick the watch page lines up with
 
 let started = false;
 let peer = null;
@@ -36,6 +48,13 @@ let chunkCounter = 0;
 let pageInfo = {};
 let badge = null;
 let readyWaiters = [];
+let canUnzip = false;     // the watch page said it can unzip
+let capsFrom = null;      // the connection that said so
+let capsWaiter = null;
+let ticker = null;
+let insets = null;
+const outbox = [];        // events waiting to be sent, in order
+let sending = false;
 const familyHandlers = new Set();
 const watchHandlers = new Set();
 
@@ -152,6 +171,16 @@ export function liveEvent(tag, payload = {}) {
   }
 }
 
+// What the page can't show by itself: her sounds and confetti (played again on the laptop)
+onSfx((name, args) => liveEvent("sfx", { n: name, a: args }));
+onBurst((shot) => liveEvent("confetti", shot));
+
+// When a touch turns into scrolling, the browser says "pointercancel" instead of
+// "pointerup", and rrweb misses that her finger left the screen: say so ourselves
+addEventListener("pointercancel", (event) => {
+  if (event.pointerType === "touch") liveEvent("touch-up");
+}, { capture: true, passive: true });
+
 // ---------- Connection ----------
 
 function peerOptions() {
@@ -210,7 +239,11 @@ function connect() {
   });
   next.on("data", (message) => {
     if (typeof message !== "string") return;
-    if (message === "snapshot") takeSnapshot();
+    if (message.startsWith("caps:")) {
+      canUnzip = message.includes("gzip") && typeof CompressionStream === "function";
+      capsFrom = next;
+      capsWaiter?.();
+    } else if (message === "snapshot") takeSnapshot();
     else if (message[0] === "R") familyHandlers.forEach((fn) => fn("react", message.slice(1, 16)));
     else if (message[0] === "M") familyHandlers.forEach((fn) => fn("message", message.slice(1, 81)));
     else if (message === "U") familyHandlers.forEach((fn) => fn("unveil", ""));
@@ -219,6 +252,8 @@ function connect() {
     clearTimeout(giveUp);
     if (conn === next) {
       conn = null;
+      outbox.length = 0;
+      clearInterval(ticker);
       setBadge(false);
     }
     if (owner === peer) scheduleRetry();
@@ -266,9 +301,12 @@ addEventListener("pageshow", (event) => {
   }
 });
 
-// Try straight away when she comes back to the tab
+// Try straight away when she comes back to the tab; and tell the family when
+// she's off in another app (and back again)
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible" && started && peer && !conn?.open) {
+  const visible = document.visibilityState === "visible";
+  liveEvent(visible ? "back" : "away");
+  if (visible && started && peer && !conn?.open) {
     retries = 0;
     scheduleRetry();
   }
@@ -276,23 +314,63 @@ document.addEventListener("visibilitychange", () => {
 
 // ---------- Mirroring ----------
 
-function onConnected() {
+async function onConnected() {
   setBadge(true);
   markWatcherSeen(true);
+  const here = conn;
+  startTicking();
+
+  // Wait (briefly) for the watch page to say it can unzip, then for a quiet
+  // moment on her phone: copying the whole page takes a moment
+  if (capsFrom !== here) {
+    canUnzip = false; // until this watch page says it can
+    await new Promise((resolve) => {
+      capsWaiter = resolve;
+      setTimeout(resolve, 600);
+    });
+    capsWaiter = null;
+  }
+  await idle();
+  if (conn !== here || !conn?.open) return;
+
   if (!recording) {
     window.rrwebRecord.record({
-      emit: send,
+      emit: queueEvent,
       blockClass: "live-badge",           // don't mirror the "watching" badge itself
       recordCanvas: false,                // confetti is redrawn on the laptop instead
-      sampling: { mousemove: 40, scroll: 50, input: "last" },
       inlineImages: false,
+      // the laptop loads the same CSS files itself: exact, and much less to send
+      // (copying the CSS rule by rule loses some, like "font" with a variable in it)
+      inlineStylesheet: false,
+      // finger positions every 40 ms, sent every 80 ms so the laptop can follow closely
+      sampling: { mousemove: 40, mousemoveCallback: 80, scroll: 50, media: 800, input: "last" },
+      slimDOMOptions: {
+        script: true,
+        comment: true,
+        headFavicon: true,
+        headWhitespace: true,
+        headMetaDescKeywords: true,
+        headMetaSocial: true,
+        headMetaRobots: true,
+        headMetaHttpEquiv: true,
+        headMetaAuthorship: true,
+        headMetaVerification: true,
+      },
     });
     recording = true;
     sendHello();
   } else {
     takeSnapshot();
   }
+  setBadge(true); // tells the page the family is watching now (the hug button)
   settleReady(true);
+}
+
+function idle() {
+  return new Promise((resolve) => {
+    if (typeof requestIdleCallback === "function") requestIdleCallback(() => resolve(), { timeout: 700 });
+    else setTimeout(resolve, 60);
+  });
 }
 
 function takeSnapshot() {
@@ -306,6 +384,7 @@ function takeSnapshot() {
 
 function sendHello() {
   const progress = loadProgress();
+  insets = safeInsets();
   liveEvent("hello", {
     ...pageInfo,
     name: config.recipientName,
@@ -313,25 +392,125 @@ function sendHello() {
     runaways: Object.keys(progress.runaways ?? {}).length,
     width: innerWidth,
     height: innerHeight,
+    insets,
+    away: document.visibilityState === "hidden",
+    touch: matchMedia("(pointer: coarse)").matches,
+    reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
   });
 }
 
-// Messages are plain strings: "E{json}" for one event, or chunks
-// "C{id}:{index}:{count}:{part}" for big ones like the first snapshot.
-function send(event) {
-  if (!conn?.open) return;
-  const text = JSON.stringify(event);
+// Her phone's notch and home bar margins (CSS env(safe-area-inset-*)): the
+// laptop has none, so it's told hers to lay the page out exactly the same
+function safeInsets() {
   try {
-    if (text.length <= CHUNK_SIZE) {
-      conn.send("E" + text);
-      return;
-    }
-    const id = (chunkCounter += 1);
-    const parts = splitSafely(text, CHUNK_SIZE);
-    parts.forEach((part, index) => conn.send(`C${id}:${index}:${parts.length}:${part}`));
+    const probe = document.createElement("div");
+    probe.style.cssText =
+      "position:fixed;visibility:hidden;pointer-events:none;" +
+      "padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)";
+    document.documentElement.append(probe);
+    const style = getComputedStyle(probe);
+    const result = {
+      top: parseFloat(style.paddingTop) || 0,
+      right: parseFloat(style.paddingRight) || 0,
+      bottom: parseFloat(style.paddingBottom) || 0,
+      left: parseFloat(style.paddingLeft) || 0,
+    };
+    probe.remove();
+    return result;
   } catch {
-    // connection closed while sending; the next connection starts fresh
+    return { top: 0, right: 0, bottom: 0, left: 0 };
   }
+}
+
+let insetTimer = null;
+addEventListener("resize", () => {
+  clearTimeout(insetTimer);
+  insetTimer = setTimeout(() => {
+    if (!recording) return;
+    const next = safeInsets();
+    if (JSON.stringify(next) !== JSON.stringify(insets)) {
+      insets = next;
+      liveEvent("insets", insets);
+    }
+  }, 300);
+});
+
+// A tick every second with her clock (and whether messages are still queued),
+// so the watch page can line up the two clocks
+function startTicking() {
+  clearInterval(ticker);
+  ticker = setInterval(() => {
+    if (!conn?.open) return;
+    try {
+      const waiting = conn.dataChannel?.bufferedAmount ?? 0;
+      conn.send(`T${Date.now()}:${waiting > 0 || sending ? 1 : 0}`);
+    } catch {
+      // closing
+    }
+  }, TICK_MS);
+}
+
+// ---------- Sending, in order ----------
+//
+// Messages are plain strings: "E{json}" for one event; chunks
+// "C{id}:{index}:{count}:{part}" for big ones; or "Z..." chunks of the same
+// event zipped (gzip, base64), about eight times smaller for a whole page.
+
+function queueEvent(event) {
+  if (!conn?.open) return;
+  outbox.push(event);
+  if (!sending) pump();
+}
+
+async function pump() {
+  sending = true;
+  while (outbox.length) {
+    const event = outbox.shift();
+    const channel = conn;
+    if (!channel?.open) {
+      outbox.length = 0;
+      break;
+    }
+    // a whole page copy: turn it into text in its own moment, so copying the
+    // page and packing it up don't block her phone in one long go
+    if (event.type === 2) await idle();
+    let text;
+    try {
+      text = JSON.stringify(event);
+    } catch {
+      continue;
+    }
+    try {
+      if (text.length <= CHUNK_SIZE) {
+        channel.send("E" + text);
+      } else if (canUnzip && text.length > ZIP_OVER) {
+        const zipped = await zip(text).catch(() => null);
+        if (zipped && channel.open) sendChunks(channel, "Z", zipped);
+        else if (channel.open) sendChunks(channel, "C", text);
+      } else {
+        sendChunks(channel, "C", text);
+      }
+    } catch {
+      // connection closed while sending; the next connection starts fresh
+    }
+  }
+  sending = false;
+}
+
+function sendChunks(channel, kind, text) {
+  const id = (chunkCounter += 1);
+  const parts = splitSafely(text, CHUNK_SIZE);
+  parts.forEach((part, index) => channel.send(`${kind}${id}:${index}:${parts.length}:${part}`));
+}
+
+async function zip(text) {
+  const stream = new Blob([text]).stream().pipeThrough(new CompressionStream("gzip"));
+  const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(binary);
 }
 
 // Split without cutting an emoji (a surrogate pair) in half

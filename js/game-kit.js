@@ -55,7 +55,7 @@ export function setupGame(id, { photo: winPhoto = id } = {}) {
     link.addEventListener("click", (event) => {
       if (event.metaKey || event.ctrlKey || event.shiftKey) return;
       event.preventDefault();
-      leaveTo(HUB_URL.href, { color: present?.color, from: link });
+      leaveTo(HUB_URL.href, { color: present?.color, from: link, to: "de woonkamer" });
     });
   }
 
@@ -105,7 +105,7 @@ function showWin({ id, kicker, heading, stars, message, replay, photo }) {
     photo,
     action: { label: replay ? "Terug naar de woonkamer" : "Pak je cadeau uit", href: hubLink.href },
     auto: readTime(`${heading} ${message}`) + (photo && photoFor(photo) ? 1500 : 0),
-  }).then(({ from }) => leaveTo(hubLink.href, { color: present?.color, from }));
+  }).then(({ from }) => leaveTo(hubLink.href, { color: present?.color, from, to: "de woonkamer" }));
 }
 
 /** Time to read a few words, give or take. */

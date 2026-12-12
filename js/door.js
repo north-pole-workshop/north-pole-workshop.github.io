@@ -8,7 +8,7 @@
 // ==========================================================================
 
 import { config } from "./config.js";
-import { sfx, buzz } from "./audio.js";
+import { sfx, buzz, holdMusic } from "./audio.js";
 import { liveEvent, setLivePage } from "./live.js";
 
 const ENTERED_KEY = "secret-santa-entered";
@@ -44,7 +44,8 @@ export function showDoor(onEntered) {
     squeeze($("door-name"), 420);
     squeeze($("door-mat-text"), 196);
   });
-  hit.focus({ preventScroll: true });
+  // keyboard users can press Enter; on a phone this would only draw a focus ring
+  if (matchMedia("(pointer: fine)").matches) hit.focus({ preventScroll: true });
   setLivePage({ kind: "door" });
   liveEvent("door", { step: "outside" });
 
@@ -61,6 +62,7 @@ export function showDoor(onEntered) {
 
   async function open() {
     const panel = $("door-panel");
+    holdMusic(false); // after the flight: the music box starts as the door opens
     if (!reducedMotion) {
       // a real 3D door, laid exactly over the drawn one
       const box = panel.getBoundingClientRect();
@@ -95,10 +97,9 @@ export function showDoor(onEntered) {
     setLivePage({ kind: "hub" });
     liveEvent("door", { step: "inside" });
     await wait(reducedMotion ? 300 : 1150);
-    screen.hidden = true;
     removeEventListener("resize", fit);
-    screen.querySelector(".door-flap")?.remove();
-    screen.classList.remove("is-knocking", "is-opening", "is-entering");
+    // not needed again this visit: out of the page, which keeps the live view's copies small
+    screen.remove();
     onEntered();
   }
 }

@@ -131,14 +131,13 @@ export function setupHints({ room, wishlist, companion, scrollToSceneX, onReplay
     const k = Math.max(0.08, Math.min(1, to.width / from.width));
     sfx("whoosh");
     if (!reducedMotion) {
-      await card.animate(
-        [
-          { transform: "none", opacity: 1 },
-          { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 60}px) scale(${(1 + k) / 2}) rotate(-8deg)`, opacity: 0.9, offset: 0.55 },
-          { transform: `translate(${dx}px, ${dy}px) scale(${k}) rotate(-3deg)`, opacity: 0 },
-        ],
-        { duration: 800, easing: "cubic-bezier(0.45, 0, 0.25, 1)", fill: "forwards" },
-      ).finished.catch(() => {});
+      // a CSS animation (not element.animate), so the family's watch page shows the flight too
+      card.style.setProperty("--dx", `${dx.toFixed(1)}px`);
+      card.style.setProperty("--dy", `${dy.toFixed(1)}px`);
+      card.style.setProperty("--k", k.toFixed(3));
+      card.style.setProperty("--k-mid", ((1 + k) / 2).toFixed(3));
+      card.classList.add("is-to-list");
+      await wait(800);
     }
     card.remove();
     wishlist.write(present.id);

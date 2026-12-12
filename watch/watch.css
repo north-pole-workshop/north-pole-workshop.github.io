@@ -24,6 +24,19 @@
   font-weight: 800;
 }
 
+/* "Bij Mare op Bonaire is het nu 14:32" */
+.watch-local {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  opacity: 0.72;
+}
+
+.watch-local[hidden] {
+  display: none;
+}
+
 .status {
   display: inline-flex;
   align-items: center;
@@ -95,6 +108,8 @@
   overflow: hidden;
   border-radius: 30px;
   background: var(--night);
+  /* when she turns her phone, or its address bar slides away: resize smoothly */
+  transition: width 260ms ease, height 260ms ease;
 }
 
 /* Landscape phones and tablets get tighter corners */
@@ -120,6 +135,7 @@
 
 .screen__layer .replayer-wrapper {
   transform-origin: 0 0;
+  transition: transform 260ms ease;
 }
 
 .screen__layer iframe {
@@ -128,13 +144,20 @@
   background: var(--night);
 }
 
-/* Her taps, shown as gold rings */
+/* On a phone there's no mouse: no arrow in the corner before her first touch */
+.device.is-touch .replayer-mouse:not(.touch-device) {
+  display: none;
+}
+
+/* Her taps, shown as gold rings. Her finger positions come in every 40 ms
+   and play back at her pace, so the ring follows closely instead of lagging */
 .replayer-mouse.touch-device {
   border-width: 5px;
 }
 
 .replayer-mouse.touch-device.touch-active {
   border-color: rgb(226 167 58 / 0.95);
+  transition: left 60ms linear, top 60ms linear, border-color 0.2s ease-in-out;
 }
 
 .replayer-mouse::after {
@@ -166,6 +189,151 @@
 
 .device.is-between .screen-note {
   opacity: 1;
+}
+
+.screen-note--stall {
+  top: auto;
+  bottom: 16px;
+}
+
+.device.is-between .screen-note--stall {
+  opacity: 0;
+}
+
+.device.is-stalled .screen-note--stall {
+  opacity: 1;
+  transition-delay: 0s;
+}
+
+/* The present's paper between her pages (as on her phone). Sizes follow her
+   screen: --k is how big one of her CSS pixels is here (set by watch.js). */
+.screen-curtain {
+  --k: 1;
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.screen-curtain[hidden] {
+  display: none;
+}
+
+.screen-curtain__half {
+  position: absolute;
+  top: -6%;
+  bottom: -6%;
+  width: calc(50% + 1px);
+  transition: transform 860ms cubic-bezier(0.6, 0, 0.3, 1) 120ms;
+}
+
+.screen-curtain__half--left {
+  left: 0;
+  background:
+    linear-gradient(var(--ribbon), var(--ribbon)) 100% 0 / calc(28px * var(--k)) 100% no-repeat,
+    linear-gradient(var(--ribbon), var(--ribbon)) 0 50% / 100% calc(56px * var(--k)) no-repeat,
+    radial-gradient(circle, rgb(255 255 255 / 0.2) 0 calc(4px * var(--k)), transparent calc(5px * var(--k))) 0 0 / calc(44px * var(--k)) calc(44px * var(--k)),
+    radial-gradient(circle, rgb(255 255 255 / 0.12) 0 calc(3px * var(--k)), transparent calc(4px * var(--k))) calc(22px * var(--k)) calc(22px * var(--k)) / calc(44px * var(--k)) calc(44px * var(--k)),
+    var(--wrap);
+  box-shadow: 6px 0 18px rgb(0 0 0 / 0.25);
+}
+
+.screen-curtain__half--right {
+  right: 0;
+  background:
+    linear-gradient(var(--ribbon), var(--ribbon)) 0 0 / calc(28px * var(--k)) 100% no-repeat,
+    linear-gradient(var(--ribbon), var(--ribbon)) 0 50% / 100% calc(56px * var(--k)) no-repeat,
+    radial-gradient(circle, rgb(255 255 255 / 0.2) 0 calc(4px * var(--k)), transparent calc(5px * var(--k))) 0 0 / calc(44px * var(--k)) calc(44px * var(--k)),
+    radial-gradient(circle, rgb(255 255 255 / 0.12) 0 calc(3px * var(--k)), transparent calc(4px * var(--k))) calc(22px * var(--k)) calc(22px * var(--k)) / calc(44px * var(--k)) calc(44px * var(--k)),
+    var(--wrap);
+  box-shadow: -6px 0 18px rgb(0 0 0 / 0.25);
+}
+
+.screen-curtain__bow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: calc(132px * var(--k));
+  height: calc(88px * var(--k));
+  margin: calc(-54px * var(--k)) 0 0 calc(-66px * var(--k));
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.3));
+  animation: curtain-bow 1.6s ease-in-out infinite;
+  transition: transform 520ms cubic-bezier(0.5, -0.4, 0.6, 1), opacity 380ms ease 140ms;
+}
+
+.screen-curtain__bow g,
+.screen-curtain__bow path {
+  stroke: var(--ribbon);
+}
+
+.screen-curtain__bow rect {
+  fill: var(--ribbon);
+}
+
+/* waiting for her next page: the bow wiggles, like a present about to open */
+@keyframes curtain-bow {
+  50% { transform: rotate(-4deg) scale(1.04); }
+}
+
+.screen-curtain.is-open .screen-curtain__half--left {
+  transform: translateX(-104%) rotate(-5deg);
+}
+
+.screen-curtain.is-open .screen-curtain__half--right {
+  transform: translateX(104%) rotate(5deg);
+}
+
+.screen-curtain.is-open .screen-curtain__bow {
+  animation: none;
+  opacity: 0;
+  transform: translateY(-140%) rotate(-25deg) scale(1.2);
+}
+
+/* She switched to another app for a moment */
+.screen-away {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 24px;
+  text-align: center;
+  background: rgb(5 15 12 / 0.74);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 300ms ease;
+}
+
+.device.is-away .screen-away {
+  opacity: 1;
+}
+
+.screen-away__icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  font-size: 2.2rem;
+  background: rgb(0 0 0 / 0.55);
+}
+
+.screen-away__text {
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 1.05rem;
+  background: rgb(0 0 0 / 0.6);
+}
+
+/* the copy of her screen inside the frame: confetti from her phone lands here */
+.confetti-canvas--inside {
+  position: absolute;
+  z-index: 2;
 }
 
 /* Waiting / problem message inside the frame */

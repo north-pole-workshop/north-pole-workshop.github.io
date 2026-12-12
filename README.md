@@ -8,6 +8,10 @@ which of these does she actually get? Once every game is played she guesses, and
 open the big present from the family's laptop, at the moment you choose.
 No build step, no frameworks, just HTML, CSS and JavaScript modules served by GitHub Pages.
 
+**She flies in.** Mare is on Bonaire this Christmas, so every visit starts with a short flight
+from Bonaire's pink airport to Rozenburg, and then she knocks on your front door. See "The
+flight from Bonaire" below.
+
 **No popups to close.** Everything happens in the room itself: tap something and the camera
 zooms in on it; Kaneel the cat says what's what in little speech bubbles that go away by
 themselves; hints grow out of the opened presents and fly onto the wish list on the wall;
@@ -27,6 +31,7 @@ manifest.webmanifest   name and icon if she adds it to her home screen
 
 css/style.css          shared look: colors, fonts, buttons, the win ribbon, the wrapping paper
 css/room.css           the living room: layout, animations, presents, Kaneel, camera, big question
+css/flight.css         the flight at the start: the cabin, the view through the window, the boarding pass
 js/config.js           <- the file you edit: her name, the presents, hints and the reveal
 js/room.js             hiding spots (where each present hides and lands) and the present drawing
 js/hub.js              the room's behaviour: grabbing, pulling out, unwrapping, Kaneel's welcome
@@ -38,7 +43,8 @@ js/transition.js       the wrapping paper between the room and the games
 js/question.js         the ending: the big question, her guess and the reveal
 js/photos.js           fills every photo spot from config.photos
 js/memories.js         photos in the frames, the snow globe, the secret envelope and the cat
-js/door.js             the front door she knocks on at the start of each visit
+js/flight.js           the flight from Bonaire to Rozenburg at the start of each visit
+js/door.js             the front door she knocks on when she lands
 js/room-life.js        lamp, sleigh, fire, ornament notes, music box, stocking names
 js/runaways.js         the five runaway gingerbread cookies
 js/finale.js           the celebration after the reveal, and the certificate on the wall
@@ -51,9 +57,11 @@ js/live.js             sends her screen to the watch page (live view)
 js/vendor/             PeerJS and rrweb, the two free libraries the live view uses
 
 watch/                 the family's watch page: open this on the laptop
+watch/playout.js       plays her screen back at her own pace (smooth, in her order)
 
 games/bakken/          Kerstbakkerij, the baking game: four steps on one page
-games/kitchen/         the chef cat, cookies, wooden utensils and touch helpers it uses
+games/fotoprinter/     Klik & Print, the photo printer game: pair, take photos, print, selfie
+games/kitchen/         the chef cat, cookies, wooden utensils and touch helpers both games use
 games/template/        a starter to copy for each new game
 games/memory/          a finished example game (memory) you can use or copy
 
@@ -84,10 +92,11 @@ and open `http://<your-computer's-local-IP>:8000` on the phone. Or just push and
 | Add to the URL | What it does |
 | --- | --- |
 | `?dev` | Dev mode for this tab: a **Nu winnen** (win now) button in games, plus **Opnieuw beginnen** (reset progress), **Alles vinden** (find all), **Alles uitpakken** (unwrap all) and **Finale** (every game played, ending from the start: the big question) in the room. On a phone they fold away behind a small **Dev** button in the corner. It also lets you open games that aren't ready. |
-| `?dev&step=3` | In the baking game: start at step 3 (handy while tuning one step). |
+| `?dev&step=3` | In the baking game or the photo game: start at that step (handy while tuning one step). |
 | `?dev=off` | Leave dev mode. |
 | `?reset` | Clear all progress on this device. |
-| `?door` | Show the front door again (normally once per visit). |
+| `?door` | Show the flight and the front door again (normally once per visit). |
+| `?noflight` | Skip the flight this time and start at the front door. |
 | `?live=off` | Stop this device from sending to the watch page, remembered on this device. Use it on your own phone while testing. `?live=on` undoes it. |
 
 ## Setting up the quest
@@ -96,8 +105,10 @@ Everything is in `js/config.js`:
 
 - `recipientName` ("Mare") and `fromName` ("je Secret Santa") fill in the greeting, the
   sign-off on the letter, the door mat, the snow globe, the certificate and the watch page.
-- `catName` is the cat on the armchair ("Kaneel"), who talks to her in the room and is
-  also the chef in the baking game.
+- `catName` is the cat on the armchair ("Kaneel"), who talks to her in the room, is the
+  chef in the baking game and the photographer in the photo game.
+- `flight` is the flight at the start of each visit: where she flies from and to, what's on
+  her boarding pass, and her time zone for the watch page. `flight: null` skips it.
 - `stockings` are the names on the three stockings; `"{name}"` is her name.
 - `sequential: false` lets her play the presents in any order (`true`: one after another).
 - Each present has:
@@ -111,9 +122,9 @@ Everything is in `js/config.js`:
 - `reveal`: what the big present shows at the end (see below).
 - `secret`: the letter behind the frame, a last surprise after the reveal.
 
-Right now there is one finished game (the baking game, `bakken`) and three placeholders
-(`spel-2`, `spel-3`, `spel-4`) with `game: null`. In the room they stay stuck ("Wordt nog
-ingepakt") until you give them a game. Delete the ones you don't need, or add more (the room
+Right now there are two finished games (the baking game, `bakken`, and the photo printer
+game, `fotoprinter`) and two placeholders (`spel-3`, `spel-4`) with `game: null`. In the
+room they stay stuck ("Wordt nog ingepakt") until you give them a game. Delete the ones you don't need, or add more (the room
 has six hiding spots). The ending only starts once every present has been played, so while
 placeholders are left, use dev mode's **Finale** to try it.
 
@@ -186,11 +197,43 @@ There are no notes or windows with a close button. Instead:
   in new games (it's in `games/template/index.html`).
 - The only full-screen moment left is the big question at the end, on purpose.
 
+## The flight from Bonaire
+
+Each visit starts on Bonaire. Through an aeroplane window she sees the pink terminal of
+Flamingo Airport with its palm trees, and her boarding pass lies in front of her: Kerstvlucht
+KV 2512, Bonaire to Rozenburg, seat 24A, class "Familie". She taps it to board (that tap also
+switches the sound on, which browsers only allow after a tap). Then, in about 15 seconds:
+
+1. The plane taxis past the terminal and takes off. Below are the turquoise sea, Klein Bonaire
+   and the pink salt pans with their white salt pyramids, and a few flamingos fly past.
+2. Up above the clouds the sun sets over the ocean, then it's night with stars and the red
+   light on the wing.
+3. The plane comes down through the clouds over a snowy Rozenburg evening: the wind turbines
+   and harbour cranes across the water, a container ship, and korenmolen De Hoop turning in
+   the middle of the village.
+4. A bump on the runway, "Welkom in Rozenburg!", and she's at your front door.
+
+The captain says something at every step at the top of the screen, and a flight map under
+the window counts down the 7,750 km. Tapping the window hurries the flight along; from her
+second visit a small hint says so. The music box only starts once she's inside the house.
+The family sees the whole flight on the watch page ("Mare stapt in!", "Geland in Rozenburg!").
+
+Everything on the boarding pass and the map comes from `flight` in `js/config.js`. The
+drawings themselves are of Bonaire and Rozenburg: the view through the window is one SVG in
+`index.html` (the `<div class="flight">`), animated by `css/flight.css`. What the captain says
+is at the top of `js/flight.js`. Set `flight: null` in `js/config.js` to start at the front
+door instead, or add `?noflight` to the address to skip it once.
+
+**A few more small nods to Bonaire:** Kaneel greets her with "Bon bini" (welcome in Papiamentu,
+`flight.welcome`), a pink flamingo hangs among the baubles in the Christmas tree (tap it), and
+the watch page shows what time it is where she is.
+
 ## Changing the words
 
 All the text is Dutch. To reword something, search for it in these files:
 
 - Gift tags, wishes, hints, the reveal and the secret letter: `js/config.js`
+- The boarding pass and the flight map: `flight` in `js/config.js`; what the captain says: `js/flight.js`
 - What Kaneel says: `js/hub.js` (the welcome, nudges, "Nog 3 cadeaus te gaan!"),
   `js/wishlist.js` (the wish list), `js/memories.js` (frames, snow globe, the secret),
   `js/finale.js` (the certificate) and `js/hints.js` (the card flying to the list)
@@ -228,9 +271,8 @@ spot's `zone` is the invisible area she can grab). The drawing itself is plain S
 
 ## Extras that make the room come alive
 
-- **The front door.** Each visit starts outside the house, at a green door with her name
-  on the welcome mat. She taps to knock, the door swings open and she walks in. That first
-  tap also switches the sound on, since phones only allow sound after a tap.
+- **The front door.** After the flight she lands outside the house, at a green door with her name
+  on the welcome mat. She taps to knock, the door swings open and she walks in.
 - **Runaway gingerbread.** Five little gingerbread cookies are hiding in the room: by the
   sign, in the wreath, on the lamp, hanging on the tree and outside the window. Tapping one
   catches it (the count is in the top bar). Catch all five and they line up on the mantel.
@@ -254,7 +296,8 @@ It's all synthesised in the browser by `js/audio.js`, so there are no audio file
 
 - The speaker button (top bar in the room, next to Back in the games) turns all sound and
   vibration off. The music box in the room turns just the music on or off.
-- Nothing plays until her first tap (knocking on the door). That's a browser rule.
+- Nothing plays until her first tap (boarding the plane, or knocking on the door when the
+  flight is off). That's a browser rule. The music box carols start as the front door opens.
 - On iPhones with iOS 17 or later, sound plays even with the silent switch on. On older
   iPhones it follows the switch, so tell her to flip it if she hears nothing.
 - Android phones also give a little buzz for big moments.
@@ -269,11 +312,12 @@ Photo spots, each showing a painted winter scene until you add a photo:
 | The little frame on the mantel | `mantel.jpg` |
 | Inside the snow globe on the windowsill | `globe.jpg` |
 | A pinned polaroid in each step of the baking game (the last one also shows when she wins) | `mix.jpg`, `roll.jpg`, `bake.jpg`, `decorate.jpg` |
+| Optional, the photo the printer prints in the photo game if she'd rather not take a selfie (otherwise Kaneel prints his own) | `fotoprinter.jpg` |
 | Optional, on the reveal at the end (set `reveal.photo`) | e.g. `onthulling.jpg` |
 | Extra photos she can swipe to in the frames | `album-1.jpg`, `album-2.jpg`, `album-3.jpg` |
 
 Names and captions are set under `photos` in `js/config.js`; add as many extra photos as
-you like there. Open the site with `?dev` to see which file each empty spot is waiting for.
+you like there. The photos she prints in the photo game join them in the frames by themselves. Open the site with `?dev` to see which file each empty spot is waiting for.
 Keep photos around 1200 px wide so they load quickly on her phone. The repository is public,
 so the photos can be seen by anyone who finds it.
 
@@ -327,12 +371,47 @@ each step's heading and line for its ribbon are in the `resolve({...})` at its e
 **Testing it:** `games/bakken/?dev&step=3` starts at step 3, and **Nu winnen** skips the
 whole game.
 
+## The photo game (Klik & Print)
+
+One present, three steps on one page (`games/fotoprinter/`), inspired by the mini photo
+printer on her list. Kaneel, in his Santa hat, talks her through it, and a little printer
+sits at the bottom of the screen. After each step a ribbon shows her stars and carries on;
+at the end her prints hang on a photo wall under a string of lights and she wins the
+present (her stars: the average of pairing and photos). Like every present it's a "maybe":
+`real: false` in `js/config.js`, so set it to `true` if you're giving her the printer.
+
+| Step | What she does | Stars for |
+| --- | --- | --- |
+| 1. Koppelen (`pair.js`) | Taps the printer to switch it on, and a Bluetooth list fills up: three MiniPrints and some silly devices ("Rudolf's rode neus", "Oma's breimachine"). She flips the printer over to read its name on the label, picks hers, then taps back the colour code its light blinks. A test print rolls out: "Hallo Mare!" | Few mistakes |
+| 2. Fotojacht (`hunt.js`) | Looks through a camera at a snowy Dutch village: swipe to look around, pinch (or 1×/2×/3×) to zoom. Three photos to take: the robin while it sings, Kaneel while he waves from one of his hiding spots, and Santa's sleigh in front of the moon. Each photo gets stars and a tip from Kaneel; she prints it or tries again | Big enough, in the middle, the right moment, and not blurry (hold still) |
+| 3. Kerst-selfie (`selfie.js`) | Asked first. With "Camera aan" her front camera fills the viewfinder, she drags a Santa hat, antlers and a red nose onto her face, and a 3-2-1 countdown takes the photo. With "Liever niet" (or no camera) Kaneel prints a selfie of his own instead, or your `photos/fotoprinter.jpg` if you add one | |
+
+Every photo slides out of the printer slowly and develops as it comes; she pulls it out
+with a swipe up (or it comes loose by itself) and it lands on a little pile in the corner.
+If the page reloads, she carries on at the step she was at, with the photos she printed.
+
+**The prints stay.** They're saved in her browser, and back in the living room they show up
+in the photo frames among your photos.
+
+**The camera** only switches on after she taps "Camera aan", and goes off as soon as the
+photo is taken. The live camera image never leaves her phone: the family's watch page shows
+"Selfie-tijd!" in its place. The selfie she prints is on her screen, so the family does see
+that, and it's kept on her phone only. Nothing is uploaded anywhere.
+
+**Changing things:** what Kaneel says is in the step's `.js` file. The three photo
+assignments (`TASKS`, with how big the subject must be and Kaneel's tips) are in `hunt.js`,
+and the silly devices (`OTHERS`) at the top of `pair.js`. The village is plain SVG in
+`games/fotoprinter/index.html`, with its animations in `scene.css`.
+
+**Testing it:** `games/fotoprinter/?dev&step=2` starts at the photo hunt (with stand-in
+prints for the steps before), and `step=3` at the selfie. **Nu winnen** skips the whole game.
+
 ## Adding a game
 
-1. Pick a present in `js/config.js` (one of the placeholders, say `spel-2`) and fill in its
+1. Pick a present in `js/config.js` (one of the placeholders, say `spel-3`) and fill in its
    `title` (the game's name), `wish` (the thing on her list it's about), `real` and `hint`.
 2. Copy `games/template/` to a new folder, e.g. `games/sneeuwbal/`.
-3. In the new `game.js`, set `GAME_ID` to the present's `id` (`"spel-2"`).
+3. In the new `game.js`, set `GAME_ID` to the present's `id` (`"spel-3"`).
 4. In `config.js`, set that present's `game` to `"games/sneeuwbal/"`.
 5. Build the game. When she wins, call:
 
@@ -346,7 +425,7 @@ whole game.
    between rounds of your own game, use `await showRibbon({ kicker, heading, stars,
    message, action: { label: "Verder" } })` from `js/game-kit.js`.
 
-Want the chef cat in your game? Use the shared kit like the baking game does:
+Want the chef cat in your game? Use the shared kit like the baking and photo games do:
 `setupKitchen("your-id")` from `games/kitchen/kitchen.js` gives you `chef.say()`, `meter()`,
 `track()` for touch, and more. `games/memory/` is a complete small game to learn from.
 
@@ -362,8 +441,21 @@ Tips for phone-friendly games:
 
 Open `https://north-pole-workshop.github.io/watch/` on your laptop and leave it open. As soon as
 she opens the quest on her phone, her screen appears in a phone frame: every card flip, tap,
-zoom, win and unwrap, with confetti on the laptop and a running "so far" list next to it.
-Connect the laptop to a TV if you can.
+swipe, zoom, win and unwrap, her finger as a gold ring where she touches, and a running "so
+far" list next to it. Connect the laptop to a TV if you can.
+
+**What the family sees is what she sees:**
+
+- The same page, with the same CSS files and her phone's own notch and home-bar margins.
+- Her sounds: every sound effect on her phone plays on the laptop too (switch sound on with
+  "Geluid uit"). Her music box stays on her phone.
+- Her confetti, at the same spot on her screen.
+- Between pages, the present's wrapping paper stays over her screen until the next page
+  arrives, then tears open, just as it did for her.
+- When she switches to another app for a moment, her screen dims with "Mare kijkt even
+  ergens anders"; if her connection hiccups, a small note says so.
+- The "now" line above the list follows along ("Mare kijkt rond in de woonkamer", "Mare gaat
+  naar Kerstbakkerij", "Mare is even in een andere app").
 
 While the watch page is connected, her screen shows a small "Live met de familie" badge,
 so she knows. Only the quest's own pages are shared, never the rest of her phone.
@@ -375,12 +467,15 @@ buttons in `watch/index.html`. While the family is watching, a heart appears in 
 bar: tapping it sends a hug ("Stuur de familie een knuffel"), which fills the laptop with
 hearts. The reveal at the end has a hug button too.
 
+**Her time.** Under the title the watch page shows what time it is where she is ("Bij Mare op
+Bonaire is het nu 14:32"), from `flight.timeZone` in `js/config.js`.
+
 **The big button.** At the end, when she has guessed, a gold panel appears at the top of the
 watch page with her guess and "Maak het grote cadeau open". That's yours to press: her phone
 plays a drumroll and the big present opens (see "How Wat zou het worden? plays" above).
 
-**Sound on the laptop.** Click "Geluid uit" in the top bar to switch on sound effects for
-her big moments (finding presents, winning, the drumroll and the reveal).
+**Sound on the laptop.** Click "Geluid uit" in the top bar to switch on the laptop's sound: it
+then plays every sound effect she hears (and a few bells when she's waiting for your sign).
 
 **How it works.** Her page and the watch page connect directly with WebRTC through
 [PeerJS](https://peerjs.com). PeerJS's free cloud service only introduces the two devices.
@@ -389,6 +484,19 @@ passes through a server you'd need to sign up for, and nothing is stored. [rrweb
 sends the page's HTML and each change to it, and the watch page rebuilds it, so it's sharp at
 any size and uses very little data. New games you add are watchable automatically. The family
 also sees her looking around the room, and the list says where she found each present.
+
+To keep it smooth on both ends:
+
+- **Her phone** starts copying a page at a quiet moment (not in the middle of a swipe), sends
+  the first copy of each page zipped (the living room goes from 660 KB to under 80 KB), and
+  leaves the CSS for the laptop to load itself.
+- **The laptop** plays her changes back at her pace instead of the moment they arrive. Every
+  message carries her phone's time, and a tick every second lets the laptop line up the two
+  clocks; it then stays a fraction of a second behind her (more on a patchy connection, less on
+  a good one) so movements come out even instead of in bursts. Her scroll positions arrive about
+  20 times a second, and the laptop glides between them. If a change ever can't be copied, it
+  asks her phone for a fresh copy of the page instead of freezing. (`watchStats` in the browser
+  console shows what's coming in.)
 
 The connection name is `live.room` in `js/config.js`. Only one watch page can hold it at a time.
 
@@ -438,8 +546,8 @@ a change doesn't show up.
 
 ## Good to know
 
-- Progress lives in the browser on her device. If she switches from phone to laptop,
-  she starts over there. Dev mode's **Alles vinden** and **Alles uitpakken** can help catch her up.
+- Progress lives in the browser on her device, and so do her printed photos. If she switches
+  from phone to laptop, she starts over there. Dev mode's **Alles vinden** and **Alles uitpakken** can help catch her up.
 - `js/config.js` is a public file, like the rest of the site. Your `real: true` marks and the
   reveal text are in it, so someone who reads the code could peek. If that worries you,
   push the real answer (the marks, the message, the photo) on the day itself.

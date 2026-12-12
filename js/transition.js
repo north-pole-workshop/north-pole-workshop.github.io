@@ -6,7 +6,8 @@
 //  again. So going into a game feels like opening that present, and coming
 //  back feels like the room being unwrapped.
 //
-//    leaveTo(url, { color: "cranberry", from: element })
+//    leaveTo(url, { color: "cranberry", from: element, to: "Kerstbakkerij" })
+//    (`to` is only for the family's watch page: where she's going)
 //
 //  Every page has a tiny script in its <head> that covers the page in the
 //  paper before anything is drawn (so nothing flashes in between). If this
@@ -14,6 +15,7 @@
 // ==========================================================================
 
 import { WRAPS } from "./room.js";
+import { liveEvent } from "./live.js";
 
 const KEY = "secret-santa-wrap";
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -22,10 +24,12 @@ const root = document.documentElement;
 let leaving = false;
 
 /** Go to `url`, wrapped in the paper of a present with this color. */
-export function leaveTo(url, { color = "cranberry", from = null } = {}) {
+export function leaveTo(url, { color = "cranberry", from = null, to = "" } = {}) {
   if (leaving) return; // a second tap while the paper closes
   leaving = true;
   const [wrap, ribbon] = WRAPS[color] ?? WRAPS.cranberry;
+  // the family's watch page keeps the paper up until the next page arrives, then tears it open too
+  liveEvent("leave", { wrap, ribbon, to });
   try {
     sessionStorage.setItem(KEY, JSON.stringify({ wrap, ribbon, t: Date.now() }));
   } catch {

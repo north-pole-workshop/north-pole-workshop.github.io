@@ -23,7 +23,7 @@
       <span class="status__dot" aria-hidden="true"></span>
       <span id="status-text">Opstarten</span>
     </p>
-    <h1 id="watch-title">We kijken mee</h1>
+    <h1><span id="watch-title">We kijken mee</span><small class="watch-local" id="watch-local" hidden></small></h1>
     <button class="btn btn--quiet btn--small" id="watch-sound" type="button" aria-pressed="false">Geluid uit</button>
     <button class="btn btn--quiet btn--small" id="fullscreen" type="button">Volledig scherm</button>
   </header>
@@ -41,6 +41,25 @@
             <p class="screen-message__text" id="message-text">Haar scherm verschijnt hier zodra ze de speurtocht opent.</p>
           </div>
           <p class="screen-note" id="screen-note">Ze gaat naar een andere pagina</p>
+          <p class="screen-note screen-note--stall" aria-hidden="true">Haar beeld hapert even...</p>
+          <!-- the present's paper between her pages, torn open when the next page arrives -->
+          <div class="screen-curtain" id="screen-curtain" hidden aria-hidden="true">
+            <span class="screen-curtain__half screen-curtain__half--left"></span>
+            <span class="screen-curtain__half screen-curtain__half--right"></span>
+            <svg class="screen-curtain__bow" viewBox="-60 -40 120 80">
+              <g fill="none" stroke-width="14">
+                <ellipse cx="-27" cy="-6" rx="25" ry="15" transform="rotate(-20 -27 -6)"/>
+                <ellipse cx="27" cy="-6" rx="25" ry="15" transform="rotate(20 27 -6)"/>
+              </g>
+              <path d="M -6 4 L -22 34 M 6 4 L 22 34" stroke-width="11" stroke-linecap="round"/>
+              <rect x="-11" y="-17" width="22" height="22" rx="7"/>
+            </svg>
+          </div>
+          <!-- when she's switched to another app for a moment -->
+          <div class="screen-away" aria-hidden="true">
+            <span class="screen-away__icon">🌙</span>
+            <p class="screen-away__text" id="screen-away-text">Ze kijkt even ergens anders</p>
+          </div>
         </div>
       </div>
     </section>
