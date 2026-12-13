@@ -35,6 +35,7 @@ import {
   secretSeen,
   revealedYear,
   resetEnding,
+  HUB_URL,
 } from "./progress.js";
 import { burstFrom } from "./confetti.js";
 import { addDevBar } from "./game-kit.js";
@@ -57,6 +58,7 @@ import { setupHints } from "./hints.js";
 import { camera } from "./camera.js";
 import { leaveTo } from "./transition.js";
 import { warmUp } from "./warmup.js";
+import { setupStorybook } from "./storybook.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const PULL_MAX = 90;   // how far a present stretches while pulled (room units)
@@ -762,10 +764,12 @@ function startQuestion() {
   question.start();
 }
 
-// The end: the celebration once the big present is open, then the secret behind the frame
+// The end: the celebration once the big present is open, then the secret behind the frame,
+// and last of all Kaneel's book about the evening (right away if there's no secret)
 async function celebrate() {
   await finale.maybeCelebrate();
   if (memories.hasSecret() && !secretSeen()) setTimeout(() => memories.nudgeSecret(), 1200);
+  else if (!memories.hasSecret()) setTimeout(() => storybook.give(), 1400);
 }
 
 // ==========================================================================
@@ -784,7 +788,8 @@ const companion = setupCompanion({ cat: document.getElementById("cat") });
 const roomLife = setupRoomLife({ scene, bubbleAt });
 const runaways = setupRunaways({ scene, bubbleAt, scrollToSceneX });
 const finale = setupFinale({ scene, scrollToSceneX, roomLife, runawayTotal: runaways.total, companion });
-const memories = setupMemories({ bubbleAt, scrollToSceneX, companion });
+const memories = setupMemories({ bubbleAt, scrollToSceneX, companion, onLetterClosed: () => setTimeout(() => storybook.give(), 900) });
+const storybook = setupStorybook({ companion, scrollToSceneX, hasSecret: () => memories.hasSecret() });
 const question = setupQuestion({ onDone: celebrate });
 const wishlist = setupWishlist({
   companion,
@@ -831,6 +836,8 @@ function settleIn() {
     if (!revealedYear()) setTimeout(startQuestion, 900);
     else if (!finale.hasHappened()) setTimeout(() => celebrate(), 900);
     else if (memories.hasSecret() && !secretSeen()) setTimeout(() => memories.nudgeSecret(), 900);
+    else if (storybook.ready() && !storybook.isGiven()) setTimeout(() => storybook.give(), 900);
+    else setTimeout(() => storybook.nudge(), 1400);
   }
 }
 
@@ -885,6 +892,8 @@ if (dev) {
         location.reload();
       },
     },
+    { label: "Kerstboek", onClick: () => { location.href = new URL("boek/", HUB_URL).href; } },
+    { label: "Voorbeeldboek", onClick: () => { location.href = new URL("boek/?demo", HUB_URL).href; } },
     { label: "Dev-modus uit", onClick: () => { location.search = "?dev=off"; } },
   ]);
 }

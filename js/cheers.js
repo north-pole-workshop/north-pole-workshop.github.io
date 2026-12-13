@@ -9,6 +9,7 @@
 import { onFamilyMessage, onWatchChange, liveEvent } from "./live.js";
 import { sfx, buzz } from "./audio.js";
 import { keepFamilyPhoto } from "./photos.js";
+import { remember, count } from "./journal.js";
 
 // Only these come through, whatever is sent
 const REACTIONS = ["❤️", "👏", "😂", "🎉", "😮", "🎄", "⭐"];
@@ -107,13 +108,21 @@ onFamilyMessage((kind, text) => {
   if (kind === "react") {
     floatEmoji(text);
     sfx("blip");
+    if (REACTIONS.includes(text)) count(`react:${text}`); // for her book: how many hearts...
   } else if (kind === "message") {
     showMessage(text);
     sfx("blip");
     buzz(20);
+    const clean = String(text).trim().slice(0, 80);
+    if (clean) remember("cheer", { text: clean }); // ...and every word the family sent
   } else if (kind === "photo") {
     showPhoto(text);
   }
+});
+
+// The moment the family started watching (once), for her book
+onWatchChange((watching) => {
+  if (watching) remember("watching", {}, { once: "watching" });
 });
 
 // "Send the family a hug" buttons. data-hug="icon": an icon button (in the top bar),

@@ -13,6 +13,12 @@ No build step, no frameworks, just HTML, CSS and JavaScript modules served by Gi
 from Bonaire's pink airport to Rozenburg, and then she knocks on your front door. See "The
 flight from Bonaire" below.
 
+**She keeps the evening.** At the very end Kaneel gives her a book about her whole evening,
+written from what actually happened: her flight, the cookie she iced, her prints, the jar she
+weighed, your messages, her guess, the unwrapping and your letter. Pages that turn, things to
+tap, hidden gingerbread men, and a copy she can download and keep. See "Her Christmas book"
+below.
+
 **No popups to close.** Everything happens in the room itself: tap something and the camera
 zooms in on it; Kaneel the cat says what's what in little speech bubbles that go away by
 themselves; hints grow out of the opened presents and fly onto the wish list on the wall;
@@ -50,6 +56,9 @@ js/door.js             the front door she knocks on when she lands
 js/room-life.js        lamp, sleigh, fire, ornament notes, music box, stocking names
 js/runaways.js         the five runaway gingerbread cookies
 js/finale.js           the celebration after the reveal, and the certificate on the wall
+js/certificate.js      draws the certificate (for the wall and for her book)
+js/journal.js          notes what happens during her evening (with the times), for her book
+js/storybook.js        Kaneel's notebook on the armchair, which becomes her book at the end
 js/audio.js            all music and sound effects, made in the browser
 js/cheers.js           the family's cheers popping up on her screen, and her hugs back
 js/progress.js         saves progress in the browser (localStorage)
@@ -60,6 +69,15 @@ js/live.js             sends her screen to the watch page (live view)
 js/live-net.js         the live view's connections: the direct route, the back-up route, the code
 js/gate.js             the waiting screen: she starts once the family is watching
 js/vendor/             PeerJS and rrweb, the two free libraries the live view uses
+
+boek/                  her Christmas book: "Een bijzondere kerstavond voor Mare"
+boek/story.js          what happened, gathered from her journal, progress, prints and your photos
+boek/pages.js          the pages, chapter by chapter (the words are in here)
+boek/art.js            the drawings: the cover, the flight map, the door, the room, the dice...
+boek/kaneel.js         Kaneel in all his poses
+boek/viewer.js         the book itself: pages that turn (imports nothing; the downloaded copy uses it too)
+boek/keep.js           "Bewaar je boek": the downloaded copy, and printing
+boek/demo.js           a made-up evening for boek/?demo
 
 watch/                 the family's watch page: open this on the laptop
 watch/playout.js       plays her screen back at her own pace (smooth, in her order)
@@ -102,8 +120,9 @@ and open `http://<your-computer's-local-IP>:8000` on the phone. Or just push and
 | `?dev&step=3` | In the baking game or the photo game: start at that step (handy while tuning one step). In the dice game, `step=2` starts at Pienter. |
 | `?dev&seed=7` | In the dice game: the same dice every time (any number), handy for trying something twice. |
 | `?full` / `?short` | In a game: play the full version or the short one (see "Short the first time, full when she plays again" below). |
+| `boek/?demo` | Her Christmas book, filled with a made-up evening, to look at before Christmas Eve. Nothing is saved. In dev mode the room also has **Kerstboek** (her real book so far) and **Voorbeeldboek** (this one). |
 | `?dev=off` | Leave dev mode. |
-| `?reset` | Clear all progress on this device: the games she played, games left halfway, her prints and the family's photos. |
+| `?reset` | Clear all progress on this device: the games she played, games left halfway, her prints, the family's photos and the journal of her evening (her book starts over too). |
 | `?door` | Show the flight and the front door again (normally once per visit). |
 | `?noflight` | Skip the flight this time and start at the front door. |
 | `?start` | Play without the family watching: skips the waiting screen ("Even wachten...") until this browser tab is closed. For testing, and the way out on the day if the live view won't work at all. |
@@ -203,8 +222,10 @@ what's left to fill in (see "Klaar voor kerstavond?" below).
      A reload halfway starts the unwrapping again (your sign is remembered).
 8. **The celebration.** "Vrolijk kerstfeest!" turns the lights down, snow falls inside, a
    banner says "Vrolijk kerstfeest, Mare!" and her certificate appears on the wall, and the
-   camera goes over to look at it. Then the frame wiggles: the secret letter is the last
+   camera goes over to look at it. Then the frame wiggles: the secret letter is the next
    little surprise.
+9. **Her book.** Once she has read the letter, Kaneel's notebook turns into a book about her
+   whole evening and Kaneel gives it to her (see "Her Christmas book" below).
 
 Everything is saved, so a reload carries on where she was (her guess, the waiting present,
 your sign).
@@ -359,7 +380,8 @@ Photo spots, each showing a painted winter scene until you add a photo:
 | Extra photos she can swipe to in the frames | `album-1.jpg`, `album-2.jpg`, `album-3.jpg` |
 
 Names and captions are set under `photos` in `js/config.js`; add as many extra photos as
-you like there. The photos she prints in the photo game join them in the frames by themselves,
+you like there. Her prints, your photos from the laptop and `reveal.photo` also end up in her
+Christmas book. The photos she prints in the photo game join them in the frames by themselves,
 and so do the photos the family sends from the watch page ("📸 Stuur een foto", see below).
 Open the site with `?dev` to see which file each empty spot is waiting for.
 Keep photos around 1200 px wide so they load quickly on her phone. The repository is public,
@@ -383,6 +405,70 @@ What she can do in the room:
 
 Write the letter under `secret` in `js/config.js`. For a video, put a short `.mp4` in `photos/`
 and set `video: "photos/message.mp4"`. The family sees all of it on the watch page too.
+
+## Her Christmas book ("Een bijzondere kerstavond voor Mare")
+
+When the evening is over she gets a book about it: an illustrated storybook and scrapbook in
+one, written by Kaneel, made from what actually happened. It's the last surprise, and the
+thing she keeps.
+
+**How she gets it.** All evening Kaneel sleeps on the armchair with a little notebook tucked
+under his chin; when she pokes him, now and then he says he's writing everything down ("Niet
+spieken!"). After your letter (or right after the celebration if there is no letter) the
+notebook becomes a red book with a gold ribbon on the armrest, Kaneel tells her about it, and
+a book button appears in the top bar. Either one opens it (`boek/`), wrapped in paper like a
+present. On a reload it's still there, glowing until she has opened it.
+
+**What's in it**, in the order it happened (a chapter only comes in if it happened):
+
+| Chapter | Made from |
+| --- | --- |
+| The cover, her bookplate, Kaneel's foreword, the contents | her name, the date ("Kerstavond 2026"), the chapters (tap one to leaf through to it) |
+| De reis | your `flight` settings, the time she stood at the gate (on Bonaire and in Rozenburg), and how many seconds the nine-hour flight took; her boarding pass is taped in (tap it to turn it over) |
+| Klop, klop! | when she knocked, Kaneel's "Bon bini", whether you were already watching |
+| Verstoppertje | a sketch of the room with where she found each present, in order, with the times, and the runaway gingerbread men |
+| One chapter per game, in the order she won them | **Kerstbakkerij**: her own gingerbread man exactly as she iced it (her icing lines, candy, sprinkles), her six cut-out cookies on a tray and how they came out of the oven. **Klik & Print**: her prints as polaroids. **Dobbelavond**: the score sheets with her numbers. **Kerst in een pot**: her jar and the grams she weighed. Every game: its stars, the time, and the wish it put on her list |
+| De familie keek mee | when you started watching, your messages as notes, the hearts and claps you sent, your photos, her hugs |
+| De grote vraag | her guess, under a flap she lifts, and when you gave the sign |
+| Uitpakken! | her real presents (with "goed gegokt!"), your `reveal.message` and photos |
+| Feest! | the party and her certificate (tap it to see it big) |
+| Een geheimpje | the envelope (tap to open it) and your letter on a page of its own |
+| Kaneels kladblok | what Kaneel counted: how often Mare woke him up, shook the snow globe, your hearts, her stars, how long the evening took |
+| Einde | Kaneel asleep by the fire, and how many hidden gingerbread men she found |
+
+Kaneel is everywhere: on the cover, writing the foreword, in the margins with his blue pen,
+in a chef's hat by the cookie. Tap him and he says something. About a dozen gingerbread men
+have escaped into the book and hide on the pages, behind photos and drawings; the contents page
+dares her to find them all.
+
+**Turning the pages.** On a phone held upright she sees one page at a time; on a laptop (or a
+phone or tablet on its side) the book lies open, two pages side by side. She swipes or drags a
+page (it follows her finger), taps near its edge, or uses the arrows (or the arrow keys).
+Everything is mirrored on the watch page, and the feed tells you which chapter she's reading.
+
+**Keeping it.** The book is made on her phone from what the evening left there (like her
+progress, nothing is sent anywhere). Browsers clear old website data now and then (Safari after
+some weeks without a visit), so "Bewaar" (top right) offers two ways to keep a copy for good:
+
+- **Download het boek**: one `.html` file with everything inside (the pages, her photos, the
+  fonts and the page turning), about 1 to 3 MB. It opens in any browser, also without
+  internet. Tip: on the evening, ask her to tap it once she's read the book (or to mail the
+  file to herself).
+- **Printen of opslaan als PDF**: every page on its own A5 sheet (on an A4 printer it prints
+  smaller, one page per sheet). In the print dialog, choose "Save as PDF" (or on an iPhone,
+  share the print preview).
+
+**Looking at it before Christmas.** `boek/?demo` shows the whole book with a made-up evening
+(little drawings instead of her photos, your own presents and texts, example texts where yours
+aren't filled in yet). Nothing is saved, and the family's watch page doesn't see it.
+
+**Changing it.** The words are in `boek/pages.js` (they use the names from `js/config.js`).
+The times are in Rozenburg time (`flight.homeTimeZone`), with her time on Bonaire next to it in
+the flight chapter. A game you add gets a chapter by itself (its title, time, stars, win message
+and wish); for a page of its own, give it a builder in `GAMES` in `boek/pages.js`, and pass
+`game.win({ ..., keepsake: { ... } })` whatever it should remember. The moments come from
+`js/journal.js`: every event the watch page hears about passes there too, so the journal is
+written whether or not anyone is watching.
 
 ## Short the first time, full when she plays again
 
@@ -558,6 +644,8 @@ How close counts as perfect is `tolerance()` there too. What Kaneel says while w
    out. Once every present is played, the big question starts by itself. For a ribbon
    between rounds of your own game, use `await showRibbon({ kicker, heading, stars,
    message, action: { label: "Verder" } })` from `js/game-kit.js`.
+6. Her Christmas book gives the game a chapter by itself (title, time, stars, the win's
+   message and the wish). See "Her Christmas book" for giving it a page of its own.
 
 Want the chef cat in your game? Use the shared kit like the baking and photo games do:
 `setupKitchen("your-id")` from `games/kitchen/kitchen.js` gives you `chef.say()`, `meter()`,
@@ -803,6 +891,9 @@ a change doesn't show up.
 - The link preview image URL in `index.html` (`og:image`) includes the site address.
   Update it if the organization name changes. The preview picture (`assets/share.jpg`)
   shows the room with her name; if you change `recipientName`, it still says "Mare".
-- Fonts are Grandstander and Caveat from Google Fonts, self-hosted under the
-  SIL Open Font License (see `assets/fonts/`).
+- Fonts are Grandstander and Caveat from Google Fonts, and Fraunces (the storybook text in
+  her Christmas book), self-hosted under the SIL Open Font License (see `assets/fonts/`).
+- Her Christmas book is made on her phone, from what the evening left there. If she switches
+  devices, the book on the new one only knows that device's evening; the copy she downloads
+  ("Bewaar") keeps everything.
 - PeerJS and rrweb are MIT licensed (see `js/vendor/LICENSES.txt`).

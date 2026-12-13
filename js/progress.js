@@ -4,6 +4,7 @@
 // ==========================================================================
 
 import { config } from "./config.js";
+import { forgetEnding, resetJournal } from "./journal.js";
 
 const STORAGE_KEY = "secret-santa-progress-v1";
 const DEV_KEY = "secret-santa-dev";
@@ -143,16 +144,54 @@ export function markFinale() {
   saveProgress(progress);
 }
 
-/** Dev mode: forget the ending (guess, reveal, celebration, secret), keep the games. */
-export function resetEnding() {
+/** Whether she has opened the secret letter (her book comes after it). */
+export function letterRead() {
+  return Boolean(loadProgress().letterRead);
+}
+
+export function markLetterRead() {
   const progress = loadProgress();
-  for (const key of ["guess", "unwrapGo", "revealed", "finale", "secretSeen"]) delete progress[key];
+  progress.letterRead ??= new Date().toISOString();
   saveProgress(progress);
 }
 
+/** Her Christmas book (boek/): when Kaneel gave it to her, or null if not yet. */
+export function bookGiven() {
+  return loadProgress().bookGiven ?? null;
+}
+
+export function markBookGiven() {
+  const progress = loadProgress();
+  progress.bookGiven ??= new Date().toISOString();
+  saveProgress(progress);
+}
+
+/** Whether she has opened her book (the room stops pointing at it then). */
+export function bookOpened() {
+  return Boolean(loadProgress().bookOpened);
+}
+
+export function markBookOpened() {
+  const progress = loadProgress();
+  progress.bookOpened ??= new Date().toISOString();
+  saveProgress(progress);
+}
+
+/** Dev mode: forget the ending (guess, reveal, celebration, secret, book), keep the games. */
+export function resetEnding() {
+  const progress = loadProgress();
+  for (const key of ["guess", "unwrapGo", "revealed", "finale", "secretSeen", "letterRead", "bookGiven", "bookOpened"]) delete progress[key];
+  saveProgress(progress);
+  forgetEnding();
+}
+
 // What else she leaves on this device: games halfway, her cookies' shapes, her
-// prints, the family's photos and "she has flown before". ?reset clears it all.
+// prints, the family's photos, "she has flown before", the journal of her
+// evening and her place in the book. ?reset clears it all.
 const PLAY_KEYS = [
+  "secret-santa-journal",
+  "secret-santa-book",
+  "secret-santa-book-found",
   "secret-santa-bakken",
   "secret-santa-cookies",
   "secret-santa-dobbelen",
@@ -171,6 +210,7 @@ export function resetProgress() {
   } catch {
     // nothing to clear
   }
+  resetJournal();
 }
 
 export function findPresent(id) {

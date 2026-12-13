@@ -34,6 +34,7 @@ import { config } from "./config.js";
 import { loadProgress } from "./progress.js";
 import { onSfx } from "./audio.js";
 import { onBurst } from "./confetti.js";
+import { noteLiveEvent } from "./journal.js";
 import { watchIds, peerOptions, createRelayHub, relayPossible, randomId } from "./live-net.js";
 
 const VENDOR = new URL("./vendor/", import.meta.url);
@@ -242,6 +243,7 @@ function settleReady(value) {
 
 /** Tell the watch page something happened (shown in its feed, and confetti for wins). */
 export function liveEvent(tag, payload = {}) {
+  noteLiveEvent(tag, payload); // her book (js/journal.js) hears about it too, watched or not
   if (!recording || !conn?.open) return;
   try {
     window.rrwebRecord.record.addCustomEvent(tag, payload);

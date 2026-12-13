@@ -17,7 +17,7 @@
 //  Dev mode: ?dev&step=3 starts at step 3 (handy while tuning a step).
 // ==========================================================================
 
-import { setupKitchen, pinPhoto, sleep, sfx } from "../kitchen/kitchen.js";
+import { setupKitchen, pinPhoto, sleep, sfx, savedCookieShapes } from "../kitchen/kitchen.js";
 import { starsOf, saveStars } from "../../js/progress.js";
 import { showRibbon } from "../../js/game-kit.js";
 import { liveEvent } from "../../js/live.js";
@@ -71,7 +71,14 @@ async function run() {
   const before = starsOf(GAME_ID);
   saveStars(GAME_ID, overall);
   const record = before && overall > before ? " Nieuw record!" : "";
-  game.win({ kicker: `Alle ${STEPS.length} stappen klaar!`, heading: last.heading, stars: overall, message: `${last.detail}${record}` });
+  game.win({
+    kicker: `Alle ${STEPS.length} stappen klaar!`,
+    heading: last.heading,
+    stars: overall,
+    message: `${last.detail}${record}`,
+    // for her book: the cookie she iced herself, and the shapes she cut out
+    keepsake: { cookie: last.cookie ?? null, shapes: savedCookieShapes(), steps: stars },
+  });
 }
 
 /** Swap the step's drawing into the stage. */

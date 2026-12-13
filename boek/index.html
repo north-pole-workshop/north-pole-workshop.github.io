@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mijn kerstboek</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#2a1a10">
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="preload" href="../assets/fonts/grandstander.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/caveat.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="boek.css">
+  <!-- Arriving wrapped in a present's paper (js/transition.js): covered until it tears open -->
+  <script>try{var w=JSON.parse(sessionStorage.getItem("secret-santa-wrap"));if(w&&Date.now()-w.t<4000){var r=document.documentElement;r.classList.add("is-arriving");r.style.setProperty("--wrap",w.wrap);r.style.setProperty("--ribbon",w.ribbon)}}catch(e){}</script>
+</head>
+<body class="book-page">
+  <!--
+    Her Christmas book: Kaneel wrote down the whole evening, from the flight
+    from Bonaire to the family's letter, and made it into a storybook.
+
+      story.js   what happened (from her journal, progress, prints, photos)
+      pages.js   the pages, chapter by chapter
+      art.js     the drawings (Kaneel in all her poses, the scenes)
+      viewer.js  the book itself: pages that turn
+      keep.js    "Bewaar je boek": a copy to download, or print it
+      demo.js    ?demo: the whole book with made-up evening, to look at
+  -->
+  <header class="book-top">
+    <a class="btn btn--quiet btn--small" href="../" data-back aria-label="Terug naar de woonkamer">Terug</a>
+    <p class="book-top__title" id="chapter-name" aria-live="polite">Mijn kerstboek</p>
+    <button class="btn btn--quiet btn--small book-top__keep" id="keep" type="button">Bewaar</button>
+  </header>
+
+  <main class="desk" id="desk">
+    <div class="book-glow" aria-hidden="true"></div>
+    <!-- filled by boek.js: one <section class="pg"> per page -->
+    <div id="book" aria-roledescription="boek" aria-label="Een bijzondere kerstavond"></div>
+  </main>
+
+  <nav class="book-nav" aria-label="Bladeren">
+    <button class="book-nav__btn" id="prev" type="button" aria-label="Vorige bladzijde"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <p class="book-nav__where" id="where"></p>
+    <button class="book-nav__btn" id="next" type="button" aria-label="Volgende bladzijde"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 L16 12 L9 19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </nav>
+
+  <p class="book-hint" id="hint" hidden>Veeg of tik op de rand om te bladeren</p>
+
+  <!-- "Bewaar je boek": the ways to keep it -->
+  <dialog class="keep" id="keep-dialog" aria-labelledby="keep-heading">
+    <form method="dialog" class="keep__card">
+      <h2 id="keep-heading">Bewaar je boek</h2>
+      <p>Dit boek staat alleen op deze telefoon. Bewaar een kopie, dan heb je het voor altijd.</p>
+      <button class="btn" id="keep-file" type="button">
+        <span>Download het boek</span>
+      </button>
+      <p class="keep__small">Eén bestand, met al je foto's. Het werkt ook zonder internet: open het gewoon in je browser.</p>
+      <button class="btn btn--quiet" id="keep-print" type="button">Printen of opslaan als PDF</button>
+      <p class="keep__status" id="keep-status" role="status"></p>
+      <button class="keep__close" value="close" aria-label="Sluiten">Sluiten</button>
+    </form>
+  </dialog>
+
+  <script type="module" src="boek.js"></script>
+</body>
+</html>

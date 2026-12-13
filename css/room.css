@@ -2758,3 +2758,114 @@
   background: var(--cranberry);
   animation: pill-bump 500ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
+
+/* ==========================================================================
+   Kaneel's notebook (under his chin), which becomes Mare's Christmas book on
+   the armrest at the end (js/storybook.js, boek/)
+   ========================================================================== */
+
+.r-notebook {
+  pointer-events: none;
+  transition: opacity 500ms ease;
+}
+
+.r-notebook.is-gone {
+  opacity: 0;
+}
+
+.r-storybook {
+  display: none;
+}
+
+.r-storybook.is-done {
+  display: inline;
+}
+
+.r-storybook__glow {
+  opacity: 0;
+}
+
+.r-storybook.is-new .r-storybook__glow {
+  animation: r-storybook-glow 2.2s ease-in-out infinite;
+}
+
+@keyframes r-storybook-glow {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.95; }
+}
+
+/* the moment it appears */
+.r-storybook.is-becoming .r-storybook__book {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: r-storybook-pop 900ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes r-storybook-pop {
+  0% { transform: scale(0.3) translateY(14px); opacity: 0; }
+  60% { transform: scale(1.25) translateY(-6px); opacity: 1; }
+}
+
+.r-storybook.is-new .r-storybook__ribbon {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: r-storybook-ribbon 2.2s ease-in-out infinite;
+}
+
+@keyframes r-storybook-ribbon {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(8deg); }
+}
+
+/* the book button in the top bar */
+.hud-pill--book {
+  position: relative;
+  padding: 6px 8px;
+  border: 0;
+  font: inherit;
+  color: #f6e6c8;
+  background: var(--cranberry);
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.28);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.hud-pill--book[hidden] {
+  display: none;
+}
+
+.hud-pill--book svg {
+  width: 20px;
+  height: 20px;
+}
+
+.hud-pill--book:active {
+  transform: scale(0.92);
+}
+
+/* not opened yet: a little gold dot */
+.hud-pill--book.is-new::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 2px var(--night);
+  animation: pill-bump 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .r-storybook.is-new .r-storybook__glow,
+  .r-storybook.is-new .r-storybook__ribbon,
+  .hud-pill--book.is-new::after {
+    animation: none;
+  }
+
+  .r-storybook.is-new .r-storybook__glow {
+    opacity: 0.6;
+  }
+}

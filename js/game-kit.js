@@ -6,6 +6,7 @@
 //    ...
 //    game.win();                         // when she wins
 //    game.win({ heading, stars: 2, message })  // with a star rating
+//    game.win({ ..., keepsake: { ... } })  // and something for her book (boek/)
 //
 //  game.full is false the first time she plays a game: the games with a lot
 //  in them (Klik & Print, Dobbelavond, the cooling rack in Kerstbakkerij)
@@ -35,6 +36,7 @@ import { sfx, buzz, soundButton } from "./audio.js";
 import { leaveTo } from "./transition.js";
 import { gateNeeded, showGate } from "./gate.js";
 import "./cheers.js"; // the family's cheers pop up on game pages too
+import { keep } from "./journal.js";
 
 // photos already known to load (checked when the game starts, so the win screen can show them at once)
 const loadsNow = new Set();
@@ -83,12 +85,14 @@ export function setupGame(id, { photo: winPhoto = id } = {}) {
   let won = false;
 
   // stars: 1 to 3 (optional); photo: the name of a photo in config.photos to
-  // show when she wins (by default the one named like this game, if there is one)
-  function win({ kicker, heading = "Het is je gelukt!", message = "Er komt iets nieuws op je verlanglijstje!", stars = 0, photo = winPhoto } = {}) {
+  // show when she wins (by default the one named like this game, if there is one);
+  // keepsake: what she made, for her Christmas book at the end (js/journal.js, boek/)
+  function win({ kicker, heading = "Het is je gelukt!", message = "Er komt iets nieuws op je verlanglijstje!", stars = 0, photo = winPhoto, keepsake = null } = {}) {
     if (won) return;
     won = true;
     const replay = isUnwrapped(id);
     markUnwrapped(id);
+    keep(id, keepsake);
     liveEvent("win", { id, title: present?.title ?? document.title, heading, message, stars });
     showWin({ id, kicker, heading, stars, message, replay, photo });
     burst();

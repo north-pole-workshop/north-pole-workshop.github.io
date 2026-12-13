@@ -186,6 +186,8 @@ function renderShelf() {
 //  Things she does (custom events sent from her pages, in sync with the replay)
 // ==========================================================================
 
+let bookChapter = ""; // the chapter of her book she's reading (one feed line per chapter)
+
 function onHerEvent(tag, data = {}) {
   switch (tag) {
     case "hello":
@@ -206,6 +208,9 @@ function onHerEvent(tag, data = {}) {
       } else if (data.kind === "hub") {
         setNow(`${name} kijkt rond in`, data.page ?? "de woonkamer");
         addToFeed(`Ze kijkt rond in ${data.page ?? "de woonkamer"}`);
+      } else if (data.kind === "book") {
+        setNow(`${name} leest`, "haar kerstboek");
+        addToFeed("Ze leest haar kerstboek");
       } else {
         setNow(`${name} speelt`, data.page);
         addToFeed(`Ze speelt „${data.page}”`);
@@ -323,6 +328,40 @@ function onHerEvent(tag, data = {}) {
 
     case "certificate-saved":
       addToFeed("Ze heeft haar diploma opgeslagen");
+      break;
+
+    // ---------- her Christmas book (boek/) ----------
+
+    case "notebook":
+      addToFeed(`Ze probeerde te spieken in ${config.catName ?? "Kaneel"}s schriftje`);
+      break;
+
+    case "book-given":
+      setNow(`${config.catName ?? "Kaneel"} geeft ${name}`, "haar kerstboek");
+      addToFeed(`${config.catName ?? "Kaneel"} heeft een boek gemaakt over de hele avond, voor ${name}!`, { big: true });
+      break;
+
+    case "book-open":
+      setNow(`${name} opent`, "haar kerstboek");
+      addToFeed(`${name} slaat haar kerstboek open`, { big: true });
+      bookChapter = "";
+      break;
+
+    case "book-page":
+      if (data.chapter && data.chapter !== bookChapter && data.page > 0 && data.page < data.of) {
+        bookChapter = data.chapter;
+        setNow(`${name} leest`, `„${data.chapter}”`);
+        addToFeed(`Ze leest „${data.chapter}”`);
+      }
+      break;
+
+    case "book-find":
+      addToFeed(`Ze vond een verstopt peperkoekmannetje in haar boek (${data.n} van ${data.of})`);
+      break;
+
+    case "book-keep":
+      if (data.step === "file") addToFeed("Ze heeft haar kerstboek bewaard", { big: true });
+      else if (data.step === "print") addToFeed("Ze bewaart haar kerstboek als PDF");
       break;
 
     case "win": {
@@ -1890,6 +1929,7 @@ async function readyCheck() {
   else if (there) items.push(["ok", `${there === 1 ? "1 foto" : `${there} foto's`} in de woonkamer`]);
   if (!soundSettings().sound) items.push(["tip", `Klik bovenaan op „Geluid uit” om haar geluidjes ook op deze laptop te horen`]);
   items.push(["tip", `Met „📸 Stuur een foto” krijgt ${name} een foto van jullie op haar scherm (de camera van deze laptop vraagt dan om toestemming)`]);
+  items.push(["tip", `Aan het eind geeft ${config.catName ?? "Kaneel"} haar een boek over de hele avond, met jullie berichtjes en foto's erin.`, null, { href: "../boek/?demo", label: "Bekijk een voorbeeld" }]);
   return items;
 }
 
@@ -1906,7 +1946,7 @@ async function showReadyCheck() {
   $("ready-title").textContent = todo
     ? `Klaar voor kerstavond? Nog ${todo === 1 ? "1 ding" : `${todo} dingen`} in js/config.js`
     : "Alles staat klaar voor kerstavond";
-  $("ready-list").replaceChildren(...items.map(([level, text, key]) => {
+  $("ready-list").replaceChildren(...items.map(([level, text, key, link]) => {
     const item = document.createElement("li");
     item.dataset.level = level;
     item.append(text);
@@ -1914,6 +1954,14 @@ async function showReadyCheck() {
       const code = document.createElement("code");
       code.textContent = key;
       item.append(" ", code);
+    }
+    if (link) {
+      const a = document.createElement("a");
+      a.href = link.href;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = link.label;
+      item.append(" ", a);
     }
     return item;
   }));

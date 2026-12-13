@@ -89,6 +89,11 @@ async function run() {
     heading: last.heading,
     stars: overall,
     message: `${recipe.title}: ${layers.length} lagen, op de gram afgewogen en ingepakt.${record}`,
+    // for her book: her jar, layer by layer, as she weighed it
+    keepsake: {
+      recipe: recipe.id,
+      layers: layers.map(({ id, grams, target }) => ({ id, grams: Math.round(grams * 10) / 10, target: target ?? grams })),
+    },
   });
 }
 

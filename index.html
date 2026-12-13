@@ -586,6 +586,10 @@
       <button class="hud-pill hud-pill--hug" id="hud-hug" type="button" data-hug="icon" hidden aria-label="Stuur de familie een knuffel" title="Stuur de familie een knuffel">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="currentColor"/></svg>
       </button>
+      <!-- her Christmas book, once Kaneel has given it to her (js/storybook.js) -->
+      <button class="hud-pill hud-pill--book" id="hud-book" type="button" hidden aria-label="Je kerstboek" title="Je kerstboek">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5C4 3.7 4.7 3 5.5 3H11c.6 0 1 .4 1 1v15.2c-.5-.5-1.2-.7-2-.7H5.5c-.8 0-1.5-.7-1.5-1.5v-12.5zM20 4.5c0-.8-.7-1.5-1.5-1.5H13c-.6 0-1 .4-1 1v15.2c.5-.5 1.2-.7 2-.7h4.5c.8 0 1.5-.7 1.5-1.5v-12.5z" fill="currentColor"/><path d="M15 3v7l1.5-1.2L18 10V3z" fill="#e2a73a"/></svg>
+      </button>
       <!-- her wish list on the wall: how many games she has played; tap to go and read it -->
       <button class="hud-pill hud-pill--list" id="progress" type="button"></button>
       <p class="hud-pill" id="runaway-count" aria-live="polite"></p>
@@ -1287,7 +1291,32 @@
       <rect x="1552" y="694" width="32" height="10" rx="5" fill="#ffffff" opacity="0.1"/>
       <rect x="1442" y="764" width="140" height="40" rx="10" fill="#9d6a1d"/>
       <rect x="1454" y="804" width="12" height="14" rx="3" fill="#3e2816"/><rect x="1558" y="804" width="12" height="14" rx="3" fill="#3e2816"/>
+      <!-- Kaneel's notebook, tucked under her chin while she sleeps: she writes the whole evening down
+           in it (js/storybook.js). At the end it becomes Mare's book, on the armrest (#storybook, below). -->
+      <g id="notebook" class="r-notebook" transform="translate(1474 744) rotate(-6)" aria-hidden="true">
+        <rect x="-17" y="-1.5" width="34" height="3" rx="1" fill="#6b4220"/>
+        <rect x="-16" y="-5" width="32" height="3.8" fill="#f6ecd9"/>
+        <path d="M -17 -5 L 17 -5 L 20 -11 L -14 -11 Z" fill="#a8743f" stroke="#7a4a22" stroke-width="0.8"/>
+        <path d="M -8 -6.6 L 4 -6.6 L 5.5 -9.4 L -6.5 -9.4 Z" fill="#f6ecd9"/>
+        <path d="M 11 -5 L 14 -11" stroke="#3b2a1f" stroke-width="1.6"/>
+        <g transform="translate(-14 -12) rotate(-14)"><rect x="-10" y="-1.2" width="18" height="2.4" fill="#f2c14e"/><rect x="-13" y="-1.2" width="3" height="2.4" fill="#e3879a"/><path d="M 8 -1.2 L 12 0 L 8 1.2 Z" fill="#e8c9a0"/></g>
+      </g>
       <g id="cat" class="r-cat r-tappable" role="button" tabindex="0" aria-label="Een slapende kat" transform="translate(1512 732)"><ellipse cx="0" cy="0" rx="34" ry="18" fill="#4b4f57"/><path class="r-cat__tail" d="M 28 6 Q 46 2 40 -14 Q 36 -22 30 -16" fill="none" stroke="#4b4f57" stroke-width="9" stroke-linecap="round"/><g class="r-cat__head" data-bubble-anchor=""><circle cx="-24" cy="-8" r="14" fill="#555a63"/><path d="M -34 -16 L -36 -30 L -26 -20 Z M -20 -21 L -14 -32 L -12 -18 Z" fill="#555a63"/></g><path class="r-cat__asleep" d="M -31 -8 q 3 2 6 0 M -21 -8 q 3 2 6 0" stroke="#2a2d33" stroke-width="1.8" fill="none" stroke-linecap="round"/><g class="r-cat__awake"><circle cx="-28" cy="-9" r="3.6" fill="#c9e86b"/><circle cx="-18" cy="-9" r="3.6" fill="#c9e86b"/><ellipse cx="-28" cy="-9" rx="1.2" ry="3" fill="#1d2024"/><ellipse cx="-18" cy="-9" rx="1.2" ry="3" fill="#1d2024"/></g><path d="M -25 -2 l 2 2 l 2 -2" fill="none" stroke="#e3879a" stroke-width="1.6" stroke-linecap="round"/></g>
+      <!-- her Christmas book on the armrest, once Kaneel has given it to her (js/storybook.js, boek/) -->
+      <g id="storybook" class="r-storybook r-tappable" role="button" tabindex="-1" aria-label="Je kerstboek. Tik om het te openen" transform="translate(1452 690) scale(1.3)">
+        <ellipse class="r-storybook__glow" cx="2" cy="-10" rx="56" ry="36" fill="url(#r-glow)"/>
+        <ellipse cx="2" cy="1" rx="33" ry="4.5" fill="#000" opacity="0.22"/>
+        <g class="r-storybook__book">
+          <rect x="-31" y="-3.5" width="62" height="3.5" rx="1.2" fill="#7e1a2b"/>
+          <rect x="-30" y="-11" width="59" height="7.5" fill="#f6ecd9"/>
+          <path d="M -30 -8.5 H 29 M -30 -6 H 29" stroke="#d9c9a8" stroke-width="0.7"/>
+          <path d="M -31 -11 L 31 -11 L 36 -22 L -26 -22 Z" fill="#b8283f"/>
+          <path d="M -31 -11 L 31 -11 L 36 -22 L -26 -22 Z" fill="none" stroke="#7e1a2b" stroke-width="1"/>
+          <path d="M -17 -13.5 L 15 -13.5 L 18 -19.5 L -14 -19.5 Z" fill="none" stroke="#e2a73a" stroke-width="1.4"/>
+          <path d="M -9 -16.5 L 8 -16.5" stroke="#f2c14e" stroke-width="1.8" stroke-linecap="round"/>
+          <path class="r-storybook__ribbon" d="M 12 -4 L 12 12 L 14.5 9.5 L 17 12 L 17 -4 Z" fill="#e2a73a"/>
+        </g>
+      </g>
       </g>
       <g id="night" class="r-night" pointer-events="none">
       <rect x="-2400" y="-2000" width="6400" height="4400" fill="#0a1430" opacity="0.6"/>

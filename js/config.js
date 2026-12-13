@@ -51,6 +51,7 @@ export const config = {
     minutes: 540,             // and the flight time
     temperature: { from: 29, to: 4 }, // °C, there and here
     timeZone: "America/Kralendijk",   // the watch page shows what time it is where she is
+    homeTimeZone: "Europe/Amsterdam", // yours: the times in her Christmas book (boek/) are in this one
     welcome: "Bon bini",      // Kaneel says hello with this ("welcome" in Papiamentu)
   },
 

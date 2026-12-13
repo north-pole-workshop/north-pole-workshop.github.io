@@ -229,6 +229,8 @@ function finish(state, prints) {
     stars: overall,
     message: `${prints.length} foto's geprint met je mini-printer.${record}`,
     photo: selfie ? { src: selfie.src, caption: selfie.caption } : undefined,
+    // for her book (the prints themselves are kept with the living room's photos)
+    keepsake: { prints: prints.length, selfie: state.selfie?.kind ?? null },
   });
 }
 

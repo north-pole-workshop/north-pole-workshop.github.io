@@ -430,6 +430,8 @@ async function run() {
     heading: "Wat een spelavond!",
     stars: overall,
     message: `Worp op Worp: alle missies in ${worpResult.throws} worpen. Pienter: ${p.points} punten.${record}`,
+    // for her book: the score sheet of the evening
+    keepsake: { worp: { throws: worpResult.throws, points: worpResult.points, stars: worpResult.stars }, pienter: { points: p.points, stars: p.stars }, full: game.full },
   });
 }
 

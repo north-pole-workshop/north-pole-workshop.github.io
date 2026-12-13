@@ -11,7 +11,7 @@
 // ==========================================================================
 
 import { config } from "./config.js";
-import { secretSeen, markSecretSeen, revealedYear } from "./progress.js";
+import { secretSeen, markSecretSeen, revealedYear, bookGiven, bookOpened, markLetterRead } from "./progress.js";
 import { albumPhotos, photoFor, loads, familySeenUpTo, markFamilySeen } from "./photos.js";
 import { liveEvent } from "./live.js";
 import { burstFrom } from "./confetti.js";
@@ -20,7 +20,7 @@ import { camera } from "./camera.js";
 
 const $ = (id) => document.getElementById(id);
 
-export function setupMemories({ bubbleAt, scrollToSceneX, companion }) {
+export function setupMemories({ bubbleAt, scrollToSceneX, companion, onLetterClosed = () => {} }) {
   const frame = $("photo-frame");
   const frameBorder = frame.querySelector(".r-frame__border"); // a steady anchor for speech bubbles
   const mantel = $("mantel-frame");
@@ -258,6 +258,7 @@ export function setupMemories({ bubbleAt, scrollToSceneX, companion }) {
       return;
     }
     letterOpen = true;
+    markLetterRead(); // (her book comes after the letter: js/storybook.js)
     liveEvent("letter", {});
     $("letter-from").textContent = `Van ${config.fromName}`;
     $("letter-heading").textContent = config.secret.heading ?? "Een geheimpje, alleen voor jou";
@@ -300,6 +301,7 @@ export function setupMemories({ bubbleAt, scrollToSceneX, companion }) {
   function closeLetter() {
     if (!letterOpen) return;
     letterOpen = false;
+    onLetterClosed(); // the hub: now Kaneel gives her the book
     letterVideo.pause();
     letter.classList.remove("is-open");
     setTimeout(() => {
@@ -384,11 +386,18 @@ export function setupMemories({ bubbleAt, scrollToSceneX, companion }) {
   let catLine = 0;
   let poked = false;
 
+  // his notebook (js/storybook.js): before the end he's still writing in it, after it, it's Mare's book
+  const NOTEBOOK_LINES = ["Ssst... ik schrijf alles op in mijn schriftje. Niet spieken!", "Wat er in mijn schriftje staat? Dat zie je straks!"];
+  let notebookLine = 0;
+
   function pokeCat() {
     if (poked) return;
     poked = true;
     cat.classList.add("is-awake");
-    bubbleAt(cat, CAT_LINES[catLine++ % CAT_LINES.length]);
+    const n = catLine++;
+    let line = CAT_LINES[n % CAT_LINES.length];
+    if (n % 2 === 1) line = bookGiven() ? (bookOpened() ? "Vond je je boek mooi? Ik heb er heel hard aan gewerkt." : "Heb je je kerstboek al gelezen? Het ligt naast me!") : NOTEBOOK_LINES[notebookLine++ % NOTEBOOK_LINES.length];
+    bubbleAt(cat, line);
     sfx("mrrp");
     setTimeout(() => sfx("purr"), 350);
     liveEvent("cat", {});

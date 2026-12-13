@@ -249,6 +249,7 @@ export function play({ chef, meter }) {
         heading: "Je peperkoekjes zijn klaar!",
         stars: starsFor(iceSeconds, 25, 45),
         detail: "Elk koekje helemaal zelf gebakken. Vrolijk kerstfeest!",
+        cookie: keepsakeOf(decorated),
       });
     }
 
@@ -288,4 +289,36 @@ export function play({ chef, meter }) {
       },
     });
   });
+}
+
+/**
+ * Her decorated cookie as it is now, for her Christmas book (boek/): the
+ * cookie, her own icing strokes, the candy and the sprinkles, as SVG markup
+ * in this stage's units (the cookie's middle is at 300,330). Styles are
+ * written onto the shapes, so it draws the same anywhere.
+ */
+function keepsakeOf(decorated) {
+  try {
+    const clone = decorated.cloneNode(true);
+    clone.querySelector("#guides")?.remove();
+    for (const path of clone.querySelectorAll(".icing")) {
+      const clean = path.classList.contains("icing-clean");
+      if (clean && !path.getAttribute("d")) {
+        path.remove();
+        continue;
+      }
+      path.removeAttribute("class");
+      for (const [name, value] of Object.entries({ fill: "none", stroke: "#fffaf0", "stroke-width": "10", "stroke-linecap": "round", "stroke-linejoin": "round" })) {
+        path.setAttribute(name, value);
+      }
+    }
+    for (const el of clone.querySelectorAll("[class], [style]")) {
+      el.removeAttribute("class"); // the plop and sprinkle animations stay here
+      el.removeAttribute("style");
+    }
+    for (const el of clone.querySelectorAll("[id]")) el.removeAttribute("id");
+    return clone.innerHTML.replace(/(\d+\.\d)\d+/g, "$1").replace(/\s{2,}/g, " ");
+  } catch {
+    return null;
+  }
 }
