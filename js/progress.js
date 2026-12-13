@@ -157,6 +157,7 @@ const PLAY_KEYS = [
   "secret-santa-cookies",
   "secret-santa-dobbelen",
   "secret-santa-foto",
+  "secret-santa-potten",
   "secret-santa-prints",
   "secret-santa-family-photos",
   "secret-santa-family-seen",

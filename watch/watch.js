@@ -409,6 +409,52 @@ function onHerEvent(tag, data = {}) {
       addToFeed(`Haar fotomuur hangt vol: ${data.count} foto's!`, { big: true });
       break;
 
+    // ---------- the jar game (Kerst in een pot) ----------
+
+    case "pot-book":
+      setNow(`${name} slaat open:`, "het kerstkookboek");
+      addToFeed("Ze slaat het kerstkookboek van Kaneel open");
+      break;
+
+    case "pot-page":
+      setNow(`${name} bladert naar`, data.title);
+      break;
+
+    case "pot-recipe":
+      setNow(`${name} maakt`, data.title);
+      addToFeed(`Ze kiest een recept: ${data.title}`, { big: true });
+      break;
+
+    case "pot-jar":
+      if (data.ok) setNow(`${name} pakt de pot`, String(data.name).toLowerCase());
+      else setNow(`${name} pakt... oeps,`, String(data.name).toLowerCase());
+      break;
+
+    case "pot-tare":
+      setNow(`${name} drukt op`, "TARRA");
+      break;
+
+    case "pot-layer":
+      setNow(`${name} weegt af:`, `${data.target} g ${String(data.name).toLowerCase()}`);
+      break;
+
+    case "pot-weighed": {
+      const amount = `${Number(data.grams).toFixed(1).replace(".", ",")} g`;
+      const stars = `${"★".repeat(data.stars)}${"☆".repeat(3 - data.stars)}`;
+      if (data.exact) addToFeed(`Precies ${amount} ${String(data.name).toLowerCase()}! Op de gram`, { detail: stars, big: true });
+      else addToFeed(`${data.name}: ${amount} (doel ${data.target} g)`, { detail: stars });
+      break;
+    }
+
+    case "pot-pack":
+      setNow(`${name} pakt`, "haar pot in");
+      break;
+
+    case "pot-done":
+      setNow("Kerst in een pot:", data.title);
+      addToFeed(`Ingepakt: ${data.title}, met een strik en een kaartje voor ${name}!`, { big: true });
+      break;
+
     // ---------- the dice game ----------
 
     case "dice-box":

@@ -23,6 +23,8 @@ const FIRST_LINE = 309;
 const LINE_GAP = 26;
 const MAX_TEXT = 84;    // longer wishes are squeezed to fit
 const MAX_REAL = 64;    // ...a bit more on the real ones, to leave room for "Echt!"
+const WRAP_AT = 20;     // a wish longer than this many letters goes on two or three lines
+const SUB_LINE = 16;    // ...this far apart
 
 export function setupWishlist({ companion, onBigQuestion = () => {}, onRevealAgain = () => {} } = {}) {
   const paper = document.getElementById("wish-paper");
@@ -37,30 +39,37 @@ export function setupWishlist({ companion, onBigQuestion = () => {}, onRevealAga
     if (skip !== undefined) unwritten = skip;
     const revealed = Boolean(revealedYear());
     const guess = new Set(savedGuess() ?? []);
+    let y = FIRST_LINE;
     lines.replaceChildren(...config.presents.map((p, i) => {
-      const y = FIRST_LINE + i * gap;
       const played = isUnwrapped(p.id) && p.id !== unwritten;
+      const parts = played ? wrapWish(p.wish || p.title) : ["? ? ?"];
+      const extra = (parts.length - 1) * SUB_LINE;
       const g = svg("g", { class: "r-wish", "data-id": p.id });
       // a generous tap area for the whole line
-      g.append(svg("rect", { x: 1016, y: y - 18, width: 122, height: gap, fill: "transparent", "pointer-events": "all" }));
+      g.append(svg("rect", { x: 1016, y: y - 18, width: 122, height: gap + extra, fill: "transparent", "pointer-events": "all" }));
       g.append(svg("text", { class: "r-wish__num", x: LEFT, y }, `${i + 1}.`));
       const ink = svg("g", { class: "r-wish__ink" });
+      const last = y + extra;
       if (played) {
         const real = revealed && p.real;
-        ink.append(fitText(svg("text", { class: "r-wish__text", x: TEXT_X, y }, p.wish || p.title), real ? MAX_REAL : MAX_TEXT));
+        parts.forEach((part, j) => {
+          const text = svg("text", { class: `r-wish__text${parts.length > 1 ? " is-wrapped" : ""}`, x: TEXT_X, y: y + j * SUB_LINE }, part);
+          ink.append(fitText(text, real ? MAX_REAL : MAX_TEXT));
+        });
         if (real) {
           g.classList.add("is-real");
           ink.append(svg("text", { class: "r-wish__real", x: RIGHT + 2, y: y - 1, "text-anchor": "end", transform: `rotate(-10 ${RIGHT} ${y})` }, "Echt!"));
         } else if (!revealed) {
-          ink.append(svg("text", { class: "r-wish__mark", x: RIGHT, y, "text-anchor": "end" }, "?"));
+          ink.append(svg("text", { class: "r-wish__mark", x: RIGHT, y: last, "text-anchor": "end" }, "?"));
         }
         if (revealed && guess.has(p.id)) {
-          ink.append(svg("text", { class: "r-wish__guess", x: TEXT_X + 1, y: y + 9 }, "jouw gok"));
+          ink.append(svg("text", { class: "r-wish__guess", x: TEXT_X + 1, y: last + 9 }, "jouw gok"));
         }
       } else {
         ink.append(svg("text", { class: "r-wish__text is-unknown", x: TEXT_X, y }, "? ? ?"));
       }
       g.append(ink);
+      y += gap + extra;
       return g;
     }));
     requestAnimationFrame(circleTheRealOnes);
@@ -69,13 +78,16 @@ export function setupWishlist({ companion, onBigQuestion = () => {}, onRevealAga
   // the real ones, circled in red marker (the way Santa ticks a list)
   function circleTheRealOnes() {
     for (const g of lines.querySelectorAll(".r-wish.is-real")) {
-      const text = g.querySelector(".r-wish__text");
-      if (!text || g.querySelector("ellipse")) continue;
-      const y = Number(text.getAttribute("y"));
-      const w = Math.min(MAX_REAL, textWidth(text));
-      text.after(svg("ellipse", {
-        cx: TEXT_X + w / 2, cy: y - 5, rx: w / 2 + 6, ry: 11, fill: "none",
-        stroke: "#c23048", "stroke-width": 2, transform: `rotate(-3 ${TEXT_X + w / 2} ${y - 5})`,
+      const texts = [...g.querySelectorAll(".r-wish__text")];
+      if (!texts.length || g.querySelector("ellipse")) continue;
+      // round the whole wish, however many lines it takes
+      const y = Number(texts[0].getAttribute("y"));
+      const below = (texts.length - 1) * SUB_LINE;
+      const w = Math.min(MAX_REAL, Math.max(...texts.map((text) => textWidth(text))));
+      const cy = y - 5 + below / 2;
+      texts.at(-1).after(svg("ellipse", {
+        cx: TEXT_X + w / 2, cy, rx: w / 2 + 6, ry: 11 + below / 2, fill: "none",
+        stroke: "#c23048", "stroke-width": 2, transform: `rotate(-3 ${TEXT_X + w / 2} ${cy})`,
       }));
     }
   }
@@ -177,6 +189,19 @@ function textWidth(el) {
   } catch {
     return MAX_TEXT;
   }
+}
+
+// A long wish on two or three lines, split between words
+function wrapWish(text) {
+  if (text.length <= WRAP_AT) return [text];
+  const parts = [];
+  for (const word of text.split(/\s+/)) {
+    const lineSoFar = parts.at(-1);
+    if (lineSoFar !== undefined && (lineSoFar + " " + word).length <= WRAP_AT) parts[parts.length - 1] = `${lineSoFar} ${word}`;
+    else parts.push(word);
+  }
+  // never more than three lines: the rest goes on the third
+  return parts.length > 3 ? [parts[0], parts[1], parts.slice(2).join(" ")] : parts;
 }
 
 // Squeeze a long wish to fit the line (once the font is there to measure)

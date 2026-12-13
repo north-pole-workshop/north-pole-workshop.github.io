@@ -67,6 +67,7 @@ watch/playout.js       plays her screen back at her own pace (smooth, in her ord
 games/bakken/          Kerstbakkerij, the baking game: four steps on one page
 games/fotoprinter/     Klik & Print, the photo printer game: pair, take photos, print, selfie
 games/dobbelen/        Dobbelavond, the dice game: Worp op Worp and Pienter on one wipe-clean board
+games/potten/          Kerst in een pot: the cookbook, the pantry jars, the precision scale
 games/kitchen/         the chef cat, cookies, wooden utensils and touch helpers the games use
 games/template/        a starter to copy for each new game
 games/memory/          a finished example game (memory) you can use or copy
@@ -132,14 +133,14 @@ Everything is in `js/config.js`:
 - `reveal`: what the big present shows at the end (see below).
 - `secret`: the letter behind the frame, a last surprise after the reveal.
 
-Right now there are three finished games (the baking game, `bakken`, the photo printer
-game, `fotoprinter`, and the dice game, `dobbelen`) and one placeholder (`spel-4`) with
-`game: null`. A present without a game is simply left out of the quest: it isn't in the room,
-on her wish list, in the counts or in her guess, so the three finished games make a complete
-quest and the ending comes once those are played. (With `?dev` in the address you'll see the
-placeholder anyway, stuck in the room as "Wordt nog ingepakt".) Give it a game and it joins
-in by itself; or delete it, or add more (the room has six hiding spots). A present without a
-game isn't in the reveal either, so if you're giving her something extra, write it in
+Right now there are four games: the baking game (`bakken`), the photo printer game
+(`fotoprinter`), the dice game (`dobbelen`) and the jar game (`potten`, "Kerst in een pot").
+The room has six hiding spots, so two are still free (`curtain` and `table`) if you add more.
+A present with `game: null` (one you're still making) is simply left out of the quest: it
+isn't in the room, on her wish list, in the counts or in her guess, so the finished games
+always make a complete quest and the ending comes once those are played. (With `?dev` in the
+address you'll see it anyway, stuck in the room as "Wordt nog ingepakt".) A present without
+a game isn't in the reveal either, so if you're giving her something extra, write it in
 `reveal.message`.
 
 Don't rename a present's `id` once she's started, or that present wraps itself up again.
@@ -280,6 +281,7 @@ All the text is Dutch. To reword something, search for it in these files:
 - Speech bubbles over things in the room: `js/hub.js` (presents), `js/memories.js` (envelope,
   cat), `js/runaways.js` (gingerbread cookies), `js/room-life.js` (music box)
 - What the chef says, and each game's win ribbon: the game's own `.js` file in `games/`
+  (for Kerst in een pot also `recipes.js`: the recipes, the jars' labels and Kaneel's jokes)
 - The family's watch page: `watch/index.html` and `watch/watch.js`
 
 ## The living room
@@ -352,6 +354,7 @@ Photo spots, each showing a painted winter scene until you add a photo:
 | Inside the snow globe on the windowsill | `globe.jpg` |
 | A pinned polaroid in each step of the baking game (the last one also shows when she wins) | `mix.jpg`, `roll.jpg`, `bake.jpg`, `decorate.jpg` |
 | Optional, the photo the printer prints in the photo game if she'd rather not take a selfie (otherwise Kaneel prints his own) | `fotoprinter.jpg` |
+| Tucked into Kaneel's cookbook in "Kerst in een pot" (and shown when she wins it) | `kookboek.jpg` |
 | Optional, on the reveal at the end (set `reveal.photo`) | e.g. `onthulling.jpg` |
 | Extra photos she can swipe to in the frames | `album-1.jpg`, `album-2.jpg`, `album-3.jpg` |
 
@@ -392,6 +395,7 @@ hint card) gives her the full version:
 | Kerstbakkerij | Four steps; the cookies stay on the counter after the oven | Plus moving them to the cooling rack with the wooden spatula |
 | Klik & Print | A quicker pairing (fewer devices nearby, a 3-colour code) and two photos: the robin and Kaneel | Four colours, and a third photo: the sleigh in front of the moon |
 | Dobbelavond | Worp op Worp with two missions, and one round of Pienter | Three missions, and two rounds |
+| Kerst in een pot | Two recipes to choose from, six jars on the shelf, three layers to weigh | A third recipe, nine jars, five layers (with a tiny pinch of cinnamon or salt: 1 to 3 grams, to the tenth of a gram) |
 
 To try a version yourself, add `?full` or `?short` to a game's address (with `?dev` too if
 you haven't won it yet), for example `games/dobbelen/?dev&full`. The choice is `game.full`
@@ -507,12 +511,41 @@ in the full version (`ROUNDS`) in `pienter-rules.js`. Those two files are only r
 **Testing it:** `games/dobbelen/?dev&step=2` starts at Pienter, and `?dev&seed=7` gives the
 same dice every time. **Nu winnen** skips the whole game.
 
+## The jar game (Kerst in een pot)
+
+One present (`games/potten/`, behind the armchair), inspired by three things on her list: storage
+jars (voorraadpotten), a precision scale for weighing food, and cookbooks. Kaneel's cookbook
+has recipes for Christmas presents in a jar; she makes one, weighing every layer to the gram,
+and wraps it up. Like every present it's a "maybe": set `real: true` in `js/config.js` if
+you're giving her (some of) these, and say which in `reveal.message`.
+
+| Step | What she does | Stars for |
+| --- | --- | --- |
+| The cookbook (`book.js`) | "Kaneels Kerstkookboek" lies on the counter. She opens it and leafs through the recipes (arrows or a swipe): *Warme chocolademelk*, *Kerstgranola* and, playing again, *Kerstkoekjes-mix*. Each recipe has a drawing of the finished jar, what goes in it, and a note from Kaneel. "Deze maak ik!" picks one | |
+| 1. De voorraadkast (`pantry.js`) | A cupboard full of glass storage jars with handwritten labels: clip-top, bamboo and screw lids. She taps the ones on the shopping list; some look alike (sugar, salt and rice; cacao and coffee; nuts and coffee beans), so she reads the labels. Kaneel jokes about the wrong ones | No wrong jars: 3 stars |
+| 2. Afwegen (`weigh.js`) | A precision scale with an LCD that shows tenths of a gram, and a big empty jar on top: 412,6 g, so first **TARRA**, and again before every layer. She holds the jar in her hand to pour (the longer she holds, the faster it flows, and a little more comes out after she lets go), taps for a pinch, and scoops out the extra with "Lepel eruit" if she poured too much. "Klaar" when she's happy; exactly on the target and it goes by itself ("Precies 50,0 g!"). The layers stack up in the jar | How close every layer is (within 1%, or half a piece for nuts and the like: 3 stars) |
+| 3. Inpakken (`pack.js`) | The lid clicks shut, a gingham cloth on top, a red bow with the topping tucked in (a candy cane, a cinnamon stick or a star cookie cutter) and a tag that writes itself: "Voor Mare" | |
+
+The family sees it all: the pages turning, the numbers running up on the scale while she pours
+(shout "stop!"), and the feed says what she picked and how close each layer was ("Precies
+75,0 g suiker! Op de gram"). If the page reloads, she carries on at the step she was at, with
+the same recipe.
+
+**Changing things:** the recipes, the ingredients and how they pour are in `recipes.js`: the
+layers and their grams (`layers`, and `short` for the first play), the lookalike jars
+(`decoys`), each ingredient's label, flow and pinch, and what Kaneel says about a wrong jar.
+How close counts as perfect is `tolerance()` there too. What Kaneel says while weighing is in
+`weigh.js`; the drawings (jars, textures, the LCD) are in `art.js`.
+
+**Testing it:** `games/potten/?dev&step=2` starts at the scale (`&recipe=granola` or
+`&recipe=koekjes` for another recipe), and **Nu winnen** skips the whole game.
+
 ## Adding a game
 
-1. Pick a present in `js/config.js` (the placeholder `spel-4`, or a new one) and fill in its
-   `title` (the game's name), `wish` (the thing on her list it's about), `real` and `hint`.
+1. Add a present in `js/config.js` and fill in its `title` (the game's name), `wish` (the thing
+   on her list it's about), `real`, `hint`, a `color` and a free `spot` (`curtain` or `table`).
 2. Copy `games/template/` to a new folder, e.g. `games/sneeuwbal/`.
-3. In the new `game.js`, set `GAME_ID` to the present's `id` (`"spel-4"`).
+3. In the new `game.js`, set `GAME_ID` to the present's `id` (say `"sneeuwbal"`).
 4. In `config.js`, set that present's `game` to `"games/sneeuwbal/"`.
 5. Build the game. When she wins, call:
 

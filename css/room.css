@@ -1994,6 +1994,10 @@
   fill: #2e1e12;
 }
 
+.r-wish__text.is-wrapped {
+  font-size: 15.5px;
+}
+
 .r-wish__text.is-unknown {
   opacity: 0.32;
   letter-spacing: 2px;

@@ -22,6 +22,10 @@ Optional, in the photo printer game:
                     prints a selfie of his own). Her own prints from that game show
                     up in the living-room frames by themselves.
 
+Optional, in Kerst in een pot (the jar game):
+  kookboek.jpg   tucked into Kaneel's cookbook, and shown when she wins the game
+                 (a photo of her cooking or baking would be perfect)
+
 Optional, for the big reveal at the end (set reveal.photo / reveal.video in js/config.js):
   onthulling.jpg   e.g. a photo of what she really gets
   onthulling.mp4   e.g. the family showing it

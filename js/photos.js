@@ -16,7 +16,7 @@ const NS = "http://www.w3.org/2000/svg";
 
 // Album order: the living room first, then any extra photos, then the games
 const ROOM_SLOTS = ["wall", "mantel", "globe"];
-const GAME_SLOTS = ["mix", "roll", "bake", "decorate", "fotoprinter"];
+const GAME_SLOTS = ["mix", "roll", "bake", "decorate", "fotoprinter", "kookboek"];
 const PRINTS_KEY = "secret-santa-prints"; // what she printed in the photo printer game
 const FAMILY_KEY = "secret-santa-family-photos"; // what the family sent from the watch page
 const FAMILY_SEEN_KEY = "secret-santa-family-seen";

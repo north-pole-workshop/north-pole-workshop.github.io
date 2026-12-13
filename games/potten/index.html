@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kerst in een pot</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0d2620">
+  <link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+  <link rel="preload" href="../../assets/fonts/grandstander.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../../assets/fonts/caveat.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../../css/style.css">
+  <link rel="stylesheet" href="../kitchen/kitchen.css">
+  <link rel="stylesheet" href="potten.css">
+  <!-- Arriving wrapped in a present's paper (js/transition.js): covered until it tears open -->
+  <script>try{var w=JSON.parse(sessionStorage.getItem("secret-santa-wrap"));if(w&&Date.now()-w.t<4000){var r=document.documentElement;r.classList.add("is-arriving");r.style.setProperty("--wrap",w.wrap);r.style.setProperty("--ribbon",w.ribbon)}}catch(e){}</script>
+</head>
+<body class="game-page kitchen-page">
+  <!--
+    Kerst in een pot: pick a recipe in Kaneel's cookbook, take the right jars
+    from the pantry, weigh every layer on the precision scale, wrap it up.
+    Each scene's drawing is a <template> below; potten.js swaps it into the
+    stage and the scene's own .js file runs it. The recipes: recipes.js.
+  -->
+  <header class="game-bar">
+    <a class="btn btn--quiet btn--small" href="../../" data-back aria-label="Terug naar de woonkamer">Terug</a>
+    <h1 class="game-title">Kerst in een pot</h1>
+    <p class="game-stat" data-step></p>
+  </header>
+
+  <main class="kitchen">
+    <div id="chef"></div>
+
+    <!-- replaced by the current scene's drawing -->
+    <svg class="kitchen-stage" id="stage" viewBox="0 0 600 640" aria-hidden="true"></svg>
+
+    <div class="kitchen-meter" id="meter"><span></span></div>
+
+    <!-- weighing: done with this layer, or a spoonful back out -->
+    <div class="kitchen-controls" id="weigh-controls" hidden>
+      <button class="btn btn--quiet" id="spoon-btn" type="button" hidden>Lepel eruit</button>
+      <button class="btn btn--big" id="done-btn" type="button" disabled>Klaar</button>
+    </div>
+  </main>
+
+  <!-- The cookbook: she opens it and picks a recipe -->
+  <template id="scene-book">
+    <svg class="kitchen-stage" id="stage" viewBox="0 0 600 640" aria-label="Het kerstkookboek op het aanrecht">
+      <rect width="600" height="640" rx="28" fill="url(#k-wood)"/>
+
+      <!-- a mug of hot chocolate and a wooden spoon, just to be cosy -->
+      <g transform="translate(78 42)" opacity="0.95">
+        <circle r="34" fill="#000" opacity="0.18" cx="4" cy="6"/>
+        <circle r="34" fill="#c23048"/><circle r="27" fill="#5b3622"/><circle r="27" fill="none" stroke="#7a4b31" stroke-width="2"/>
+        <circle cx="-7" cy="-6" r="7" fill="#fff7fa"/><circle cx="6" cy="4" r="6" fill="#f9c4d3"/>
+        <path d="M 32 -10 Q 52 -10 50 6 Q 48 18 30 14" fill="none" stroke="#c23048" stroke-width="7"/>
+      </g>
+      <g id="photo-spot"></g>
+
+      <g id="book" class="book is-closed" role="button" tabindex="0" aria-label="Het kookboek. Tik om het open te slaan">
+        <g class="book__slide">
+          <!-- the pages, under the cover -->
+          <g class="book__pages">
+            <g class="book__right">
+              <rect x="304" y="104" width="274" height="464" rx="8" fill="#000" opacity="0.25"/>
+              <rect x="300" y="98" width="276" height="466" rx="8" fill="#e9dcc2"/>
+              <rect x="300" y="94" width="272" height="464" rx="6" fill="#fbf6ea"/>
+              <g id="page-right"></g>
+            </g>
+            <g class="book__left">
+              <rect x="34" y="104" width="270" height="464" rx="8" fill="#000" opacity="0.25"/>
+              <rect x="24" y="98" width="276" height="466" rx="8" fill="#e9dcc2"/>
+              <rect x="28" y="94" width="272" height="464" rx="6" fill="#fbf6ea"/>
+              <g id="page-left"></g>
+            </g>
+            <rect class="book__spine" x="278" y="94" width="44" height="464" fill="url(#book-spine)"/>
+            <g id="leaf" class="book__leaf" hidden>
+              <rect id="leaf-paper" x="300" y="94" width="272" height="464" rx="6" fill="#fbf6ea"/>
+              <g id="leaf-content"></g>
+            </g>
+            <!-- the ribbon bookmark -->
+            <path d="M 296 90 L 296 596 L 302 588 L 308 596 L 308 90 Z" fill="#c23048"/>
+          </g>
+          <!-- the cover: Kaneels Kerstkookboek -->
+          <g class="book__cover">
+            <rect x="300" y="88" width="278" height="476" rx="10" fill="#7e1a2b"/>
+            <rect x="300" y="88" width="272" height="470" rx="10" fill="#a32438"/>
+            <rect x="300" y="88" width="272" height="470" rx="10" fill="url(#book-linen)"/>
+            <rect x="318" y="106" width="236" height="434" rx="8" fill="none" stroke="#e2a73a" stroke-width="3"/>
+            <rect x="326" y="114" width="220" height="418" rx="6" fill="none" stroke="#e2a73a" stroke-width="1.2" opacity="0.8"/>
+            <text class="book__title" x="436" y="182">Kaneels</text>
+            <text class="book__title book__title--big" x="436" y="230">Kerst-</text>
+            <text class="book__title book__title--big" x="436" y="274">kookboek</text>
+            <g id="cover-jar" transform="translate(436 452) scale(0.62)"></g>
+            <text class="book__subtitle" x="436" y="512">recepten in een pot</text>
+            <rect x="300" y="88" width="14" height="470" fill="#000" opacity="0.18"/>
+          </g>
+        </g>
+      </g>
+
+      <!-- turning the pages -->
+      <g id="book-nav" class="book-nav" hidden>
+        <g id="page-prev" class="book-nav__btn" role="button" tabindex="0" aria-label="Vorige bladzijde" transform="translate(70 604)">
+          <circle r="26" fill="#fbf6ea"/><path d="M 5 -11 L -7 0 L 5 11" fill="none" stroke="#7e1a2b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+        <text id="page-count" class="book-nav__count" x="300" y="612">1 / 2</text>
+        <g id="page-next" class="book-nav__btn" role="button" tabindex="0" aria-label="Volgende bladzijde" transform="translate(530 604)">
+          <circle r="26" fill="#fbf6ea"/><path d="M -5 -11 L 7 0 L -5 11" fill="none" stroke="#7e1a2b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        </g>
+      </g>
+    </svg>
+  </template>
+
+  <!-- Step 1: the pantry shelf full of storage jars -->
+  <template id="scene-pantry">
+    <svg class="kitchen-stage" id="stage" viewBox="0 0 600 640" aria-label="De voorraadkast vol potten">
+      <rect width="600" height="640" rx="28" fill="url(#k-tile)"/>
+      <!-- the cupboard -->
+      <rect x="18" y="104" width="564" height="536" rx="14" fill="#6b4227"/>
+      <rect x="32" y="116" width="536" height="524" rx="8" fill="#4e2f1b"/>
+      <rect x="32" y="116" width="536" height="524" rx="8" fill="url(#pantry-shade)"/>
+      <g id="shelves"></g>
+      <g id="jars"></g>
+      <!-- the shopping list from the cookbook, taped to the cupboard -->
+      <g id="note" transform="translate(300 54) rotate(-1.2)">
+        <rect x="-262" y="-40" width="524" height="86" rx="6" fill="#000" opacity="0.2" transform="translate(3 4)"/>
+        <rect x="-262" y="-40" width="524" height="86" rx="6" fill="#fffdf6"/>
+        <path d="M -262 -16 H 262" stroke="#c23048" stroke-width="1.4" opacity="0.5"/>
+        <rect x="-226" y="-50" width="60" height="20" rx="2" fill="#e2a73a" opacity="0.75" transform="rotate(-6 -196 -40)"/>
+        <rect x="166" y="-50" width="60" height="20" rx="2" fill="#e2a73a" opacity="0.75" transform="rotate(5 196 -40)"/>
+        <text id="note-title" class="note__title" x="0" y="-22"></text>
+        <g id="note-items"></g>
+      </g>
+      <g id="photo-spot"></g>
+    </svg>
+  </template>
+
+  <!-- Step 2: the precision scale, the big jar on top, and the jars she picked -->
+  <template id="scene-weigh">
+    <svg class="kitchen-stage" id="stage" viewBox="0 0 600 640" aria-label="Een precisieweegschaal met een grote glazen pot erop">
+      <rect width="600" height="640" rx="28" fill="url(#k-tile)"/>
+      <rect y="596" width="600" height="44" fill="url(#k-wood)"/>
+      <rect y="596" width="600" height="6" fill="#000" opacity="0.18"/>
+      <g id="photo-spot"></g>
+
+      <!-- the recipe card -->
+      <g id="card" transform="translate(492 26) rotate(2)">
+        <rect id="card-shadow" x="-104" y="0" width="208" height="200" rx="8" fill="#000" opacity="0.2" transform="translate(3 4)"/>
+        <rect id="card-paper" x="-104" y="0" width="208" height="200" rx="8" fill="#fffdf6"/>
+        <rect x="-30" y="-10" width="60" height="18" rx="2" fill="#e2a73a" opacity="0.75"/>
+        <text id="card-title" class="card__title" x="0" y="36"></text>
+        <path d="M -90 50 H 90" stroke="#c23048" stroke-width="1.2" opacity="0.5"/>
+        <g id="card-lines"></g>
+      </g>
+
+      <!-- the jars she took from the pantry, waiting on the counter -->
+      <g id="waiting"></g>
+
+      <!-- the precision scale -->
+      <g id="scale">
+        <rect x="146" y="604" width="36" height="10" rx="4" fill="#2c3033"/>
+        <rect x="418" y="604" width="36" height="10" rx="4" fill="#2c3033"/>
+        <rect x="136" y="472" width="328" height="138" rx="24" fill="#000" opacity="0.2" transform="translate(4 5)"/>
+        <rect x="136" y="472" width="328" height="138" rx="24" fill="#f4f2ec"/>
+        <rect x="136" y="472" width="328" height="22" rx="11" fill="#ffffff" opacity="0.7"/>
+        <rect x="150" y="458" width="300" height="18" rx="6" fill="url(#pot-steel)"/>
+        <rect x="150" y="458" width="300" height="4" rx="2" fill="#ffffff" opacity="0.8"/>
+        <!-- the display -->
+        <rect x="160" y="496" width="214" height="84" rx="12" fill="#2c3033"/>
+        <rect x="166" y="502" width="202" height="72" rx="8" fill="#0f1a17"/>
+        <g transform="translate(186 512) skewX(-7)">
+          <path id="lcd-ghost" class="lcd__ghost"/>
+          <path id="lcd-digits" class="lcd__digits"/>
+        </g>
+        <text class="lcd__unit" x="352" y="562">g</text>
+        <circle id="lcd-stable" class="lcd__stable" cx="356" cy="516" r="4"/>
+        <!-- TARRA -->
+        <g id="tare" class="tare" role="button" tabindex="0" aria-label="TARRA: zet de weegschaal op nul">
+          <circle cx="418" cy="526" r="34" fill="transparent"/>
+          <circle class="tare__ring" cx="418" cy="526" r="27" fill="none" stroke="#e2a73a" stroke-width="4"/>
+          <g class="tare__push">
+            <circle cx="418" cy="528" r="21" fill="#1f2326"/>
+            <circle cx="418" cy="524" r="21" fill="#3a4046"/>
+            <circle cx="418" cy="524" r="15" fill="#454c53"/>
+          </g>
+          <text class="tare__label" x="418" y="576">TARRA</text>
+        </g>
+        <text id="target" class="scale__target" x="267" y="600"></text>
+      </g>
+
+      <!-- the big glass jar on the scale; the layers go inside -->
+      <g id="gift" transform="translate(300 458)"></g>
+
+      <!-- the jar she pours from (it tilts around the corner of its mouth; the stream is inside #gift) -->
+      <g id="pourer" class="pourer" transform="translate(279 208)">
+        <g class="pourer__tilt">
+          <g id="pourer-jar"></g>
+        </g>
+      </g>
+      <g class="pour-hint" aria-hidden="true">
+        <text x="136" y="314">houd vast: schenken</text>
+        <text x="136" y="340">tik: een snufje</text>
+      </g>
+      <rect id="pour-hit" class="pour-hit" x="34" y="56" width="250" height="290" fill="transparent"
+        role="button" tabindex="0" aria-label="De pot in je hand: houd vast om te schenken, tik voor een snufje"/>
+    </svg>
+  </template>
+
+  <!-- Step 3: wrapping up the jar -->
+  <template id="scene-pack">
+    <svg class="kitchen-stage" id="stage" viewBox="0 0 600 640" aria-label="De gevulde pot, klaar om in te pakken">
+      <rect width="600" height="640" rx="28" fill="url(#k-tile)"/>
+      <rect y="560" width="600" height="80" fill="url(#k-wood)"/>
+      <rect y="560" width="600" height="6" fill="#000" opacity="0.18"/>
+      <g id="photo-spot"></g>
+      <g id="pack-light" class="pack-light" opacity="0">
+        <circle cx="300" cy="360" r="250" fill="url(#k-shine)"/>
+      </g>
+      <g id="gift" transform="translate(300 570) scale(1.22)"></g>
+      <g id="pack-items"></g>
+    </svg>
+  </template>
+
+  <!-- paint used by several scenes -->
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <linearGradient id="book-spine" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="0.45" stop-color="#000" stop-opacity="0.16"/>
+        <stop offset="0.5" stop-color="#000" stop-opacity="0.24"/><stop offset="0.55" stop-color="#000" stop-opacity="0.16"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+      </linearGradient>
+      <pattern id="book-linen" width="8" height="8" patternUnits="userSpaceOnUse">
+        <path d="M 0 8 L 8 0" stroke="#000" stroke-width="0.8" opacity="0.08"/><path d="M 0 0 L 8 8" stroke="#fff" stroke-width="0.6" opacity="0.06"/>
+      </pattern>
+      <linearGradient id="pantry-shade" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#000" stop-opacity="0.25"/><stop offset="0.3" stop-color="#000" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <script type="module" src="potten.js"></script>
+</body>
+</html>

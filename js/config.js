@@ -108,6 +108,9 @@ export const config = {
     // In the photo printer game: printed instead of a selfie if she'd rather not use her camera
     fotoprinter: { src: "photos/fotoprinter.jpg", caption: "" },
 
+    // Tucked into the cookbook in "Kerst in een pot" (and shown when she wins it)
+    kookboek: { src: "photos/kookboek.jpg", caption: "" },
+
     // Extra photos that only show up when she swipes through a frame. Add as many as you like.
     album: [
       { src: "photos/album-1.jpg", caption: "" },
@@ -160,21 +163,23 @@ export const config = {
       },
     },
 
-    // Room for more games. Copy games/template/ to make one, set `game` to its
-    // folder and fill in the rest. Delete the ones you don't need.
     {
-      id: "spel-4",
-      title: "Spelletje 4",
-      wish: "Iets van je lijstje",
-      real: false,
+      id: "potten",
+      title: "Kerst in een pot",
+      wish: "Voorraadpotten, precisieweegschaal & kookboeken",
+      real: false, // true if you're giving her (some of) these: say which in `reveal`
       color: "plum",
       spot: "armchair",
-      game: null,
+      game: "games/potten/",
       hint: {
         heading: "Hmm... wat zou het zijn?",
-        message: "Schrijf hier een hint.",
+        message: "Potten op een rij, afgewogen tot op de gram, een recept uit het boek...\nZou je ze echt krijgen? Of was het alleen een spelletje?",
       },
     },
+
+    // Room for more games (the room has six hiding spots; "curtain" and
+    // "table" are still free). Copy games/template/ to make one, add a present
+    // here with its `game` folder, and fill in the rest.
   ],
 
   // The big reveal, once every game is played. First she guesses which

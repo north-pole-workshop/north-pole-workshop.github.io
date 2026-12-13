@@ -528,6 +528,38 @@ const SFX = {
   wipe(seconds = 0.3) {
     for (let t = 0; t < Math.min(3, seconds); t += 0.12) noise({ t, freq: 1200 + Math.random() * 600, q: 0.8, attack: 0.03, decay: 0.08, gain: 0.05 });
   },
+  // ---------- the jar game (Kerst in een pot) ----------
+  // a moment of pouring (played over and over while she pours): powder hisses, grains rustle, pieces tick
+  pour(kind = "powder", level = 1) {
+    const k = Math.max(0.2, Math.min(1, level));
+    if (kind === "pieces") {
+      const ticks = 1 + Math.round(k * 3);
+      for (let i = 0; i < ticks; i++) {
+        noise({ t: i * 0.035 + Math.random() * 0.02, type: "bandpass", freq: 1800 + Math.random() * 2200, q: 4, decay: 0.03, gain: 0.05 + 0.05 * k });
+      }
+    } else {
+      noise({ type: kind === "grains" ? "highpass" : "bandpass", freq: kind === "grains" ? 4200 : 2400, q: 0.7, attack: 0.03, hold: 0.06, decay: 0.08, gain: 0.025 + 0.05 * k });
+    }
+  },
+  // the scale: one short electronic beep
+  beep() {
+    tone(2700, { decay: 0.09, hold: 0.04, gain: 0.07 });
+  },
+  // a glass jar, tink
+  clink() {
+    bell(2637, { decay: 0.35, gain: 0.08 });
+    bell(3951, { t: 0.012, decay: 0.22, gain: 0.04 });
+  },
+  // the jar's clip snapping shut
+  clack() {
+    noise({ type: "highpass", freq: 2600, decay: 0.025, gain: 0.25 });
+    tone(320, { to: 140, glide: 0.05, decay: 0.08, gain: 0.22 });
+    bell(2093, { t: 0.04, decay: 0.3, gain: 0.05 });
+  },
+  // a page of the cookbook turning
+  flip() {
+    noise({ freq: 1200, to: 3800, q: 0.6, attack: 0.04, decay: 0.2, gain: 0.07 });
+  },
 };
 
 /**

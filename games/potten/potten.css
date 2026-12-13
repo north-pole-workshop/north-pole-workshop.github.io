@@ -1,0 +1,640 @@
+/* ==========================================================================
+   Kerst in een pot: the cookbook, the pantry, the precision scale and the
+   wrapping. (The chef, stage, meter and buttons come from ../kitchen/kitchen.css.)
+   ========================================================================== */
+
+/* the weighing has buttons under the stage */
+.kitchen-page[data-scene="weigh"] { --chrome: 316px; }
+
+/* "Kerst in een pot" is a long name: the bar gives it the middle and keeps it on one line */
+.game-bar {
+  grid-template-columns: auto 1fr auto;
+}
+
+.game-bar .game-title {
+  font-size: clamp(1.05rem, 4.6vw, 1.75rem);
+  white-space: nowrap;
+}
+
+/* SVG has no hidden attribute of its own */
+svg [hidden],
+.kitchen-controls [hidden] {
+  display: none;
+}
+
+#done-btn:disabled {
+  opacity: 0.45;
+  box-shadow: 0 4px 0 var(--cranberry-dark);
+  transform: none;
+  cursor: default;
+}
+
+.kitchen-stage.is-entering {
+  animation: stage-in 450ms ease both;
+}
+
+@keyframes stage-in {
+  from { opacity: 0; transform: scale(0.97); }
+}
+
+/* handwriting on the jars' labels */
+.jar__label text {
+  font-family: var(--font-hand);
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+/* ---------- The cookbook ---------- */
+
+.book.is-closed { cursor: pointer; }
+
+.book__slide {
+  transition: transform 600ms cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+
+.book.is-closed .book__slide {
+  transform: translateX(-136px);
+}
+
+/* the cover turns over to the left... */
+.book__cover {
+  transform-origin: 300px 0;
+  transition: transform 320ms ease-in;
+}
+
+.book.is-opening .book__cover,
+.book.is-open .book__cover {
+  transform: scaleX(0);
+}
+
+.book.is-open .book__cover { visibility: hidden; }
+
+/* ...and its inside, the left page, unfolds there */
+.book__left {
+  transform-origin: 300px 0;
+}
+
+.book.is-closed .book__left,
+.book.is-closed .book__spine {
+  transform: scaleX(0);
+  opacity: 0;
+}
+
+.book.is-opening .book__left {
+  animation: page-unfold 300ms 300ms ease-out both;
+}
+
+@keyframes page-unfold {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes page-fold {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+/* turning a page: the leaf folds up against the spine, then down on the other side */
+.book__leaf {
+  transform-origin: 300px 0;
+}
+
+.book__leaf.is-folding-right,
+.book__leaf.is-folding-left {
+  animation: page-fold 230ms ease-in both;
+}
+
+.book__leaf.is-unfolding-left,
+.book__leaf.is-unfolding-right {
+  animation: page-unfold 230ms ease-out both;
+}
+
+.book__title {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 800;
+  fill: #f3d27e;
+  text-anchor: middle;
+}
+
+.book__title--big { font-size: 44px; }
+
+.book__subtitle {
+  font-family: var(--font-hand);
+  font-size: 27px;
+  font-weight: 700;
+  fill: #f3d27e;
+  text-anchor: middle;
+}
+
+.page__title {
+  font-family: var(--font-display);
+  font-size: 25px;
+  font-weight: 800;
+  fill: #7e1a2b;
+  text-anchor: middle;
+}
+
+.page__note text {
+  font-family: var(--font-hand);
+  font-size: 21px;
+  font-weight: 700;
+  fill: #3a2717;
+  text-anchor: middle;
+}
+
+.page__note .page__sign {
+  font-size: 19px;
+  fill: #c23048;
+  text-anchor: end;
+}
+
+.page__heading {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 800;
+  fill: #7e1a2b;
+  text-anchor: middle;
+}
+
+.page__heading--small {
+  font-size: 15px;
+  text-anchor: start;
+}
+
+.page__item {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  fill: #3a2717;
+}
+
+.page__item--grams {
+  font-weight: 800;
+  text-anchor: end;
+}
+
+.page__dots {
+  stroke: #b9a98b;
+  stroke-width: 2;
+  stroke-dasharray: 0.1 5;
+  stroke-linecap: round;
+}
+
+.page__howto {
+  font-family: var(--font-hand);
+  font-size: 20px;
+  font-weight: 700;
+  fill: #3a2717;
+}
+
+.page__choose { cursor: pointer; }
+
+.page__choose-face { transition: fill 200ms ease; }
+
+.page__choose-label {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 800;
+  fill: #fff;
+  text-anchor: middle;
+  pointer-events: none;
+}
+
+.page__choose:active .page__choose-face { transform: translateY(3px); }
+
+.page__choose.is-chosen .page__choose-face { fill: #2f7a55; }
+
+.page__choose.is-chosen {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: chosen 450ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes chosen {
+  40% { transform: scale(1.12) rotate(-3deg); }
+}
+
+.book-nav__btn { cursor: pointer; }
+
+.book-nav__btn.is-off {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+.book-nav.is-single .book-nav__btn { display: none; }
+
+.book-nav__count {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 800;
+  fill: #fbf6ea;
+  text-anchor: middle;
+}
+
+/* ---------- Step 1: the pantry ---------- */
+
+.pantry-jar { cursor: pointer; }
+
+.pantry-jar__lift {
+  transition: transform 160ms ease;
+}
+
+.pantry-jar:active .pantry-jar__lift { transform: translateY(-4px); }
+
+.pantry-jar.is-picked { pointer-events: none; }
+
+.pantry-jar.is-picked .pantry-jar__lift {
+  animation: jar-picked 700ms ease-in forwards;
+}
+
+@keyframes jar-picked {
+  0% { transform: translateY(0); }
+  35% { transform: translateY(-34px) scale(1.06); opacity: 1; }
+  100% { transform: translateY(-120px) scale(0.5); opacity: 0; }
+}
+
+.pantry-jar.is-wrong .pantry-jar__lift {
+  animation: jar-wrong 420ms ease-in-out;
+}
+
+@keyframes jar-wrong {
+  20% { transform: rotate(-7deg); }
+  45% { transform: rotate(6deg); }
+  70% { transform: rotate(-4deg); }
+  90% { transform: rotate(2deg); }
+}
+
+.note__title {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 800;
+  fill: #7e1a2b;
+  text-anchor: middle;
+}
+
+.note__box {
+  fill: none;
+  stroke: #3a2717;
+  stroke-width: 2;
+}
+
+.note__tick {
+  fill: none;
+  stroke: #2f7a55;
+  stroke-width: 3.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 30;
+  stroke-dashoffset: 30;
+  transition: stroke-dashoffset 300ms ease;
+}
+
+.note__item.is-ticked .note__tick { stroke-dashoffset: 0; }
+
+.note__text {
+  font-family: var(--font-hand);
+  font-weight: 700;
+  fill: #3a2717;
+}
+
+.note__strike {
+  stroke: #c23048;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  transition: transform 350ms 150ms ease;
+}
+
+.note__item.is-ticked .note__strike { transform: scaleX(1); }
+
+/* ---------- Step 2: the precision scale ---------- */
+
+.lcd__ghost {
+  fill: #8ff5d0;
+  opacity: 0.07;
+}
+
+.lcd__digits { fill: #8ff5d0; }
+
+.lcd__unit {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 800;
+  fill: #8ff5d0;
+}
+
+.lcd__stable {
+  fill: #8ff5d0;
+  opacity: 0.12;
+}
+
+.lcd__stable.is-on { opacity: 0.85; }
+
+.tare { cursor: pointer; }
+
+.tare__ring { opacity: 0; }
+
+.tare.is-due .tare__ring {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: tare-pulse 1.2s ease-in-out infinite;
+}
+
+.tare.is-shouting .tare__ring {
+  stroke: #ff6b6b;
+  animation-duration: 0.4s;
+}
+
+@keyframes tare-pulse {
+  0%, 100% { opacity: 0.25; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+
+.tare.is-pressed .tare__push {
+  animation: tare-press 200ms ease-out;
+}
+
+@keyframes tare-press {
+  40% { transform: translateY(3px); }
+}
+
+.tare__label {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  fill: #3a4046;
+  text-anchor: middle;
+}
+
+.scale__target {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 800;
+  fill: #7a5a2e;
+  text-anchor: middle;
+}
+
+/* the jar in her hand: held up beside the big jar, tipped over it while she pours */
+.pourer__tilt {
+  transform: translate(-112px, -40px) rotate(-6deg);
+  transition: transform 230ms cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+
+.pourer.is-pouring .pourer__tilt {
+  transform: translate(0px, 0px) rotate(128deg);
+}
+
+.pourer.is-pinching .pourer__tilt {
+  animation: pinch 260ms ease-in-out;
+}
+
+@keyframes pinch {
+  0%, 100% { transform: translate(-112px, -40px) rotate(-6deg); }
+  45% { transform: translate(-30px, -12px) rotate(96deg); }
+}
+
+.pourer.is-refusing .pourer__tilt {
+  animation: refuse 420ms ease-in-out;
+}
+
+@keyframes refuse {
+  0%, 100% { transform: translate(-112px, -40px) rotate(-6deg); }
+  25% { transform: translate(-112px, -40px) rotate(-14deg); }
+  60% { transform: translate(-112px, -40px) rotate(2deg); }
+}
+
+.pourer { transition: opacity 300ms ease; }
+
+.pourer.is-away { opacity: 0; }
+
+.pourer.is-arriving {
+  animation: arrive 450ms ease-out;
+}
+
+@keyframes arrive {
+  from { opacity: 0; }
+}
+
+.pour-hit {
+  cursor: grab;
+  outline: none;
+}
+
+.kitchen-stage {
+  -webkit-touch-callout: none; /* holding the jar is a long press: no iPhone menu */
+}
+
+.pour-hint { transition: opacity 400ms ease; }
+.pour-hint.is-done { opacity: 0; }
+
+.pour-hint text {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  fill: #fff;
+  stroke: rgb(40 20 8 / 0.6);
+  stroke-width: 4px;
+  paint-order: stroke;
+  text-anchor: middle;
+}
+
+.stream {
+  opacity: 0;
+  transition: opacity 90ms ease;
+}
+
+.stream.is-on { opacity: 1; }
+
+.stream__fall {
+  animation: stream-fall 300ms linear infinite;
+}
+
+@keyframes stream-fall {
+  to { transform: translateY(var(--tile, 24px)); }
+}
+
+.layer__edge {
+  fill: none;
+  stroke-width: 2.4;
+  opacity: 0.55;
+}
+
+.waiting-jar {
+  transition: opacity 300ms ease;
+}
+
+.waiting-jar.is-taken { opacity: 0; }
+
+.card__title {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 800;
+  fill: #7e1a2b;
+  text-anchor: middle;
+}
+
+.card-line__mark {
+  fill: #ffe58a;
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+
+.card-line.is-now .card-line__mark { opacity: 0.9; }
+
+.card-line__name {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  fill: #3a2717;
+}
+
+.card-line__grams {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 800;
+  fill: #3a2717;
+  text-anchor: end;
+}
+
+.card-line.is-done .card-line__name { fill: #8a7a68; }
+.card-line.is-done.is-3 .card-line__grams { fill: #2f7a55; }
+.card-line.is-done.is-2 .card-line__grams { fill: #b8862f; }
+.card-line.is-done.is-1 .card-line__grams { fill: #c0512f; }
+
+/* ---------- Step 3: wrapping it up ---------- */
+
+.gift-lid--closed { opacity: 0; }
+
+.gift.is-closed .gift-lid--open {
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.gift.is-closed .gift-lid--closed {
+  opacity: 1;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: lid-shut 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes lid-shut {
+  from { transform: translateY(-34px) scaleY(0.3); opacity: 0.4; }
+}
+
+.gift-cloth {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: cloth-drop 520ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+@keyframes cloth-drop {
+  from { transform: translateY(-70px) scale(0.6); opacity: 0; }
+}
+
+.gift-bow {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: bow-tie 520ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes bow-tie {
+  from { transform: scaleX(0.1); opacity: 0; }
+}
+
+.tag__swing {
+  transform-origin: 0 0;
+  animation: tag-swing 1.6s ease-out both;
+}
+
+@keyframes tag-swing {
+  0% { transform: rotate(40deg); opacity: 0; }
+  15% { opacity: 1; }
+  40% { transform: rotate(-14deg); }
+  65% { transform: rotate(7deg); }
+  85% { transform: rotate(-3deg); }
+  100% { transform: rotate(0); }
+}
+
+.tag__ink {
+  clip-path: inset(0 100% 0 0);
+  animation: tag-write 1.2s 0.4s steps(16, end) forwards;
+}
+
+@keyframes tag-write {
+  to { clip-path: inset(0 0 0 0); }
+}
+
+.tag__text {
+  font-family: var(--font-hand);
+  font-size: 18px;
+  font-weight: 700;
+  fill: #3a2717;
+  text-anchor: middle;
+}
+
+.tag__text--big {
+  font-size: 24px;
+  fill: #c23048;
+}
+
+.pack-item { cursor: pointer; transition: opacity 300ms ease; }
+
+.pack-item.is-used {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pack-item__glow,
+.gift-glow {
+  fill: #ffe58a;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.is-next > .pack-item__glow,
+.gift.is-next > .gift-glow {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: glow-pulse 1.3s ease-in-out infinite;
+}
+
+@keyframes glow-pulse {
+  0%, 100% { opacity: 0.08; transform: scale(0.9); }
+  50% { opacity: 0.42; transform: scale(1.06); }
+}
+
+.gift { cursor: pointer; outline: none; }
+.gift.is-done { cursor: default; }
+
+.pack-item__label {
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 700;
+  fill: #fff;
+  stroke: rgb(40 20 8 / 0.6);
+  stroke-width: 4px;
+  paint-order: stroke;
+  text-anchor: middle;
+}
+
+.pack-light { transition: opacity 900ms ease; }
+.pack-light.is-on { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .stream__fall,
+  .tare.is-due .tare__ring,
+  .is-next > .pack-item__glow,
+  .gift.is-next > .gift-glow { animation: none; }
+}
+
+/* buttons drawn in the scene: no square browser outline after a tap; a lift for the keyboard */
+.kitchen-stage [tabindex]:focus { outline: none; }
+.pantry-jar:focus-visible .pantry-jar__lift { transform: translateY(-8px); }
+.book-nav__btn:focus-visible circle { stroke: var(--gold); stroke-width: 4; }
+.page__choose:focus-visible .page__choose-face { stroke: var(--gold); stroke-width: 4; }
+.tare:focus-visible .tare__ring { opacity: 1; }
+.pack-item:focus-visible > .pack-item__glow { opacity: 0.4; }
