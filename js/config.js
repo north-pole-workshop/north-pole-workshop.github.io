@@ -3,9 +3,11 @@
 //
 //  How it works: every present in the room holds a minigame about something
 //  on her wish list. She can play them in any order. A won game doesn't give
-//  her the real present, only a hint ("Hmm... wat zou het zijn?"). Which
-//  things she actually gets stays a mystery until the big reveal at the end,
-//  after she has guessed. You decide when that moment comes (see `reveal`).
+//  her the real present, only a hint ("Hmm... wat zou het zijn?"). After her
+//  first two games she gets her first real present (see `firstGift`), and
+//  then there's a pause while everyone at home opens theirs. The rest stays a
+//  mystery until the big reveal at the end, after she has guessed. You decide
+//  when those moments come (the buttons on the family's watch page).
 //
 //  Each present has:
 //    id      a short unique name, also used to save progress (don't change it
@@ -14,11 +16,14 @@
 //    wish    the thing on her wish list the game is about. She sees it on her
 //            list once she has played the game, and picks from these when she
 //            guesses at the end. Write it plainly or keep it vague.
-//    real    true if she actually gets this one. Only shown at the reveal:
-//            at the very end she unwraps every real one herself, inside the
-//            big present, in this same wrapping paper.
+//    real    true if she actually gets this one. She unwraps it herself, in
+//            this same wrapping paper: one of them early, as her first
+//            present (see `firstGift`), the others inside the big present at
+//            the very end.
 //    realPhoto  optional, for a real one: a photo of the actual present
 //            (e.g. "photos/echt-bakken.jpg"), shown when she unwraps it
+//    realMessage  optional, for a real one: a line shown with it when she
+//            unwraps it (e.g. "Hij ligt klaar als je thuiskomt!")
 //    color   wrapping paper: "cranberry", "frost", "gold", "plum" or "holly"
 //    spot    where it hides in the living room: "couch", "tree", "stocking",
 //            "armchair", "curtain" or "table" (one present per spot, up to 6)
@@ -37,7 +42,7 @@ export const config = {
   fromName: "je Secret Santa",
 
   // The cat on the armchair, who is also the chef in the baking game
-  catName: "Kaneel",
+  catName: "Mistletoe",
 
   // Each visit starts with a flight from where she is to your house, then the
   // front door. Set `flight: null` to skip the flight and start at the door.
@@ -52,7 +57,7 @@ export const config = {
     temperature: { from: 29, to: 4 }, // °C, there and here
     timeZone: "America/Kralendijk",   // the watch page shows what time it is where she is
     homeTimeZone: "Europe/Amsterdam", // yours: the times in her Christmas book (boek/) are in this one
-    welcome: "Bon bini",      // Kaneel says hello with this ("welcome" in Papiamentu)
+    welcome: "Bon bini",      // Mistletoe says hello with this ("welcome" in Papiamentu)
   },
 
   // Names on the three stockings over the fireplace, left to right.
@@ -95,7 +100,8 @@ export const config = {
   // (or change the names here). Any that are missing show a painted winter
   // scene instead, so nothing breaks. Captions are optional.
   photos: {
-    // In the living room. Tapping a frame zooms in on it; she swipes through all the photos right there.
+    // In the living room. The two frames show all the photos below by themselves, one after the
+    // other; tapping a frame zooms in on it, and she swipes through them right there.
     wall: { src: "photos/wall.jpg", caption: "" },       // the big frame above the couch
     mantel: { src: "photos/mantel.jpg", caption: "" },   // the little frame on the mantel
     globe: { src: "photos/globe.jpg", caption: "" },     // inside the snow globe on the windowsill
@@ -112,7 +118,8 @@ export const config = {
     // Tucked into the cookbook in "Kerst in een pot" (and shown when she wins it)
     kookboek: { src: "photos/kookboek.jpg", caption: "" },
 
-    // Extra photos that only show up when she swipes through a frame. Add as many as you like.
+    // Extra photos for the frames in the living room (they come by in the frames, and she can
+    // swipe through them). Add as many as you like.
     album: [
       { src: "photos/album-1.jpg", caption: "" },
       { src: "photos/album-2.jpg", caption: "" },
@@ -126,7 +133,8 @@ export const config = {
       title: "Kerstbakkerij",
       wish: "Houten keukengerei",
       real: true,
-      realPhoto: null, // e.g. "photos/echt-bakken.jpg": shown when she unwraps it at the end
+      realPhoto: null, // e.g. "photos/echt-bakken.jpg": shown when she unwraps it
+      realMessage: "", // e.g. "Ze liggen klaar als je thuiskomt!": shown with it
       color: "cranberry",
       spot: "couch",
       game: "games/bakken/",
@@ -183,10 +191,27 @@ export const config = {
     // here with its `game` folder, and fill in the rest.
   ],
 
+  // Her first real present, early in the evening: right after her first
+  // two games, and always one that goes with a game she has just played.
+  // (The room sees to that: if her first game isn't one of your real
+  // presents, the other presents wait a moment, so that her second game is.)
+  // She unwraps it by hand once you press the button on the watch page,
+  // like the big present at the end. Then it's pause time: everyone at home
+  // opens their own presents, and she waits (and can send you hearts). When
+  // you're done, press "Mare mag weer verder" on the watch page and she
+  // plays on. The rest of the real presents stay a mystery until the end.
+  // It needs at least two presents marked `real: true`; with fewer, every
+  // real present waits for the big present at the end, as before.
+  firstGift: {
+    afterGames: 2, // after how many games (0: no early present, all of them at the end)
+    pause: true,   // false: no pause, she plays on straight after unwrapping it
+  },
+
   // The big reveal, once every game is played. First she guesses which
-  // things from her list she really gets. Then she unwraps the big present
-  // herself: the bow, the paper, the lid, and inside each present marked
-  // `real: true` above, one by one. After that this shows, with all of them.
+  // things from her list she really gets (the first present already gone).
+  // Then she unwraps the big present herself: the bow, the paper, the lid,
+  // and inside each present marked `real: true` above, one by one. After
+  // that this shows, with all of them.
   reveal: {
     heading: "Dit krijg je écht!",
     message: "Schrijf hier wat ze echt krijgt.", // while it still says "Schrijf hier", she sees no message

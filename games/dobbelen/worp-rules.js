@@ -32,7 +32,7 @@ export const LAYOUT = [
 // one star per column: [row, column]
 export const STARS = [[2, 0], [4, 1], [0, 2], [5, 3], [2, 4], [6, 5], [1, 6], [3, 7], [5, 8]];
 
-/** The same board the other way round (Kaneel's: each player has a different one). */
+/** The same board the other way round (Mistletoe's: each player has a different one). */
 export function mirrored(layout = LAYOUT, stars = STARS) {
   return {
     layout: layout.map((row) => [...row].reverse().join("")),
@@ -218,7 +218,7 @@ export function score(board) {
   return { columns, stars, jokers: board.jokers, total: columns + stars + board.jokers };
 }
 
-// ---------- choosing well (for Kaneel, and for the dice's helping hand) ----------
+// ---------- choosing well (for Mistletoe, and for the dice's helping hand) ----------
 
 /** How good is crossing these boxes now? (towards the missions, and towards full columns) */
 export function value(board, cells, jokers = 0) {
@@ -278,13 +278,13 @@ export function randomThrow(random = Math.random) {
   return out;
 }
 
-// ---------- Kaneel, and the dice's helping hand ----------
+// ---------- Mistletoe, and the dice's helping hand ----------
 
 /**
- * Kaneel throws and picks first. They play together, so he takes a pair
+ * Mistletoe throws and picks first. They play together, so he takes a pair
  * that's good for him and still leaves her something good.
  */
-export function kaneelFirst(kBoard, mBoard, values) {
+export function catFirst(kBoard, mBoard, values) {
   let best = null;
   for (const option of options(kBoard, diceOf(values))) {
     const left = diceOf(values, [option.colorDie, option.numberDie]);
@@ -297,15 +297,15 @@ export function kaneelFirst(kBoard, mBoard, values) {
   return best;
 }
 
-/** Kaneel picks from what she left him. */
-export function kaneelAfter(kBoard, values, used) {
+/** Mistletoe picks from what she left him. */
+export function catAfter(kBoard, values, used) {
   return bestMove(kBoard, diceOf(values, used));
 }
 
-/** How good a throw is for her (as the thrower she picks first; otherwise after Kaneel). */
+/** How good a throw is for her (as the thrower she picks first; otherwise after Mistletoe). */
 export function herChances(me, cat, values, meThrows) {
   if (meThrows) return bestMove(me, diceOf(values))?.value ?? -5;
-  const k = kaneelFirst(cat, me, values);
+  const k = catFirst(cat, me, values);
   const used = k ? [k.colorDie, k.numberDie] : [0, 3];
   return bestMove(me, diceOf(values, used))?.value ?? -5;
 }

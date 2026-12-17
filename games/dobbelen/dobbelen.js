@@ -2,7 +2,7 @@
 //  "Dobbelavond": runs the evening from the box to the last die.
 //
 //    the deluxe box   tap it open: the board and the dice tray come out
-//    1. Worp op Worp  together with Kaneel, with a mission card (worp.js)
+//    1. Worp op Worp  together with Mistletoe, with a mission card (worp.js)
 //       the eraser    she wipes the board clean, and it flips over
 //    2. Pienter       two rounds, the silver tray, chain reactions (pienter.js)
 //  then the present is won.
@@ -36,13 +36,13 @@ const params = new URLSearchParams(location.search);
 
 const { game, chef } = setupKitchen(ID);
 
-// Kaneel in his Christmas hat (as in the photo game)
+// Mistletoe in his Christmas hat (as in the photo game)
 chef.face.querySelector(".chef__hat").innerHTML = `<g transform="translate(0 -2)">
   <path d="M 30 44 Q 38 10 74 8 Q 98 8 110 34 Q 102 30 96 32 Q 88 22 74 24 Q 56 26 52 44 Z" fill="#c23048"/>
   <path d="M 30 44 Q 38 10 74 8 Q 84 8 92 12 Q 70 14 58 30 Q 52 38 50 44 Z" fill="#d8404f" opacity="0.7"/>
   <rect x="24" y="38" width="64" height="13" rx="6.5" fill="#f6efe1"/><circle cx="108" cy="36" r="8" fill="#f6efe1"/></g>`;
 
-// ---------- Kaneel talking ----------
+// ---------- Mistletoe talking ----------
 let talking = 0;
 
 // the speech bubble keeps one height (so the board never jumps); long lines get a smaller font

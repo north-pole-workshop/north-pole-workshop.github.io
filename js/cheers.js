@@ -12,7 +12,7 @@ import { keepFamilyPhoto } from "./photos.js";
 import { remember, count } from "./journal.js";
 
 // Only these come through, whatever is sent
-const REACTIONS = ["❤️", "👏", "😂", "🎉", "😮", "🎄", "⭐"];
+const REACTIONS = ["❤️", "👏", "😂", "🎉", "😮", "🎄", "⭐", "😍"];
 
 let layer = null;
 

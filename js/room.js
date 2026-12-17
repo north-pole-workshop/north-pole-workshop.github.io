@@ -23,7 +23,7 @@ export const SPOTS = {
     label: "onder de boom",
     hide: { x: 566, y: 816, r: -3, s: 1 },
     zone: { x: 494, y: 736, w: 140, h: 92 },
-    out: { x: 455, y: 948 },
+    out: { x: 492, y: 948 },
     sparkle: { x: 44, y: -16 },
   },
   stocking: {
@@ -44,7 +44,7 @@ export const SPOTS = {
     label: "achter het gordijn",
     hide: { x: 104, y: 812, r: 0, s: 1 },
     zone: { x: 96, y: 690, w: 92, h: 130 },
-    out: { x: 170, y: 945 },
+    out: { x: 388, y: 950 }, // (the gingerbread village is on the floor by the window)
     sparkle: { x: 46, y: -60 },
   },
   table: {

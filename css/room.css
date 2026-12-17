@@ -156,7 +156,10 @@
   line-height: 1.25;
   text-align: center;
   color: var(--ink);
-  background: var(--paper);
+  background:
+    var(--grain),
+    linear-gradient(180deg, rgb(255 255 255 / 0.45), transparent 40%),
+    var(--paper);
   box-shadow: 0 8px 22px rgb(0 0 0 / 0.35);
   transform: translate(-50%, calc(-100% - 12px));
   pointer-events: none;
@@ -495,6 +498,21 @@
   84% { transform: rotate(-2deg); }
 }
 
+/* the photos come by in the frames by themselves (js/slideshow.js): the next one fades in */
+.r-slide {
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+
+.r-slide.is-on {
+  opacity: 1;
+}
+
+/* (back from a close look: the frame keeps the photo she stopped at, without a fade) */
+.r-slide.is-instant {
+  transition: none;
+}
+
 /* the envelope behind it */
 .r-secret {
   pointer-events: none;
@@ -595,7 +613,10 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   color: var(--snow);
-  background: rgb(0 0 0 / 0.35);
+  background: rgb(8 26 21 / 0.45);
+  box-shadow:
+    inset 0 0 0 1.5px rgb(255 255 255 / 0.16),
+    0 3px 10px rgb(0 0 0 / 0.2);
 }
 
 .hud-pill svg {
@@ -606,7 +627,11 @@
 
 .hud-pill.is-complete {
   color: #2a1a10;
-  background: var(--gold);
+  background: linear-gradient(180deg, var(--gold-light), var(--gold));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.45),
+    0 0 14px rgb(255 200 100 / 0.45),
+    0 3px 10px rgb(0 0 0 / 0.2);
 }
 
 .hud-pill.is-bumped {
@@ -658,26 +683,603 @@
   stroke-width: 4;
 }
 
-/* back home on the mantel */
-.r-lineup {
+/* ==========================================================================
+   The room grows with her evening (js/room-grows.js): #scene[data-level]
+   goes from 0 (just arrived) to 6 (the celebration)
+   ========================================================================== */
+
+#scene[data-level="0"] {
+  --fire: 0.74;
+  --fire-glow: 0.7;
+  --warm: 0.0;
+  --star: 0.85;
+  --drift: 0.3;
+  --bank: 1.0;
+  --frost: 0.0;
+}
+
+#scene[data-level="1"] {
+  --fire: 0.84;
+  --fire-glow: 0.8;
+  --warm: 0.2;
+  --star: 0.95;
+  --drift: 0.5;
+  --bank: 1.04;
+  --frost: 0.0;
+}
+
+#scene[data-level="2"] {
+  --fire: 0.93;
+  --fire-glow: 0.9;
+  --warm: 0.35;
+  --star: 1.05;
+  --drift: 0.7;
+  --bank: 1.08;
+  --frost: 0.25;
+}
+
+#scene[data-level="3"] {
+  --fire: 1.02;
+  --fire-glow: 1.0;
+  --warm: 0.5;
+  --star: 1.15;
+  --drift: 0.9;
+  --bank: 1.12;
+  --frost: 0.38;
+}
+
+#scene[data-level="4"] {
+  --fire: 1.1;
+  --fire-glow: 1.12;
+  --warm: 0.65;
+  --star: 1.27;
+  --drift: 1.1;
+  --bank: 1.16;
+  --frost: 0.5;
+}
+
+#scene[data-level="5"] {
+  --fire: 1.18;
+  --fire-glow: 1.24;
+  --warm: 0.8;
+  --star: 1.42;
+  --drift: 1.3;
+  --bank: 1.2;
+  --frost: 0.65;
+}
+
+#scene[data-level="6"] {
+  --fire: 1.27;
+  --fire-glow: 1.36;
+  --warm: 0.95;
+  --star: 1.6;
+  --drift: 1.55;
+  --bank: 1.26;
+  --frost: 0.82;
+}
+
+/* no growing in on a page load: only for what changes while she's here */
+#scene.is-growing-quiet :is(.r-flames, .r-fire-glow, .r-night-fireglow, .r-floor-glow, .r-warmth, .r-star-glow,
+  .r-star-rays, .r-flame--extra, .r-embers, .r-snowbank, .r-drift, .r-frost, .r-snowcaps, .r-snowman__part) {
+  transition: none !important;
+}
+
+/* ---------- the fire: warmer and brighter ---------- */
+
+.r-fire-glow,
+.r-night-fireglow {
+  transform-box: fill-box;
+  transform-origin: 50% 70%;
+  transform: scale(var(--fire-glow, 1));
+  transition: transform 1.6s ease;
+}
+
+.r-floor-glow {
+  opacity: calc(0.45 + var(--warm, 0) * 0.55);
+  transition: opacity 1.6s ease;
+}
+
+.r-warmth {
+  opacity: calc(var(--warm, 0) * 0.75);
+  transition: opacity 1.6s ease;
+}
+
+.r-flame--extra {
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+.r-flame--4 { animation-duration: 1s; animation-delay: -0.3s; }
+.r-flame--5 { animation-duration: 0.8s; animation-delay: -0.6s; }
+
+#scene:is([data-level="3"], [data-level="4"], [data-level="5"], [data-level="6"]) .r-flame--extra {
+  opacity: 1;
+}
+
+.r-embers {
+  opacity: 0;
+  transition: opacity 1.2s ease;
+}
+
+.r-embers ellipse {
+  animation: r-twinkle 1.9s ease-in-out infinite;
+}
+
+.r-embers ellipse:nth-child(2n) {
+  animation-delay: -0.8s;
+}
+
+#scene:not([data-level="0"]):not([data-level="1"]) .r-embers {
+  opacity: 1;
+}
+
+/* ---------- the star on the tree ---------- */
+
+.r-star-glow {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transform: scale(var(--star, 1));
+  transition: transform 1.6s ease;
+}
+
+.r-star-rays {
+  opacity: 0;
+  transform-box: view-box;
+  transform-origin: 480px 146px;
+  transition: opacity 1.6s ease;
+}
+
+.r-star-rays path {
+  opacity: 0.28;
+}
+
+#scene:is([data-level="5"], [data-level="6"]) .r-star-rays {
+  opacity: 1;
+  animation: star-rays 30s linear infinite;
+}
+
+@keyframes star-rays {
+  to { transform: rotate(360deg); }
+}
+
+/* ---------- the snow outside: heavier, deeper, frost on the glass ---------- */
+
+.r-snow[data-lvl] {
   display: none;
 }
 
-.is-lineup .r-lineup {
+#scene[data-level="0"] .r-snow:is([data-lvl="0"]),
+#scene[data-level="1"] .r-snow:is([data-lvl="0"], [data-lvl="1"]),
+#scene[data-level="2"] .r-snow:is([data-lvl="0"], [data-lvl="1"], [data-lvl="2"]),
+#scene[data-level="3"] .r-snow:is([data-lvl="0"], [data-lvl="1"], [data-lvl="2"], [data-lvl="3"]),
+#scene[data-level="4"] .r-snow:is([data-lvl="0"], [data-lvl="1"], [data-lvl="2"], [data-lvl="3"], [data-lvl="4"]),
+#scene[data-level="5"] .r-snow:is([data-lvl="0"], [data-lvl="1"], [data-lvl="2"], [data-lvl="3"], [data-lvl="4"], [data-lvl="5"]),
+#scene[data-level="6"] .r-snow:is([data-lvl="0"], [data-lvl="1"], [data-lvl="2"], [data-lvl="3"], [data-lvl="4"], [data-lvl="5"], [data-lvl="6"]) {
   display: inline;
 }
 
-.r-lineup__cookie {
+/* the snowman outside: a bit more of him with every step of the evening */
+.r-snowman__part {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transform: scale(0.2);
+  transition: opacity 0.5s ease, transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+#scene[data-level="2"] .r-snowman__part:is([data-lvl="2"]),
+#scene[data-level="3"] .r-snowman__part:is([data-lvl="2"], [data-lvl="3"]),
+#scene[data-level="4"] .r-snowman__part:is([data-lvl="2"], [data-lvl="3"], [data-lvl="4"]),
+#scene[data-level="5"] .r-snowman__part:is([data-lvl="2"], [data-lvl="3"], [data-lvl="4"], [data-lvl="5"]),
+#scene[data-level="6"] .r-snowman__part:is([data-lvl="2"], [data-lvl="3"], [data-lvl="4"], [data-lvl="5"], [data-lvl="6"]) {
+  opacity: 1;
+  transform: none;
+}
+
+/* the heaviest snow comes down at a slant */
+#scene:is([data-level="5"], [data-level="6"]) .r-snow {
+  animation-name: r-snow-wind;
+}
+
+@keyframes r-snow-wind {
+  from { transform: translate(-30px, 0); }
+  to { transform: translate(40px, 330px); }
+}
+
+.r-snowbank,
+.r-drift {
+  transform-box: view-box;
+  transform-origin: 180px 470px;
+  transition: transform 2s ease;
+}
+
+.r-snowbank {
+  transform: scaleY(var(--bank, 1));
+}
+
+.r-drift {
+  transform: scaleY(var(--drift, 0.3));
+}
+
+.r-frost {
+  opacity: var(--frost, 0);
+  transition: opacity 2s ease;
+}
+
+.r-snowcaps {
+  opacity: 0;
+  transition: opacity 1.6s ease;
+}
+
+#scene:not([data-level="0"]):not([data-level="1"]) .r-snowcaps {
+  opacity: 1;
+}
+
+/* ---------- an ornament on the tree for every present she finds ---------- */
+
+.r-gift-ornament {
+  display: none;
+}
+
+.r-gift-ornament.is-hung {
+  display: inline;
+}
+
+.r-gift-ornament.is-new .r-ornament__swing {
+  animation: ornament-hang 1.2s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+@keyframes ornament-hang {
+  0% { transform: scale(0.1); opacity: 0; }
+  35% { transform: scale(1.25) rotate(14deg); opacity: 1; }
+  60% { transform: rotate(-10deg); }
+  80% { transform: rotate(5deg); }
+}
+
+/* the little light that flies from a present she finds to the tree */
+.r-tree-spark {
+  pointer-events: none;
+  transition: transform 1.1s ease-in-out;
+}
+
+.r-tree-spark__y {
+  transition: transform 1.1s cubic-bezier(0.3, -0.7, 0.6, 1);
+}
+
+/* ---------- a Christmas card on the mantel for every game she played ---------- */
+
+.r-card {
+  display: none;
+}
+
+.r-card.is-up {
+  display: inline;
+}
+
+.r-card__pop {
   transform-box: fill-box;
   transform-origin: 50% 100%;
 }
 
-.is-lineup-new .r-lineup__cookie {
-  animation: lineup-hop 600ms cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--i) * 120ms) both;
+.r-card.is-new .r-card__pop {
+  animation: card-pop 800ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-@keyframes lineup-hop {
-  from { transform: translateY(-120px) scale(0.4); opacity: 0; }
+@keyframes card-pop {
+  from { transform: translateY(-40px) scale(0.3); opacity: 0; }
+}
+
+/* ---------- mistletoe (maretak) after the reveal, and the cat's hat ---------- */
+
+.r-maretak {
+  display: none;
+}
+
+#scene.has-maretak .r-maretak {
+  display: inline;
+}
+
+.r-maretak__drop {
+  transform-box: view-box;
+  transform-origin: 1414px 0;
+  animation: maretak-sway 6s ease-in-out infinite;
+}
+
+@keyframes maretak-sway {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
+}
+
+/* (it comes down on its ribbon when it appears) */
+.r-maretak.is-new .r-maretak__drop {
+  animation: maretak-drop 1.3s cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+
+@keyframes maretak-drop {
+  from { transform: translateY(-200px); }
+  70% { transform: translateY(6px) rotate(3deg); }
+}
+
+.r-maretak__tag {
+  font-family: var(--font-hand);
+  font-size: 10px;
+  font-weight: 700;
+  fill: #9b2639;
+}
+
+#scene:not(.has-maretak) .r-pool--maretak {
+  display: none;
+}
+
+.r-cat__hat {
+  display: none;
+}
+
+#scene.has-cat-hat .r-cat__hat {
+  display: inline;
+}
+
+.r-cat__hat {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.r-cat__hat.is-new {
+  animation: hat-pop 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes hat-pop {
+  from { transform: translateY(-30px) scale(0.3); opacity: 0; }
+}
+
+/* ==========================================================================
+   The gingerbread village (js/village.js)
+   ========================================================================== */
+
+.village {
+  outline: none;
+}
+
+.village.is-quiet * {
+  transition: none !important;
+}
+
+/* each piece pops in when the builders finish it */
+.v-s {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transform: scale(0.55);
+  transition: opacity 0.35s ease, transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.has-1 > .v-s1,
+.has-2 > .v-s2,
+.has-3 > .v-s3,
+.has-4 > .v-s4,
+.has-5 > .v-s5 {
+  opacity: 1;
+  transform: none;
+}
+
+/* the icing plan is under the walls once they're up */
+.has-2 .v-plan {
+  opacity: 0;
+}
+
+.v-scaffold {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.v-building.is-active:not(.has-4) .v-scaffold {
+  opacity: 1;
+}
+
+.v-window {
+  transition: fill 0.8s ease;
+}
+
+.has-5 .v-window {
+  fill: #ffd36b;
+}
+
+.v-puff circle,
+.v-poof circle {
+  fill: #fff;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.v-building.is-puffing .v-puff circle,
+.v-builder.is-arriving .v-poof circle {
+  animation: v-puff 0.75s ease-out;
+}
+
+@keyframes v-puff {
+  from { opacity: 0.95; transform: scale(0.4); }
+  to { opacity: 0; transform: scale(1.8) translateY(-4px); }
+}
+
+/* lights, smoke, a turning windmill and a swinging bell, once a building is finished */
+.v-smoke circle {
+  fill: #fff;
+  opacity: 0;
+  animation: v-smoke 3.2s ease-out infinite;
+}
+
+.v-smoke circle:nth-child(2) { animation-delay: -1.07s; }
+.v-smoke circle:nth-child(3) { animation-delay: -2.14s; }
+
+@keyframes v-smoke {
+  0% { opacity: 0.8; transform: translate(0, 0) scale(0.6); }
+  100% { opacity: 0; transform: translate(6px, -22px) scale(1.6); }
+}
+
+.v-scent {
+  animation: v-scent 3s ease-in-out infinite;
+}
+
+@keyframes v-scent {
+  0%, 100% { opacity: 0; transform: translateY(4px); }
+  50% { opacity: 0.7; transform: translateY(-2px); }
+}
+
+.v-sails {
+  transform-box: view-box;
+  transform-origin: 268px 860px;
+}
+
+.has-5 .v-sails {
+  animation: v-sails 7s linear infinite;
+}
+
+@keyframes v-sails {
+  to { transform: rotate(360deg); }
+}
+
+.v-bell {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: v-bell 2.4s ease-in-out infinite;
+}
+
+@keyframes v-bell {
+  0%, 100% { transform: rotate(-16deg); }
+  50% { transform: rotate(16deg); }
+}
+
+.v-twinkle {
+  fill: #ffe7a3;
+  animation: r-twinkle 1.8s ease-in-out var(--delay, 0s) infinite;
+}
+
+.v-lamp {
+  transition: fill 0.8s ease;
+}
+
+.has-5 .v-lamp {
+  fill: #ffe066;
+}
+
+.v-sign,
+.v-pile {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+
+.v-sign.is-on,
+.v-pile.is-on {
+  opacity: 1;
+}
+
+.v-sign__text {
+  font-family: var(--font-hand);
+  font-size: 9px;
+  font-weight: 700;
+  fill: #6b3a1a;
+}
+
+/* the builders: hammering, carrying sweets, up on top, and dancing when it's done */
+.v-builder {
+  opacity: 0;
+  transition: transform 1.8s ease-in-out, opacity 0.4s ease;
+}
+
+.v-builder.is-here {
+  opacity: 1;
+}
+
+.v-hammer,
+.v-plank {
+  display: none;
+}
+
+.v-builder:is([data-role="hammer"], [data-role="hammer-right"], [data-role="top"]) .v-hammer {
+  display: inline;
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  animation: v-hammer 0.42s ease-in-out infinite alternate;
+}
+
+@keyframes v-hammer {
+  from { transform: rotate(-38deg); }
+  to { transform: rotate(22deg); }
+}
+
+.v-move {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.v-builder[data-role="hammer-right"] .v-move {
+  transform: scaleX(-1);
+}
+
+.v-pose {
+  animation: v-bob 0.5s ease-in-out infinite alternate;
+}
+
+.v-builder:nth-child(2n) .v-pose {
+  animation-delay: -0.25s;
+}
+
+@keyframes v-bob {
+  to { transform: translateY(-1.6px); }
+}
+
+.v-builder[data-role="carry"] .v-move {
+  animation: v-carry 5s ease-in-out var(--delay, 0s) infinite;
+}
+
+.v-builder[data-role="carry"] .v-plank {
+  display: inline;
+  animation: v-plank 5s linear var(--delay, 0s) infinite;
+}
+
+@keyframes v-carry {
+  0% { transform: translate(0, 0) scaleX(1); }
+  44% { transform: translate(var(--dx, 0), var(--dy, 0)) scaleX(1); }
+  50% { transform: translate(var(--dx, 0), var(--dy, 0)) scaleX(-1); }
+  94% { transform: translate(0, 0) scaleX(-1); }
+  100% { transform: translate(0, 0) scaleX(1); }
+}
+
+@keyframes v-plank {
+  0%, 46% { opacity: 1; }
+  47%, 98% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+.village.is-complete .v-pose {
+  animation: v-hop 0.55s ease-in-out infinite alternate;
+}
+
+.village.is-complete .v-builder:nth-child(2n) .v-pose {
+  animation-delay: -0.28s;
+}
+
+@keyframes v-hop {
+  to { transform: translateY(-6px); }
+}
+
+.v-builder.is-arriving .v-pose {
+  animation: v-arrive 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes v-arrive {
+  from { transform: scale(0.1); opacity: 0; }
+}
+
+/* the lit windows in the dark (drawn over the night) */
+.v-night__glow {
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.v-night__glow.is-on {
+  opacity: 1;
 }
 
 /* ==========================================================================
@@ -695,6 +1297,49 @@
   opacity: 1;
   visibility: visible;
   transition: opacity 1.2s ease, visibility 0s;
+}
+
+/* ...but a little light stays around the things she can still tap (the pools in
+   #r-night-mask, and a warm glow around the main ones): the certificate once it
+   hangs on the wall, her book once she has it */
+#scene:not(.is-certified) :is(.r-pool--certificate, .r-halo--certificate),
+#scene:not(.has-book) :is(.r-pool--book, .r-halo--book) {
+  display: none;
+}
+
+/* her book, not opened yet: its glow breathes */
+#scene.has-new-book .r-halo--book {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: halo-breathe 2.6s ease-in-out infinite;
+}
+
+@keyframes halo-breathe {
+  0%, 100% { opacity: 0.75; transform: scale(0.94); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+
+/* looking closely at something (the camera is close): the darkness lifts, so a
+   photo, her certificate or the letter is easy to see; it comes back after */
+.r-night__dark {
+  transition: opacity 650ms ease;
+}
+
+.r-halo {
+  transition: opacity 650ms ease;
+}
+
+.is-focused .r-night__dark {
+  opacity: 0.2;
+}
+
+.is-focused .r-halo {
+  opacity: 0;
+}
+
+/* and the snow inside steps back a little while she looks */
+.is-focused .indoor-snow:not(.is-fading) {
+  opacity: 0.35;
 }
 
 .r-lamp__glow {
@@ -733,16 +1378,18 @@
   animation: r-twinkle 0.6s ease-in-out calc(var(--k) * -0.15s) infinite;
 }
 
-/* the fire roars when poked */
+/* the fire roars when poked (and grows with the evening: --fire, "The room grows" below) */
 .r-flames {
   transform-box: fill-box;
   transform-origin: 50% 100%;
-  transition: transform 400ms ease;
+  transform: scale(var(--fire, 1));
+  transition: transform 1.6s ease;
 }
 
 .r-fireplace.is-roaring .r-flames,
 .is-roaring-night .r-night .r-flames {
-  transform: scale(1.35, 1.5);
+  transform: scale(calc(var(--fire, 1) * 1.35), calc(var(--fire, 1) * 1.5));
+  transition-duration: 400ms;
 }
 
 .r-spark {
@@ -1046,15 +1693,59 @@
   width: max-content;
   max-width: calc(100vw - 32px);
   margin: 0;
-  padding: 18px 30px 20px;
+  padding: 18px 34px 20px;
   border-radius: 18px;
   text-align: center;
   color: var(--ink);
-  background: var(--paper);
-  box-shadow: 0 0 0 4px var(--gold), 0 24px 60px rgb(0 0 0 / 0.5);
+  /* a card of warm paper with a gold rim and a stitched edge, on a red
+     satin ribbon whose swallowtail ends stick out either side */
+  background:
+    var(--grain),
+    radial-gradient(circle at 50% 0%, rgb(255 255 255 / 0.75), transparent 65%),
+    radial-gradient(140% 100% at 50% 50%, transparent 62%, rgb(170 110 40 / 0.12)),
+    var(--paper);
+  box-shadow:
+    0 0 0 3px var(--gold),
+    0 0 0 4.5px rgb(120 70 10 / 0.35),
+    0 0 60px rgb(255 200 110 / 0.35),
+    0 24px 60px rgb(0 0 0 / 0.5);
+  outline: 1.5px dashed rgb(185 127 31 / 0.45);
+  outline-offset: -9px;
   transform: translateX(-50%);
   pointer-events: none;
   animation: banner-in 900ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.finale-banner::before,
+.finale-banner::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 16px);
+  width: 58px;
+  height: 46px;
+  background:
+    linear-gradient(180deg, var(--gold) 0 3px, transparent 3px calc(100% - 3px), var(--gold) calc(100% - 3px)),
+    linear-gradient(180deg, rgb(255 255 255 / 0.18), transparent 50%, rgb(0 0 0 / 0.15)),
+    var(--cranberry);
+  filter: drop-shadow(0 6px 8px rgb(0 0 0 / 0.3));
+}
+
+.finale-banner::before {
+  right: calc(100% + 5px);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 32% 50%);
+  transform-origin: 100% 50%;
+  animation: banner-tail 900ms var(--ease-out) 250ms both;
+}
+
+.finale-banner::after {
+  left: calc(100% + 5px);
+  clip-path: polygon(0 0, 100% 0, 68% 50%, 100% 100%, 0 100%);
+  transform-origin: 0 50%;
+  animation: banner-tail 900ms var(--ease-out) 250ms both;
+}
+
+@keyframes banner-tail {
+  from { transform: scaleX(0); }
 }
 
 .finale-banner[hidden] {
@@ -1070,7 +1761,8 @@
 .finale-banner__line {
   margin: 0;
   font-size: clamp(1.1rem, 4vw, 1.4rem);
-  font-weight: 700;
+  font-weight: 800;
+  color: #3a1a12;
 }
 
 .finale-banner__name {
@@ -1079,7 +1771,8 @@
   font-size: clamp(2.6rem, 11vw, 4rem);
   font-weight: 700;
   line-height: 1;
-  color: var(--cranberry-dark);
+  color: var(--cranberry);
+  text-shadow: 0 2px 0 rgb(126 26 43 / 0.25);
 }
 
 @keyframes banner-in {
@@ -1122,7 +1815,10 @@
   line-height: 1.25;
   text-align: center;
   color: var(--ink);
-  background: var(--paper);
+  background:
+    var(--grain),
+    linear-gradient(180deg, rgb(255 255 255 / 0.45), transparent 40%),
+    var(--paper);
   box-shadow: 0 10px 24px rgb(0 0 0 / 0.35);
   transform: translateX(-50%);
   pointer-events: none;
@@ -1152,6 +1848,8 @@
 /* ==========================================================================
    The big question and the reveal (js/question.js)
    Stages (data-stage): intro, guess, waiting, opening, revealed
+   Her first present (js/first-gift.js, data-mode="first"): gift-wait,
+   gift-open, pause, pause-over (and the same unwrapping in between)
    ========================================================================== */
 
 .question {
@@ -1220,13 +1918,53 @@
   overflow: visible;
 }
 
-.question[data-stage="waiting"] .question__present {
+.question:is([data-stage="waiting"], [data-stage="gift-wait"]) .question__present {
   cursor: pointer;
 }
 
-.question[data-stage="revealed"] .question__present {
+.question:is([data-stage="revealed"], [data-stage="gift-open"]) .question__present {
   width: min(52vw, 230px, 28vh);
   width: min(52vw, 230px, 28dvh);
+}
+
+/* her first present is a bit smaller than the big one at the end */
+.question[data-mode="first"]:not([data-stage="gift-open"]) .question__present {
+  width: min(70vw, 300px, 38vh);
+  width: min(70vw, 300px, 38dvh);
+}
+
+/* the pause: Mistletoe with his sign instead of the present */
+.question:is([data-stage="pause"], [data-stage="pause-over"]) .question__present {
+  display: none;
+}
+
+.pause-cat {
+  display: none;
+}
+
+.question:is([data-stage="pause"], [data-stage="pause-over"]) .pause-cat {
+  display: block;
+  width: min(56vw, 230px, 30vh);
+  width: min(56vw, 230px, 30dvh);
+  animation: pause-cat-in 700ms cubic-bezier(0.34, 1.5, 0.64, 1) both;
+}
+
+.pause-cat svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  transform-origin: 50% 100%;
+  animation: pause-cat-sway 3.2s ease-in-out 0.8s infinite;
+}
+
+@keyframes pause-cat-in {
+  from { opacity: 0; transform: translateY(40px) scale(0.8); }
+}
+
+@keyframes pause-cat-sway {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg) translateY(-3px); }
 }
 
 .question__panel {
@@ -1246,12 +1984,16 @@
 .question[data-stage="paper"] [data-for="paper"],
 .question[data-stage="lid"] [data-for="lid"],
 .question[data-stage="gifts"] [data-for="gifts"],
-.question[data-stage="revealed"] [data-for="revealed"] {
+.question[data-stage="revealed"] [data-for="revealed"],
+.question[data-stage="gift-wait"] [data-for="gift-wait"],
+.question[data-stage="gift-open"] [data-for="gift-open"],
+.question[data-stage="pause"] [data-for="pause"],
+.question[data-stage="pause-over"] [data-for="pause-over"] {
   display: block;
   animation: question-step-in 500ms ease both;
 }
 
-.question.is-dropping [data-for="intro"] {
+.question.is-dropping :is([data-for="intro"], [data-for="gift-wait"]) {
   animation-delay: 700ms;
 }
 
@@ -1260,10 +2002,27 @@
 }
 
 .question__kicker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   margin: 0;
   font-size: 1.05rem;
   font-weight: 700;
   color: var(--gold);
+  text-shadow: 0 0 14px rgb(255 190 90 / 0.35);
+}
+
+/* a little gold star either side */
+.question__kicker::before,
+.question__kicker::after {
+  content: "";
+  flex: none;
+  width: 10px;
+  height: 10px;
+  background: currentColor;
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+  opacity: 0.85;
 }
 
 .question__heading {
@@ -1423,6 +2182,87 @@
   from { opacity: 0; transform: scale(0.4) rotate(-8deg); }
 }
 
+/* her first present, from earlier in the evening, at the end of the list */
+.real-list li.is-earlier {
+  font-size: clamp(1.4rem, 5.6vw, 1.7rem);
+  box-shadow: 0 0 0 3px rgb(226 167 58 / 0.55), 0 8px 20px rgb(0 0 0 / 0.35);
+}
+
+.real-list__earlier {
+  background: var(--gold);
+  color: var(--ink);
+}
+
+/* ---------- her first present (js/first-gift.js) ---------- */
+
+.gift-tease {
+  font-family: var(--font-hand);
+  font-size: clamp(1.6rem, 6.4vw, 2rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--snow);
+}
+
+.gift-name {
+  font-size: clamp(1.9rem, 8vw, 2.6rem);
+  color: #fff3c4;
+  animation: unwrap-name 700ms cubic-bezier(0.34, 1.5, 0.64, 1) 200ms both;
+}
+
+.gift-from {
+  margin: -0.4rem 0 1rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+/* the pause: hearts she sends home */
+.pause__label {
+  margin: 0 0 0.5rem;
+  font-weight: 700;
+  color: var(--gold);
+}
+
+.pause__reacts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 7px;
+  margin: 0 0 1.1rem;
+}
+
+.pause__reacts button {
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  font-size: 1.45rem;
+  line-height: 1;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.08));
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.2), 0 4px 10px rgb(0 0 0 / 0.2);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms ease;
+}
+
+.pause__reacts button:active {
+  transform: scale(0.9);
+}
+
+.pause__reacts button.is-sent {
+  animation: pause-sent 500ms cubic-bezier(0.34, 1.6, 0.64, 1);
+}
+
+@keyframes pause-sent {
+  40% { transform: scale(1.25); background: rgb(226 167 58 / 0.4); }
+}
+
+.pause__wait {
+  font-weight: 700;
+}
+
 .question__score {
   margin: 0 0 0.7rem;
   font-size: 1.15rem;
@@ -1497,11 +2337,11 @@
   transform-origin: 50% 100%;
 }
 
-.question:is([data-stage="intro"], [data-stage="guess"], [data-stage="waiting"]) .mystery__body {
+.question:is([data-stage="intro"], [data-stage="guess"], [data-stage="waiting"], [data-stage="gift-wait"]) .mystery__body {
   animation: mystery-wobble 3s ease-in-out 1.2s infinite;
 }
 
-.question.is-dropping[data-stage="intro"] .mystery__body {
+.question.is-dropping:is([data-stage="intro"], [data-stage="gift-wait"]) .mystery__body {
   animation: mystery-drop 950ms cubic-bezier(0.34, 1.3, 0.64, 1) both, mystery-wobble 3s ease-in-out 1.6s infinite;
 }
 
@@ -1530,7 +2370,7 @@
 }
 
 /* waiting for the family: a warm glow, and a wiggle if she taps it */
-.question[data-stage="waiting"] .question__present svg {
+.question:is([data-stage="waiting"], [data-stage="gift-wait"]) .question__present svg {
   animation: mystery-glow 1.8s ease-in-out infinite alternate;
 }
 
@@ -1539,7 +2379,7 @@
   to { filter: drop-shadow(0 0 26px rgb(255 214 120 / 0.65)); }
 }
 
-.question[data-stage="waiting"] .question__present.is-nudged .mystery__body {
+.question:is([data-stage="waiting"], [data-stage="gift-wait"]) .question__present.is-nudged .mystery__body {
   animation: mystery-nudge 420ms ease-in-out;
 }
 
@@ -1896,9 +2736,25 @@
   }
 
   .question__present,
-  .question[data-stage="revealed"] .question__present {
+  .question:is([data-stage="revealed"], [data-stage="gift-open"]) .question__present,
+  .question[data-mode="first"]:not([data-stage="gift-open"]) .question__present {
     width: min(38vw, 64vh);
     width: min(38vw, 64dvh);
+  }
+
+  .question:is([data-stage="pause"], [data-stage="pause-over"]) .pause-cat {
+    width: min(30vw, 56vh);
+    width: min(30vw, 56dvh);
+  }
+
+  .pause__reacts {
+    margin-bottom: 0.7rem;
+  }
+
+  .pause__reacts button {
+    width: 44px;
+    height: 44px;
+    font-size: 1.35rem;
   }
 
   .question__heading {
@@ -2101,7 +2957,7 @@
   opacity: 0;
 }
 
-/* Kaneel points at a present: it sparkles (or hops) for a while */
+/* Mistletoe points at a present: it sparkles (or hops) for a while */
 .room-gift.is-hinted[data-state="hidden"] .g-sparkle {
   animation: g-sparkle-hint 1.2s ease-in-out infinite;
 }
@@ -2128,7 +2984,7 @@
   opacity: 0;
 }
 
-/* while the camera is close, the greeting steps aside (Kaneel talks up there) */
+/* while the camera is close, the greeting steps aside (Mistletoe talks up there) */
 .room-hud h1 {
   transition: opacity 300ms ease;
 }
@@ -2204,7 +3060,7 @@
 }
 
 /* ==========================================================================
-   Kaneel the cat, talking at the top of the screen (js/companion.js)
+   Mistletoe the cat, talking at the top of the screen (js/companion.js)
    ========================================================================== */
 
 .companion {
@@ -2280,7 +3136,10 @@
   font-weight: 700;
   line-height: 1.3;
   color: var(--ink);
-  background: var(--paper);
+  background:
+    var(--grain),
+    linear-gradient(180deg, rgb(255 255 255 / 0.45), transparent 40%),
+    var(--paper);
   box-shadow: 0 10px 24px rgb(0 0 0 / 0.38);
   pointer-events: auto;
   cursor: pointer;
@@ -2295,7 +3154,7 @@
   from { opacity: 0.3; transform: translateX(-8px) scale(0.96); }
 }
 
-/* the little tail, pointing at Kaneel */
+/* the little tail, pointing at Mistletoe */
 .companion__bubble::before {
   content: "";
   position: absolute;
@@ -2319,7 +3178,7 @@
   display: block;
 }
 
-/* laptops and tablets: Kaneel a bit bigger */
+/* laptops and tablets: Mistletoe a bit bigger */
 @media (min-width: 900px) and (min-height: 600px) {
   .companion {
     width: min(520px, calc(100vw - 20px));
@@ -2443,6 +3302,11 @@
   font-weight: 800;
   color: var(--cranberry);
   animation: q-wobble 1.8s ease-in-out infinite;
+}
+
+/* a present she knows is real: an exclamation mark, in holly green */
+.hint-card.is-real .hint-card__q {
+  color: var(--holly);
 }
 
 @keyframes q-wobble {
@@ -2760,7 +3624,7 @@
 }
 
 /* ==========================================================================
-   Kaneel's notebook (under his chin), which becomes Mare's Christmas book on
+   Mistletoe's notebook (under his chin), which becomes Mare's Christmas book on
    the armrest at the end (js/storybook.js, boek/)
    ========================================================================== */
 
@@ -2861,7 +3725,8 @@
 @media (prefers-reduced-motion: reduce) {
   .r-storybook.is-new .r-storybook__glow,
   .r-storybook.is-new .r-storybook__ribbon,
-  .hud-pill--book.is-new::after {
+  .hud-pill--book.is-new::after,
+  #scene.has-new-book .r-halo--book {
     animation: none;
   }
 

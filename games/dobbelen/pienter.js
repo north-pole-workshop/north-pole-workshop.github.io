@@ -3,7 +3,7 @@
 //
 //  Her turn: throw the six dice, pick one, use it in its colour's area.
 //  Every die lower than the one she picked slides onto the silver tray. She
-//  throws what's left and picks again, three times in all. Then Kaneel takes
+//  throws what's left and picks again, three times in all. Then Mistletoe takes
 //  his turn (he always grabs the highest die), and she may use one die from
 //  his silver tray. Two rounds, then the points are added up.
 //  Bonus boxes fire straight away, and can set each other off.
@@ -76,7 +76,7 @@ export async function playPienter(ctx) {
   ctx.state.sheet = sheet;
   ctx.state.dice = values;
 
-  document.getElementById("bak").dataset.cat = "3"; // Kaneel's spot holds three dice in this round
+  document.getElementById("bak").dataset.cat = "3"; // Mistletoe's spot holds three dice in this round
   tray.build(P.DICE.map((d, n) => ({ id: d, kind: "pip", color: d, label: `De ${NAME[d]} dobbelsteen` })));
   tray.rest();
   document.getElementById("bak").classList.remove("is-swapping");
@@ -352,8 +352,8 @@ export async function playPienter(ctx) {
     return platter;
   }
 
-  // ---------- Kaneel's turn ----------
-  async function kaneelTurn(herPlatter) {
+  // ---------- Mistletoe's turn ----------
+  async function catTurn(herPlatter) {
     if (herPlatter.length) {
       const d = herPlatter.reduce((m, e) => (values[e] > values[m] ? e : m), herPlatter[0]);
       tray.moveTo(d, "cat", 0);
@@ -419,7 +419,7 @@ export async function playPienter(ctx) {
     face.querySelector("#p-round").textContent = ROUNDS > 1 ? `ronde ${round} van ${ROUNDS}` : "één ronde";
     liveEvent("dice-round", { n: round, total: ROUNDS });
     const herPlatter = await herTurn(round);
-    const catPlatter = await kaneelTurn(herPlatter);
+    const catPlatter = await catTurn(herPlatter);
     await passivePick(catPlatter);
   }
 

@@ -6,7 +6,7 @@
 //  shows its card again.
 // ==========================================================================
 
-import { starsOf } from "./progress.js";
+import { starsOf, knownReal, firstGift } from "./progress.js";
 import { liveEvent } from "./live.js";
 import { sfx } from "./audio.js";
 
@@ -90,8 +90,16 @@ export function setupHints({ room, wishlist, companion, scrollToSceneX, onReplay
       </div>
       <span class="hint-card__timer" aria-hidden="true"></span>`;
     card.querySelector(".hint-card__wish-text").textContent = present.wish || present.title;
-    const teaser = [present.hint?.heading, present.hint?.message].filter(Boolean).join("\n");
+    // once she knows it's real (her first present, or after the reveal), the question mark becomes an exclamation mark
+    const real = knownReal(present.id);
+    const teaser = real
+      ? firstGift()?.present?.id === present.id ? "Echt! Dit was je eerste cadeau." : "Echt! Dit krijg je."
+      : [present.hint?.heading, present.hint?.message].filter(Boolean).join("\n");
     card.querySelector(".hint-card__teaser").textContent = teaser;
+    if (real) {
+      card.classList.add("is-real");
+      card.querySelector(".hint-card__q").textContent = "!";
+    }
     card.querySelector(".hint-card__stars").textContent = stars ? `${present.title}: ${"★".repeat(stars)}${"☆".repeat(3 - stars)}` : "";
     const chip = card.querySelector(".hint-card__chip");
     if (chip) chip.textContent = stars && stars < 3 ? "Ga voor drie sterren" : "Nog een keer spelen";

@@ -5,7 +5,7 @@
 //  shows it too). A throw is one class and a few CSS variables per die: the
 //  cube tumbles and the die flies in and bounces, all in CSS. Dice can lie
 //  in the felt, in her three "choice" slots, on the silver tray (round 2) or
-//  on Kaneel's spot.
+//  on Mistletoe's spot.
 //
 //    const tray = new Tray(document.getElementById("bak"), { onTap: (id) => ... });
 //    tray.build([{ id: "c0", kind: "color" }, { id: "n0", kind: "number" }, ...]);
@@ -161,7 +161,7 @@ export class Tray {
       return { x: f.x - f.w / 2 + cw * (col + 0.5) + jitter.x * Math.max(0, cw - size) * 0.45, y: f.y - f.h / 2 + rh * (row + 0.5) + jitter.y * Math.max(0, rh - size) * 0.45 };
     }
     const box = this.centre(place.at === "platter" ? this.platter : this.cat);
-    // smaller dice side by side: the silver tray holds six (two rows of three), Kaneel's spot a row
+    // smaller dice side by side: the silver tray holds six (two rows of three), Mistletoe's spot a row
     const k = place.n % 6;
     const step = size * 0.74;
     if (place.at === "platter") {
@@ -173,7 +173,7 @@ export class Tray {
     return { x: box.x + (many ? (k % 3) - 1 : (k % 2) - 0.5) * step * (many ? 1 : 1.12), y: box.y - size * 0.08 };
   }
 
-  /** Dice on the silver tray and Kaneel's spot are drawn a bit smaller. */
+  /** Dice on the silver tray and Mistletoe's spot are drawn a bit smaller. */
   scaleFor(place) {
     return place.at === "platter" || place.at === "cat" ? 0.7 : 1;
   }
@@ -207,7 +207,7 @@ export class Tray {
 
   /**
    * Throw some dice: they fly into the felt (from her hand at the bottom, or
-   * from Kaneel's side), tumble and land on `values` ({ id: value }).
+   * from Mistletoe's side), tumble and land on `values` ({ id: value }).
    * `cells`: where in the felt each lands (felt slot numbers), by id.
    */
   throw(ids, values, { by = "her", cells = null } = {}) {

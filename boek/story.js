@@ -66,6 +66,13 @@ export function buildStory({ progress = {}, journal = {}, prints = [], familyPho
     first: runawayEntries[0]?.t ?? null,
     done: first("runaways-done")?.t ?? null,
   };
+  // the village they built with the cookies she caught (js/village.js)
+  const villageEntries = all("village");
+  const village = {
+    total: villageEntries.at(-1)?.of ?? 5,
+    built: first("village-done") ? (villageEntries.at(-1)?.of ?? 5) : (villageEntries.at(-1)?.built ?? 0),
+    done: first("village-done")?.t ?? null,
+  };
 
   // ---------- the games, in the order she won them ----------
   // what she made that evening: once the book is given, a game played again later doesn't change it
@@ -112,9 +119,38 @@ export function buildStory({ progress = {}, journal = {}, prints = [], familyPho
     photos: (familyPhotos ?? []).filter((p) => p?.src).slice().sort((a, b) => (a.t ?? 0) - (b.t ?? 0)),
   };
 
+  // ---------- her first real present (after two games), and the pause after it ----------
+  const saved = progress.firstGift;
+  const early = saved?.id && saved.opened ? byId[saved.id] : null;
+  const sent = Object.entries(counts)
+    .filter(([key]) => key.startsWith("sent:"))
+    .map(([key, n]) => ({ emoji: key.slice(5), n }))
+    .sort((a, b) => b.n - a.n);
+  const pauseOver = first("pause-over");
+  const firstGift = early
+    ? {
+        id: early.id,
+        title: early.title,
+        wish: early.wish || early.title,
+        color: early.color,
+        photo: early.realPhoto ?? null,
+        message: String(early.realMessage ?? "").trim(),
+        t: first("gift1-open")?.t ?? time(saved.opened),
+        sign: first("gift1-opening")?.t ?? null,
+        gamesBefore: games.filter((g) => (g.t ?? 0) <= (first("gift1-open")?.t ?? time(saved.opened) ?? 0)).length,
+        pause: Boolean(first("pause") || saved.pauseOver),
+        pauseStart: first("pause")?.t ?? time(saved.opened),
+        pauseEnd: pauseOver?.t ?? time(saved.pauseOver),
+        pauseBy: pauseOver?.by ?? null,
+        sent,
+        sentTotal: sent.reduce((sum, s) => sum + s.n, 0),
+      }
+    : null;
+
   // ---------- the ending ----------
   const guessIds = Array.isArray(progress.guess) ? progress.guess : first("guess")?.ids ?? null;
-  const real = presents.filter((p) => p.real);
+  // what was in the big present at the end (her first present came earlier)
+  const real = presents.filter((p) => p.real && p.id !== firstGift?.id);
   const giftEntries = all("unwrap-gift");
   const unwrapped = real.map((p) => {
     const entry = giftEntries.find((e) => e.title === p.title);
@@ -145,7 +181,7 @@ export function buildStory({ progress = {}, journal = {}, prints = [], familyPho
 
   return {
     name: cfg.recipientName ?? "Mare",
-    cat: cfg.catName ?? "Kaneel",
+    cat: cfg.catName ?? "Mistletoe",
     from: cfg.fromName ?? "je Secret Santa",
     year,
     zones: { home: flight?.homeZone ?? "Europe/Amsterdam", her: cfg.flight?.timeZone ?? null },
@@ -155,10 +191,12 @@ export function buildStory({ progress = {}, journal = {}, prints = [], familyPho
     door,
     found,
     runaways,
+    village,
     games,
     presentCount: presents.length,
     prints: (prints ?? []).filter((p) => p?.src),
     family,
+    firstGift,
     ending,
     reveal: cfg.reveal ?? {},
     secret: hasLetter ? { heading: cfg.secret.heading ?? "Een geheimpje, alleen voor jou", message: cfg.secret.message ?? "", video: cfg.secret.video ?? null } : null,

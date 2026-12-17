@@ -3,7 +3,8 @@
 //
 //  Mare can't unwrap her real presents at home this Christmas, so she does
 //  it here, with her own finger, while the family watches on the laptop.
-//  After the family's sign (js/question.js), step by step:
+//  After the family's sign (js/question.js, and for her first present
+//  js/first-gift.js), step by step:
 //
 //    ribbon   pull the bow off: drag it away (or tap it twice). The ribbon
 //             and the "?" tag come off with it.
@@ -17,7 +18,9 @@
 //             room. A swipe or tap tears it open and its name appears, with
 //             "goed gegokt!" if she guessed it (and its realPhoto, if set).
 //
-//  Then question.js shows them all together ("Dit krijg je écht!").
+//  Then question.js shows them all together ("Dit krijg je écht!"). Her
+//  first present has nothing inside: once the lid is off, first-gift.js
+//  shows what it is.
 //  Keyboard: Enter or Space on the present does the next bit.
 //  Everything happens in the page itself, so the watch page shows it all.
 // ==========================================================================
@@ -61,6 +64,7 @@ export function setupUnwrap({ dialog, present, setStage, isGuessed, onDone }) {
   let nextTimer = null;
   let hintTimer = null;
   let scrapsTimer = null;
+  let done = onDone;    // what comes after (each start() may bring its own)
 
   // tips that fit her device
   $("unwrap-tip-ribbon").textContent = touch
@@ -261,7 +265,9 @@ export function setupUnwrap({ dialog, present, setStage, isGuessed, onDone }) {
     $("unwrap-heading").textContent = `${name}!`;
     pop($("unwrap-heading"));
     $("unwrap-badge").hidden = !guessed;
-    $("unwrap-sub").textContent = giftIndex < gifts.length - 1 ? "En er zit nog meer in..." : "";
+    // its line from js/config.js (realMessage), and whether there's more
+    const note = String(item.realMessage ?? "").trim();
+    $("unwrap-sub").textContent = [note, giftIndex < gifts.length - 1 ? "En er zit nog meer in..." : ""].filter(Boolean).join(" ");
     const photo = item.realPhoto ? photoFor({ src: item.realPhoto }) : null;
     const img = $("unwrap-photo");
     if (photo) {
@@ -274,13 +280,13 @@ export function setupUnwrap({ dialog, present, setStage, isGuessed, onDone }) {
     }
     liveEvent("unwrap-gift", { title: item.title, wish: item.wish || item.title, guessed, n: giftIndex + 1, of: gifts.length });
     // time to take it in, then the next one (a tap goes on straight away)
-    nextTimer = setTimeout(nextGift, Math.min(6500, 3200 + name.length * 45 + (photo ? 1800 : 0)));
+    nextTimer = setTimeout(nextGift, Math.min(note ? 9000 : 6500, 3200 + (name.length + note.length) * 45 + (photo ? 1800 : 0)));
   }
 
   function finish() {
     stage = null;
     clearTimers();
-    onDone();
+    done();
   }
 
   // ---------- her finger ----------
@@ -456,9 +462,10 @@ export function setupUnwrap({ dialog, present, setStage, isGuessed, onDone }) {
   }
 
   return {
-    /** Start unwrapping: real is the list of presents marked real: true. */
-    start(real) {
+    /** Start unwrapping: real is the list of presents inside (marked real: true); onDone: what comes after. */
+    start(real, { onDone: then = onDone } = {}) {
       reset();
+      done = then;
       buildGifts(real);
       toStage("ribbon");
       sfx("bells", 0.15);

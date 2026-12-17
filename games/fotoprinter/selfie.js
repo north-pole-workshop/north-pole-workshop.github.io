@@ -9,14 +9,14 @@
 //  The camera's picture never leaves her phone. The family's watch page
 //  only sees the selfie once it's printed (or nothing, if she says no).
 //  "Liever niet", or no camera at all: the printer prints her photo from
-//  config.photos.fotoprinter if there is one, otherwise Kaneel's own selfie.
+//  config.photos.fotoprinter if there is one, otherwise Mistletoe's own selfie.
 // ==========================================================================
 
 import { config } from "../../js/config.js";
 import { liveEvent } from "../../js/live.js";
 import { sfx, buzz } from "../../js/audio.js";
 import { photoFor, loads } from "../../js/photos.js";
-import { freeze, selfieShot, kaneelSelfie } from "./capture.js";
+import { freeze, selfieShot, catSelfie } from "./capture.js";
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -272,7 +272,7 @@ export async function playSelfie({ camera, printer, say, talk }) {
   await printer.print(picture);
   return picture;
 
-  // her own photo from the photos folder, or else Kaneel's selfie
+  // her own photo from the photos folder, or else Mistletoe's selfie
   async function fallback() {
     const own = photoFor("fotoprinter");
     if (own && (await loads(own.src))) {
@@ -281,6 +281,6 @@ export async function playSelfie({ camera, printer, say, talk }) {
     }
     say("Dan maak ik wel een selfie. Cheese!", "happy");
     const village = freeze(camera.scene, { x: 860, y: 260, w: 560, h: 840 });
-    return { src: await kaneelSelfie(village), caption: `${config.catName ?? "Kaneel"}'s selfie`, kind: "kaneel" };
+    return { src: await catSelfie(village), caption: `Selfie van ${config.catName ?? "Mistletoe"}`, kind: "cat" };
   }
 }

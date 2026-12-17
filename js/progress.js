@@ -155,7 +155,7 @@ export function markLetterRead() {
   saveProgress(progress);
 }
 
-/** Her Christmas book (boek/): when Kaneel gave it to her, or null if not yet. */
+/** Her Christmas book (boek/): when Mistletoe gave it to her, or null if not yet. */
 export function bookGiven() {
   return loadProgress().bookGiven ?? null;
 }
@@ -177,7 +177,151 @@ export function markBookOpened() {
   saveProgress(progress);
 }
 
-/** Dev mode: forget the ending (guess, reveal, celebration, secret, book), keep the games. */
+// ---------- Her first real present (config.firstGift) ----------
+//
+// After her first two games (config.firstGift.afterGames) she unwraps one of
+// the real presents: always one that goes with a game she has played. Saved as
+// progress.firstGift = { id, at, go, opened, pauseOver }: which one and when it
+// was picked, the family's sign, when she unwrapped it, when the pause ended.
+
+/** After how many games her first real present comes; 0 when there's none (they all wait for the end). */
+export function firstGiftAfter() {
+  const n = Math.floor(Number(config.firstGift?.afterGames) || 0);
+  const games = config.presents.filter((p) => p.game);
+  const real = games.filter((p) => p.real);
+  // the big present at the end needs at least one real present left in it
+  return n >= 1 && n < games.length && real.length >= 2 ? n : 0;
+}
+
+/** Whether a pause follows her first present (everyone at home opens theirs). */
+export function pauseAfterFirstGift() {
+  return config.firstGift?.pause !== false;
+}
+
+/** The games she has won, in the order she first won them. */
+function playedInOrder(progress) {
+  return config.presents
+    .filter((p) => p.game && progress.unwrapped[p.id])
+    .sort((a, b) => String(progress.unwrapped[a.id]).localeCompare(String(progress.unwrapped[b.id])));
+}
+
+/**
+ * Her first real present, or null when there isn't one (see firstGiftAfter):
+ *   { state, present, go, opened, pauseOver }
+ * state:
+ *   "coming"  not yet (present: null)
+ *   "due"     time for it: the room hands it to her (go: the family gave the sign)
+ *   "paused"  she has unwrapped it; the pause for everyone else's presents is on
+ *   "done"    unwrapped, and the pause is over: she plays on
+ */
+export function firstGift() {
+  const n = firstGiftAfter();
+  if (!n) return null;
+  const progress = loadProgress();
+  const saved = progress.firstGift;
+  const picked = saved?.id ? findPresent(saved.id) : null;
+  if (picked) {
+    const state = !saved.opened ? "due" : saved.pauseOver || !pauseAfterFirstGift() ? "done" : "paused";
+    return { state, present: picked, go: Boolean(saved.go), opened: saved.opened ?? null, pauseOver: saved.pauseOver ?? null, at: saved.at ?? null };
+  }
+  const played = playedInOrder(progress);
+  if (played.length < n) return { state: "coming", present: null };
+  // the newest real one among her first games (the room steers her so there is one);
+  // if there isn't one after all (sequential mode), the first real one she plays after that
+  const present = played.slice(0, n).filter((p) => p.real).at(-1) ?? played.slice(n).find((p) => p.real) ?? null;
+  return present ? { state: "due", present, go: false, opened: null, pauseOver: null, at: null } : { state: "coming", present: null };
+}
+
+/** Keep which present is her first, so it stays the same (after a reload, too). */
+export function pickFirstGift(id) {
+  const progress = loadProgress();
+  if (progress.firstGift?.id) return;
+  progress.firstGift = { id, at: new Date().toISOString() };
+  saveProgress(progress);
+}
+
+function updateFirstGift(changes) {
+  const progress = loadProgress();
+  if (!progress.firstGift?.id) return;
+  progress.firstGift = { ...progress.firstGift, ...changes };
+  saveProgress(progress);
+}
+
+/** The family gave the sign (or she may open it herself): a reload carries on with the unwrapping. */
+export const markFirstGiftGo = () => updateFirstGift({ go: true });
+/** She has unwrapped it (and seen what it is). */
+export const markFirstGiftOpened = () => updateFirstGift({ opened: loadProgress().firstGift?.opened ?? new Date().toISOString() });
+/** The pause is over: on with the games. */
+export const markPauseOver = () => updateFirstGift({ pauseOver: loadProgress().firstGift?.pauseOver ?? new Date().toISOString() });
+
+/** Whether she already knows this present is real (her first present, or everything after the reveal). */
+export function knownReal(id) {
+  const present = findPresent(id);
+  if (!present?.real) return false;
+  if (revealedYear()) return true;
+  const gift = firstGift();
+  return Boolean(gift?.opened && gift.present?.id === id);
+}
+
+/**
+ * Presents that wait until after her first present (shown as "Nog niet"):
+ * - while it's being handed over and during the pause: every game she hasn't played
+ * - before it: when her next game is her last one before it and none so far was
+ *   real, every present but one real one (so the first present can go with a
+ *   game she played, and the ones waiting say nothing about which are real)
+ */
+function heldBack(id, progress) {
+  if (config.sequential || !firstGiftAfter()) return false;
+  const gift = firstGift();
+  if (!gift || gift.state === "done") return false;
+  if (gift.state !== "coming") return true;
+  const played = playedInOrder(progress);
+  if (played.some((p) => p.real) || firstGiftAfter() - played.length > 1) return false;
+  return id !== steeredTo(progress)?.id;
+}
+
+/** The present left open when her next game has to be a real one: one she has already found, if she has. */
+function steeredTo(progress) {
+  const open = config.presents.filter((p) => p.game && p.real && !progress.unwrapped[p.id]);
+  return open.find((p) => progress.found[p.id]) ?? open[0] ?? null;
+}
+
+/** Dev mode: two games played (the second one real), and her first present about to come. */
+export function devToFirstGift() {
+  const n = firstGiftAfter();
+  if (!n) return;
+  const games = config.presents.filter((p) => p.game);
+  const real = games.filter((p) => p.real);
+  const rest = [...games.filter((p) => !p.real), ...real.slice(1)];
+  const played = [...rest.slice(0, n - 1), real[0]];
+  const progress = loadProgress();
+  const start = Date.now() - 60000;
+  progress.unwrapped = {};
+  progress.found = {};
+  played.forEach((p, i) => {
+    progress.unwrapped[p.id] = new Date(start + i * 1000).toISOString();
+    progress.found[p.id] = progress.unwrapped[p.id];
+  });
+  progress.introSeen = true;
+  for (const key of ["firstGift", "guess", "unwrapGo", "revealed", "finale", "secretSeen", "letterRead", "bookGiven", "bookOpened"]) delete progress[key];
+  saveProgress(progress);
+}
+
+/** Dev mode: her first present unwrapped and the pause over (straight on to the end). */
+export function devPastFirstGift() {
+  const gift = firstGift();
+  if (!gift || gift.state === "done") return;
+  const id = gift.present?.id ?? config.presents.find((p) => p.game && p.real)?.id;
+  if (!id) return;
+  const progress = loadProgress();
+  const now = new Date().toISOString();
+  progress.firstGift = { id, at: now, go: true, opened: now, pauseOver: now, ...(progress.firstGift?.id === id ? progress.firstGift : {}) };
+  progress.firstGift.opened ??= now;
+  progress.firstGift.pauseOver ??= now;
+  saveProgress(progress);
+}
+
+/** Dev mode: forget the ending (guess, reveal, celebration, secret, book), keep the games (and her first present). */
 export function resetEnding() {
   const progress = loadProgress();
   for (const key of ["guess", "unwrapGo", "revealed", "finale", "secretSeen", "letterRead", "bookGiven", "bookOpened"]) delete progress[key];
@@ -198,6 +342,8 @@ const PLAY_KEYS = [
   "secret-santa-foto",
   "secret-santa-potten",
   "secret-santa-prints",
+  "secret-santa-prints-in-frames",
+  "secret-santa-village",
   "secret-santa-family-photos",
   "secret-santa-family-seen",
   "secret-santa-flown",
@@ -222,6 +368,7 @@ export function findPresent(id) {
  *   "unwrapped"  already won
  *   "ready"      can be played now
  *   "locked"     an earlier present must be unwrapped first (sequential mode)
+ *   "later"      waits until after her first real present (see heldBack)
  *   "wrapping"   no game yet (game: null in config)
  */
 export function presentState(id) {
@@ -234,6 +381,7 @@ export function presentState(id) {
     const earlierOpen = config.presents.slice(0, index).some((p) => !isUnwrapped(p.id));
     if (earlierOpen) return "locked";
   }
+  if (heldBack(id, loadProgress())) return "later";
   return "ready";
 }
 

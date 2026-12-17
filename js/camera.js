@@ -7,6 +7,9 @@
 //    await camera.focus(element, { onRelease })   zoom in on an element
 //    camera.setChips([{ label, onClick }])          buttons under it while close
 //    camera.release()                               zoom back out
+//    await camera.whenFree()                        wait until she isn't looking
+//                                                   closely at anything (and the
+//                                                   room has zoomed back out)
 //
 //  The family's watch page mirrors all of it, since it's just the page moving.
 // ==========================================================================
@@ -21,6 +24,7 @@ const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const DURATION = 650;
 
 let current = null;          // { target, options }
+let zoomingOut = false;      // the room is still on its way back out
 let swallowClicksUntil = 0;  // the tap that zoomed out shouldn't also press what's under it
 const listeners = new Set();
 
@@ -31,6 +35,9 @@ export const camera = {
    * alignY: where it goes on the screen, top (0) to bottom (1); lower leaves room above it.
    */
   async focus(target, { measure = null, pad = 0.08, maxScale = 5, alignY = 0.5, onRelease = null, onLayout = null } = {}) {
+    // the room may still be gliding somewhere (a smooth scroll): stop it here, so the camera
+    // aims at where things are and nothing drifts away while she looks
+    room.scrollTo({ left: room.scrollLeft, top: room.scrollTop, behavior: "auto" });
     const previous = current;
     current = { target, options: { measure, pad, maxScale, alignY, onRelease, onLayout } };
     if (previous && previous.target !== target) previous.options.onRelease?.({ switching: true });
@@ -53,17 +60,40 @@ export const camera = {
     scene.style.transition = reducedMotion ? "none" : `transform ${DURATION}ms cubic-bezier(0.22, 1, 0.36, 1)`;
     scene.style.transform = "";
     document.body.classList.remove("is-focused");
+    zoomingOut = true;
     listeners.forEach((fn) => fn(false));
     options.onRelease?.({ switching: false });
     await wait(reducedMotion ? 0 : DURATION);
+    zoomingOut = false;
     if (!current) room.classList.remove("is-camera");
   },
 
   setChips,
   isFocused: () => Boolean(current),
   focusedOn: (target) => current?.target === target,
-  /** fn(focused) runs whenever the camera zooms in or out. */
-  onChange: (fn) => listeners.add(fn),
+  /** fn(focused) runs whenever the camera zooms in or out. Returns a function that stops it. */
+  onChange: (fn) => {
+    listeners.add(fn);
+    return () => listeners.delete(fn);
+  },
+  /**
+   * Resolves once the camera isn't close to anything, and the room has finished
+   * zooming back out: for things that move the room by themselves (the ending
+   * going from one surprise to the next), so they never pull the room away from
+   * under her while she's looking at a photo or reading something.
+   */
+  whenFree() {
+    if (!current && !zoomingOut) return Promise.resolve();
+    return new Promise((resolve) => {
+      const check = () => {
+        if (current || zoomingOut) return;
+        stop();
+        resolve();
+      };
+      const stop = camera.onChange(() => setTimeout(check, reducedMotion ? 0 : DURATION + 50));
+      if (!current) setTimeout(check, reducedMotion ? 0 : DURATION + 50);
+    });
+  },
 };
 
 // ---------- Where to put the camera ----------

@@ -11,7 +11,7 @@
 //  work the same in the copy she downloads (boek/keep.js inlines this file):
 //    data-flap        lifts (or opens) when tapped: class is-open
 //    data-flip        a card that turns over: class is-flipped
-//    data-say="a|b"   Kaneel says these lines, one per tap, in a bubble
+//    data-say="a|b"   Mistletoe says these lines, one per tap, in a bubble
 //    data-find="id"   a hidden gingerbread man: found once tapped
 //    data-zoom        a photo that comes up big
 //    data-goto="7"    leafs through to page 7 (the contents page)
@@ -432,7 +432,7 @@ export function createViewer(book, {
     el.classList.add("is-wiggling");
   }
 
-  // a speech bubble from Kaneel, on the page itself (so it turns with it)
+  // a speech bubble from Mistletoe, on the page itself (so it turns with it)
   function bubble(el, text) {
     const page = el.closest(".pg");
     if (!page) return;

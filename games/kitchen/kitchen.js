@@ -20,7 +20,7 @@ import { sfx } from "../../js/audio.js";
 export { sfx, buzz } from "../../js/audio.js";
 
 /** The chef's name (the cat from the living room). */
-export const chefName = config.catName ?? "Kaneel";
+export const chefName = config.catName ?? "Mistletoe";
 
 export const NS = "http://www.w3.org/2000/svg";
 

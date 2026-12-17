@@ -1,5 +1,5 @@
 // ==========================================================================
-//  Kerst in een pot: a present in a jar, made from Kaneel's cookbook.
+//  Kerst in een pot: a present in a jar, made from Mistletoe's cookbook.
 //
 //    the cookbook  book.js    she opens it and picks a recipe
 //    1. pantry.js  De voorraadkast: the right storage jars off the shelf

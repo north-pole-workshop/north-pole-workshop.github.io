@@ -25,7 +25,7 @@ export function setupFinale({ scene, scrollToSceneX, roomLife, runawayTotal, com
   const wallPicture = $("certificate-picture");
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const allUnwrapped = () => config.presents.every((p) => isUnwrapped(p.id));
-  const catName = config.catName ?? "Kaneel";
+  const catName = config.catName ?? "Mistletoe";
   let canvas = null; // the certificate, drawn once per visit (and again after the celebration)
 
   if (finaleYear()) {
@@ -59,7 +59,9 @@ export function setupFinale({ scene, scrollToSceneX, roomLife, runawayTotal, com
     banner.classList.remove("is-leaving");
 
     // the certificate appears on the wall, and the camera goes to have a look
+    // (once she isn't looking closely at something else: a photo she tapped meanwhile, say)
     await painting;
+    await camera.whenFree();
     scrollToSceneX(1518, true);
     await wait(reducedMotion ? 0 : 600);
     scene.classList.add("is-certified", "is-certifying");

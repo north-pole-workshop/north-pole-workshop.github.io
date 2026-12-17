@@ -7,7 +7,7 @@
 //  then her photo wall, and the present is won.
 //
 //  The first time it's the short version: a quicker pairing (fewer devices
-//  nearby, a three-colour code) and two photos, the robin and Kaneel. "Nog
+//  nearby, a three-colour code) and two photos, the robin and Mistletoe. "Nog
 //  een keer spelen" plays the full version: four colours, and the sleigh in
 //  front of the moon as a third photo (game.full, see js/game-kit.js).
 //
@@ -18,7 +18,7 @@
 // ==========================================================================
 
 import { config } from "../../js/config.js";
-import { setupKitchen } from "../kitchen/kitchen.js";
+import { setupKitchen, chefName } from "../kitchen/kitchen.js";
 import { showRibbon } from "../../js/game-kit.js";
 import { starsOf, saveStars } from "../../js/progress.js";
 import { liveEvent } from "../../js/live.js";
@@ -42,16 +42,16 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const { game, chef } = setupKitchen(ID);
 
-// Kaneel wears his Christmas hat here, not his chef's hat
+// Mistletoe wears his Christmas hat here, not his chef's hat
 chef.face.querySelector(".chef__hat").innerHTML = `<g transform="translate(0 -2)">
   <path d="M 30 44 Q 38 10 74 8 Q 98 8 110 34 Q 102 30 96 32 Q 88 22 74 24 Q 56 26 52 44 Z" fill="#c23048"/>
   <path d="M 30 44 Q 38 10 74 8 Q 84 8 92 12 Q 70 14 58 30 Q 52 38 50 44 Z" fill="#d8404f" opacity="0.7"/>
   <rect x="24" y="38" width="64" height="13" rx="6.5" fill="#f6efe1"/><circle cx="108" cy="36" r="8" fill="#f6efe1"/></g>`;
 
-// ---------- Kaneel talking ----------
+// ---------- Mistletoe talking ----------
 let talking = 0;
 
-/** Say one line now (stops whatever Kaneel was in the middle of). */
+/** Say one line now (stops whatever Mistletoe was in the middle of). */
 function say(text, mood = "neutral") {
   talking += 1;
   chef.say(text, mood);
@@ -238,7 +238,7 @@ function finish(state, prints) {
 async function standInPhotos() {
   const shots = [
     { id: "roodborstje", caption: "Het roodborstje", view: { x: 800, y: 330, w: 210, h: 315 } },
-    { id: "kaneel", caption: "Kaneel!", view: { x: 300, y: 450, w: 300, h: 450 } },
+    { id: "cat", caption: `${chefName}!`, view: { x: 300, y: 450, w: 300, h: 450 } },
     { id: "slee", caption: "De slee voor de maan", view: { x: 1540, y: 40, w: 320, h: 480 } },
   ];
   return Promise.all(shots.map(async (s) => ({ id: s.id, caption: s.caption, stars: 2, src: await develop(freeze($("scene"), s.view)) })));

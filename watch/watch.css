@@ -7,6 +7,17 @@
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
+  /* the living room in Rozenburg: fairy lights along the top, green
+     wallpaper with little gold stars, warm light around her screen and
+     darker corners */
+  background:
+    url("../assets/scenes/lights.svg") 0 -4px / auto 40px repeat-x,
+    radial-gradient(ellipse 50% 60% at 33% 55%, rgb(255 186 110 / 0.14), transparent 70%),
+    radial-gradient(ellipse 100% 90% at 45% 50%, transparent 55%, rgb(3 10 8 / 0.6) 100%),
+    radial-gradient(circle at 25% 25%, rgb(246 210 122 / 0.1) 1.4px, transparent 2px) 0 0 / 44px 44px,
+    radial-gradient(circle at 75% 75%, rgb(246 210 122 / 0.06) 1.4px, transparent 2px) 0 0 / 44px 44px,
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.022) 0 1px, transparent 1px 22px),
+    linear-gradient(180deg, #17402f, #0c251d);
 }
 
 /* ---------- Header ---------- */
@@ -15,13 +26,15 @@
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 16px 24px;
+  padding: 30px 24px 16px;
 }
 
 .watch-head h1 {
   flex: 1;
   font-size: clamp(1.3rem, 2.2vw, 1.9rem);
   font-weight: 800;
+  color: var(--ivory);
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.35), 0 0 22px rgb(255 205 120 / 0.25);
 }
 
 /* "Bij Mare op Bonaire is het nu 14:32" */
@@ -47,7 +60,8 @@
   font-size: 0.95rem;
   font-weight: 700;
   white-space: nowrap;
-  background: rgb(255 255 255 / 0.08);
+  background: rgb(8 26 21 / 0.5);
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.14), 0 4px 12px rgb(0 0 0 / 0.2);
 }
 
 .status__dot {
@@ -89,16 +103,64 @@
   min-height: 0;
 }
 
+/* warm light on the wall behind her screen, as if the fire is just there */
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 4% 10%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 196 120 / 0.16), rgb(255 160 90 / 0.05) 60%, transparent);
+  pointer-events: none;
+}
+
 /* ---------- The phone frame ---------- */
 
+/* a real phone: a dark body with a polished edge that catches the light,
+   buttons on its sides, and a long soft shadow on the wall */
 .device {
+  position: relative;
   padding: 12px;
   border-radius: 42px;
-  background: #050f0c;
+  background:
+    linear-gradient(150deg, rgb(255 255 255 / 0.14), transparent 22%, transparent 78%, rgb(255 255 255 / 0.08)),
+    #070f0d;
   box-shadow:
-    0 0 0 2px rgb(255 255 255 / 0.07),
-    0 30px 80px rgb(0 0 0 / 0.55);
+    inset 0 0 0 1.5px rgb(255 255 255 / 0.16),
+    inset 0 0 0 4px #0b1513,
+    inset 0 0 0 5px rgb(255 255 255 / 0.05),
+    0 0 0 1px rgb(0 0 0 / 0.55),
+    0 4px 10px rgb(0 0 0 / 0.35),
+    0 34px 90px rgb(0 0 0 / 0.55);
   transition: border-radius 200ms ease;
+}
+
+.device::before,
+.device::after {
+  content: "";
+  position: absolute;
+  width: 4px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #26332f, #0b1513);
+  pointer-events: none;
+}
+
+/* the volume buttons on the left, the side button on the right */
+.device::before {
+  left: -3px;
+  top: 18%;
+  height: 52px;
+  box-shadow: 0 66px 0 #172320;
+}
+
+.device::after {
+  right: -3px;
+  top: 24%;
+  height: 84px;
+}
+
+.device.is-wide::before,
+.device.is-wide::after {
+  display: none;
 }
 
 .device__screen {
@@ -348,7 +410,11 @@
   gap: 10px;
   padding: 24px;
   text-align: center;
-  background: var(--night);
+  background:
+    radial-gradient(circle at 50% 42%, rgb(255 205 130 / 0.16), transparent 42%),
+    radial-gradient(circle at 20% 30%, rgb(255 255 255 / 0.14) 1.1px, transparent 1.7px) 0 0 / 70px 70px,
+    radial-gradient(circle at 70% 70%, rgb(255 255 255 / 0.1) 1px, transparent 1.6px) 0 0 / 110px 110px,
+    linear-gradient(180deg, #143a2d, var(--night) 60%, var(--night-deep));
 }
 
 .screen-message[hidden] {
@@ -360,6 +426,7 @@
   margin-bottom: 12px;
   animation: wiggle 4.5s ease-in-out infinite;
   transform-origin: 50% 100%;
+  filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.35)) drop-shadow(0 0 24px rgb(255 200 120 / 0.25));
 }
 
 .screen-message__title {
@@ -399,7 +466,8 @@
   font-size: clamp(2.4rem, 3.6vw, 3.4rem);
   font-weight: 700;
   line-height: 1;
-  color: var(--kraft);
+  color: var(--candle);
+  text-shadow: 0 0 24px rgb(255 190 100 / 0.3);
   text-wrap: balance;
 }
 
@@ -431,6 +499,20 @@
   font-weight: 600;
 }
 
+/* the panel's sections sit on soft glass cards with a gold-lit top edge */
+.tally,
+.cheer,
+.story {
+  padding: 14px 16px;
+  border-radius: var(--r-md);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.075), rgb(255 255 255 / 0.03));
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    inset 0 1px 0 rgb(246 210 122 / 0.14),
+    0 10px 26px rgb(0 0 0 / 0.22);
+}
+
 .story {
   display: flex;
   flex-direction: column;
@@ -438,11 +520,27 @@
   flex: 1;
 }
 
-.story h2 {
+.story h2,
+.cheer h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin-bottom: 10px;
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-light);
+}
+
+/* a little gold star before each heading */
+.story h2::before,
+.cheer h2::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
 }
 
 .feed {
@@ -485,8 +583,13 @@
 }
 
 .feed li.is-big {
-  color: var(--gold);
+  color: var(--gold-light);
   font-weight: 700;
+}
+
+.feed li.is-big time::after {
+  content: " ★";
+  color: var(--gold);
 }
 
 .feed li.is-new {
@@ -512,13 +615,6 @@
 
 /* ---------- Cheer her on ---------- */
 
-.cheer h2 {
-  margin-bottom: 8px;
-  font-size: 1.15rem;
-  font-weight: 700;
-  color: var(--muted);
-}
-
 .cheer__reactions {
   display: flex;
   gap: 6px;
@@ -531,13 +627,21 @@
   border-radius: 14px;
   font-size: 1.6rem;
   line-height: 1;
-  background: rgb(255 255 255 / 0.1);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.06));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 4px 10px rgb(0 0 0 / 0.2);
   cursor: pointer;
-  transition: transform 100ms ease;
+  transition: transform var(--dur-fast) var(--ease-spring), box-shadow var(--dur-fast) ease;
 }
 
 .cheer__reactions button:active {
-  transform: scale(0.9);
+  transform: scale(0.88);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cheer__reactions button:hover {
+    transform: translateY(-2px) scale(1.06);
+    box-shadow: inset 0 0 0 1.5px rgb(246 210 122 / 0.5), 0 8px 16px rgb(0 0 0 / 0.25);
+  }
 }
 
 .cheer__phrases {
@@ -553,8 +657,21 @@
   border-radius: 999px;
   font: 700 0.9rem/1.2 var(--font-display);
   color: var(--ink);
-  background: var(--paper);
+  background: linear-gradient(180deg, #fffaf0, var(--paper));
+  box-shadow: inset 0 -2px 0 rgb(150 100 50 / 0.15), 0 3px 8px rgb(0 0 0 / 0.22);
   cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) ease;
+}
+
+.cheer__phrases button:active {
+  transform: translateY(1px) scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cheer__phrases button:hover {
+    transform: translateY(-1px);
+    box-shadow: inset 0 -2px 0 rgb(150 100 50 / 0.15), 0 6px 12px rgb(0 0 0 / 0.26);
+  }
 }
 
 .cheer__form {
@@ -571,7 +688,13 @@
   border-radius: 999px;
   font: 600 1rem var(--font-display);
   color: var(--ink);
-  background: #fff;
+  background: #fffdf8;
+  box-shadow: inset 0 2px 3px rgb(46 30 18 / 0.18);
+}
+
+.cheer__form input:focus {
+  outline: 3px solid var(--gold);
+  outline-offset: 1px;
 }
 
 .cheer__hint {
@@ -677,9 +800,15 @@
   border-radius: 18px;
   text-align: center;
   background:
-    radial-gradient(circle at 50% 0%, rgb(255 225 150 / 0.22), transparent 70%),
-    rgb(255 255 255 / 0.06);
-  box-shadow: 0 0 0 3px var(--gold), 0 12px 30px rgb(0 0 0 / 0.35);
+    radial-gradient(circle at 50% 0%, rgb(255 225 150 / 0.24), transparent 70%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.04));
+  box-shadow:
+    0 0 0 3px var(--gold),
+    0 0 0 5px rgb(120 70 10 / 0.35),
+    0 0 40px rgb(255 200 110 / 0.2),
+    0 12px 30px rgb(0 0 0 / 0.35);
+  outline: 1.5px dashed rgb(246 210 122 / 0.35);
+  outline-offset: -8px;
   animation: unveil-in 600ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
@@ -732,6 +861,22 @@
   color: var(--muted);
 }
 
+/* the pause after her first present: green, your turn */
+.unveil--pause {
+  background:
+    radial-gradient(circle at 50% 0%, rgb(120 220 160 / 0.2), transparent 70%),
+    rgb(255 255 255 / 0.06);
+  box-shadow: 0 0 0 3px var(--holly), 0 12px 30px rgb(0 0 0 / 0.35);
+}
+
+.unveil--pause .unveil__label {
+  color: #9be0b4;
+}
+
+.unveil--pause .unveil__guess {
+  font-size: 1.3rem;
+}
+
 /* ==========================================================================
    The connection: which route, and the code for when it doesn't work by itself
    ========================================================================== */
@@ -765,8 +910,11 @@
 .code-box {
   padding: 12px 14px;
   border-radius: 16px;
-  background: rgb(255 255 255 / 0.06);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.075), rgb(255 255 255 / 0.03));
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    inset 0 1px 0 rgb(246 210 122 / 0.14),
+    0 10px 26px rgb(0 0 0 / 0.22);
 }
 
 .code-box[hidden] {
@@ -791,7 +939,8 @@
   font-weight: 900;
   letter-spacing: 0.08em;
   line-height: 1.1;
-  color: var(--snow);
+  color: var(--ivory);
+  text-shadow: 0 0 18px rgb(255 205 120 / 0.3);
   font-variant-numeric: tabular-nums;
 }
 
@@ -834,8 +983,10 @@ body[data-state="live"] .code-box__details {
 
 .ready {
   border-radius: 16px;
-  background: rgb(255 255 255 / 0.06);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.075), rgb(255 255 255 / 0.03));
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    0 10px 26px rgb(0 0 0 / 0.22);
 }
 
 .ready[hidden] {
@@ -1010,8 +1161,13 @@ body[data-state="live"] .code-box__details {
   border: 0;
   border-radius: 24px;
   color: var(--snow);
-  background: #12342b;
-  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 30px 80px rgb(0 0 0 / 0.6);
+  background:
+    radial-gradient(circle at 50% 0%, rgb(255 210 140 / 0.1), transparent 60%),
+    linear-gradient(180deg, #17402f, #102e24);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    inset 0 1px 0 rgb(246 210 122 / 0.18),
+    0 30px 80px rgb(0 0 0 / 0.6);
   overflow: auto;
 }
 

@@ -3,6 +3,35 @@
    (The chef, stage, meter and buttons come from ../kitchen/kitchen.css.)
    ========================================================================== */
 
+/* ---------- The room: Mistletoe's kitchen ----------
+   Green hand-painted Dutch tiles, a garland on the beam, red cupboards
+   along the bottom, and on wide screens a snowy window and a shelf of
+   baking things either side of the board. */
+
+.bakken-page::before {
+  background:
+    url("../../assets/scenes/garland.svg") 0 calc(var(--beam) - 12px) / auto 100px repeat-x,
+    var(--beam-art),
+    url("../../assets/scenes/kitchen-counter.svg") 50% 100% / auto var(--floor) repeat-x,
+    linear-gradient(180deg, transparent, rgb(0 0 0 / 0.3)) 0 calc(100% - var(--floor) + 2px) / 100% 30px no-repeat,
+    url("../../assets/scenes/kitchen-tiles.svg") 50% var(--beam) / 240px 120px,
+    #0e271e;
+}
+
+@media (min-width: 1280px) and (min-height: 640px) {
+  .bakken-page::before {
+    background:
+      url("../../assets/scenes/garland.svg") 0 calc(var(--beam) - 12px) / auto 100px repeat-x,
+      var(--beam-art),
+      url("../../assets/scenes/kitchen-window.svg") max(12px, calc(50% - 510px)) calc(var(--beam) + 70px) / 300px auto no-repeat,
+      url("../../assets/scenes/kitchen-shelf.svg") min(calc(100% - 12px), calc(50% + 510px)) calc(var(--beam) + 120px) / 300px auto no-repeat,
+      url("../../assets/scenes/kitchen-counter.svg") 50% 100% / auto var(--floor) repeat-x,
+      linear-gradient(180deg, transparent, rgb(0 0 0 / 0.3)) 0 calc(100% - var(--floor) + 2px) / 100% 30px no-repeat,
+      url("../../assets/scenes/kitchen-tiles.svg") 50% var(--beam) / 240px 120px,
+      #0e271e;
+  }
+}
+
 /* Steps with buttons under the stage leave room for them */
 .kitchen-page[data-scene="roll"] { --chrome: 300px; }
 

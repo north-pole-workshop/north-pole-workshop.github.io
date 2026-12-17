@@ -4,7 +4,7 @@
 //  the pages. All SVG, drawn in the same style as the living room.
 // ==========================================================================
 
-import { escapeText, escapeAttr } from "./kaneel.js";
+import { escapeText, escapeAttr } from "./mistletoe.js";
 
 const INK = "#3b2a1f";
 
@@ -148,7 +148,7 @@ export function coverPlate() {
       <path d="M -62 -54 L 0 -112 L 62 -54 Z" fill="#59324a"/>
       <path d="M -66 -52 L 0 -116 L 66 -52 L 58 -48 L 0 -104 L -58 -48 Z" fill="#f4f8fb"/>
       <rect x="-54" y="-56" width="108" height="64" fill="url(#bk-bricks)"/>
-      <!-- the window: the tree inside, and Kaneel on the sill -->
+      <!-- the window: the tree inside, and Mistletoe on the sill -->
       <rect x="-42" y="-44" width="40" height="34" rx="2" fill="#ffd98a"/>
       <circle cx="-22" cy="-27" r="26" fill="url(#bk-glow)"/>
       <path d="M -32 -14 L -22 -40 L -12 -14 Z" fill="#2f7a55"/><circle cx="-22" cy="-40" r="2" fill="#f2c14e"/>
@@ -324,36 +324,37 @@ export function roomSketch(found = [], { catchCookies = [] } = {}) {
       <path d="M 346 196 V 150 Q 346 136 360 136 Q 374 136 374 150 V 196" fill="#e8c27a"/>
       <path d="M 340 196 V 166 Q 340 160 348 160 M 380 196 V 166 Q 380 160 372 160"/>
     </g>
-    <!-- Kaneel, asleep on the armchair, of course -->
+    <!-- Mistletoe, asleep on the armchair, of course -->
     <g transform="translate(360 166)"><ellipse rx="13" ry="7" fill="#7c828c"/><circle cx="-9" cy="-4" r="6" fill="#7c828c"/><path d="M -13 -8 l -1 -6 l 4 4 M -6 -9 l 2 -6 l 1 5" fill="#7c828c" stroke="#7c828c" stroke-width="2"/></g>
     ${path}${marks}
   </svg>`;
 }
 
 // ==========================================================================
-//  The big present with the question mark, closed or opened
+//  The big present with the question mark, closed or opened (her first
+//  present too, in its own paper: paper, lid and ribbon colours)
 // ==========================================================================
 
-export function bigPresent({ open = false } = {}) {
+export function bigPresent({ open = false, paper = "#b8283f", lid = "#c23048", ribbon = "#e2a73a", label = "" } = {}) {
   if (!open) {
-    return `<svg class="bk-art bk-art--present" viewBox="0 0 240 230" role="img" aria-label="Het grote cadeau met een vraagteken">
+    return `<svg class="bk-art bk-art--present" viewBox="0 0 240 230" role="img" aria-label="${escapeAttr(label || "Het grote cadeau met een vraagteken")}">
       <ellipse cx="120" cy="214" rx="96" ry="10" fill="#000" opacity="0.12"/>
-      <rect x="34" y="92" width="172" height="120" rx="6" fill="#b8283f"/>
-      <rect x="26" y="70" width="188" height="34" rx="6" fill="#c23048"/>
-      <rect x="108" y="70" width="24" height="142" fill="#e2a73a"/><rect x="26" y="80" width="188" height="12" fill="#e2a73a" opacity="0"/>
-      <path d="M 120 70 Q 84 30 72 52 Q 66 70 120 70 Z M 120 70 Q 156 30 168 52 Q 174 70 120 70 Z" fill="#e2a73a" stroke="#b8862f" stroke-width="2"/>
+      <rect x="34" y="92" width="172" height="120" rx="6" fill="${paper}"/>
+      <rect x="26" y="70" width="188" height="34" rx="6" fill="${lid}"/>
+      <rect x="108" y="70" width="24" height="142" fill="${ribbon}"/>
+      <path d="M 120 70 Q 84 30 72 52 Q 66 70 120 70 Z M 120 70 Q 156 30 168 52 Q 174 70 120 70 Z" fill="${ribbon}" stroke="#b8862f" stroke-width="2"/>
       <g transform="translate(176 120) rotate(12)"><rect x="-22" y="-14" width="44" height="56" rx="6" fill="#fffaf0" stroke="#8a6a44" stroke-width="2"/>
       <text y="32" text-anchor="middle" font-family="Grandstander, sans-serif" font-weight="800" font-size="40" fill="#b8283f">?</text></g>
       <path d="M 120 70 Q 140 92 176 108" fill="none" stroke="#8a6a44" stroke-width="1.6"/>
     </svg>`;
   }
-  return `<svg class="bk-art bk-art--present" viewBox="0 0 240 230" role="img" aria-label="Het grote cadeau, open">
+  return `<svg class="bk-art bk-art--present" viewBox="0 0 240 230" role="img" aria-label="${escapeAttr(label || "Het grote cadeau, open")}">
     <ellipse cx="120" cy="214" rx="96" ry="10" fill="#000" opacity="0.12"/>
     <path d="M 40 100 L 20 60 L 70 80 Z" fill="#f2e6cf"/><path d="M 200 100 L 222 58 L 168 80 Z" fill="#efe0c4"/>
     <path d="M 60 96 Q 90 40 120 70 Q 150 30 182 96 Z" fill="#fff3f4" opacity="0.9"/>
-    <rect x="34" y="92" width="172" height="120" rx="6" fill="#b8283f"/>
-    <rect x="108" y="92" width="24" height="120" fill="#e2a73a"/>
-    <g transform="translate(24 48) rotate(-24)"><rect width="190" height="30" rx="6" fill="#c23048"/><rect x="83" width="24" height="30" fill="#e2a73a"/></g>
+    <rect x="34" y="92" width="172" height="120" rx="6" fill="${paper}"/>
+    <rect x="108" y="92" width="24" height="120" fill="${ribbon}"/>
+    <g transform="translate(24 48) rotate(-24)"><rect width="190" height="30" rx="6" fill="${lid}"/><rect x="83" width="24" height="30" fill="${ribbon}"/></g>
     ${[[70, 30, "#ffd166"], [120, 12, "#fff"], [170, 34, "#ffd166"], [196, 70, "#fff"], [46, 66, "#fff"]].map(([x, y, c]) => `<g transform="translate(${x} ${y})" color="${c}">${DOODLES.sparkle}</g>`).join("")}
   </svg>`;
 }
@@ -392,7 +393,7 @@ export function partyScene() {
 }
 
 // ==========================================================================
-//  The end: the fire, and Kaneel asleep in front of it
+//  The end: the fire, and Mistletoe asleep in front of it
 // ==========================================================================
 
 export function fireplace(catMarkup = "") {

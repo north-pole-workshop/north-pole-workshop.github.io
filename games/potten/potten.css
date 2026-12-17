@@ -6,6 +6,51 @@
 /* the weighing has buttons under the stage */
 .kitchen-page[data-scene="weigh"] { --chrome: 316px; }
 
+/* ---------- The room: Mistletoe's pantry ----------
+   Plum wallpaper with little golden sprigs, a garland of dried orange
+   slices, cinnamon and wooden stars on the beam, a counter with baskets
+   underneath, and on wide screens shelves of jars and a chalkboard. */
+
+.potten-page::before {
+  background:
+    url("../../assets/scenes/pantry-garland.svg") 0 calc(var(--beam) - 8px) / auto 100px repeat-x,
+    var(--beam-art),
+    url("../../assets/scenes/pantry-counter.svg") 50% 100% / auto var(--floor) repeat-x,
+    linear-gradient(180deg, transparent, rgb(0 0 0 / 0.3)) 0 calc(100% - var(--floor) + 2px) / 100% 30px no-repeat,
+    url("../../assets/scenes/pantry-paper.svg") 50% var(--beam) / 96px 96px,
+    #341a30;
+}
+
+@media (min-width: 1280px) and (min-height: 640px) {
+  .potten-page::before {
+    background:
+      url("../../assets/scenes/pantry-garland.svg") 0 calc(var(--beam) - 8px) / auto 100px repeat-x,
+      var(--beam-art),
+      url("../../assets/scenes/pantry-shelves.svg") max(12px, calc(50% - 510px)) calc(var(--beam) + 90px) / 300px auto no-repeat,
+      url("../../assets/scenes/pantry-chalk.svg") min(calc(100% - 22px), calc(50% + 500px)) calc(var(--beam) + 110px) / 280px auto no-repeat,
+      url("../../assets/scenes/pantry-counter.svg") 50% 100% / auto var(--floor) repeat-x,
+      linear-gradient(180deg, transparent, rgb(0 0 0 / 0.3)) 0 calc(100% - var(--floor) + 2px) / 100% 30px no-repeat,
+      url("../../assets/scenes/pantry-paper.svg") 50% var(--beam) / 96px 96px,
+      #341a30;
+  }
+}
+
+/* the garland's little lights twinkle (see .game-bar::before in style.css) */
+.potten-page .game-bar::before {
+  background: url("../../assets/scenes/pantry-garland-twinkle-a.svg") 0 calc(var(--beam) - 8px) / auto 100px repeat-x;
+}
+
+.potten-page .game-bar::after {
+  background: url("../../assets/scenes/pantry-garland-twinkle-b.svg") 0 calc(var(--beam) - 8px) / auto 100px repeat-x;
+}
+
+/* the lamp over the counter is a little warmer in here */
+.potten-page::after {
+  background:
+    radial-gradient(ellipse 55% 40% at 50% 36%, rgb(255 186 110 / 0.16), transparent 70%),
+    radial-gradient(ellipse 90% 80% at 50% 44%, transparent 50%, rgb(10 4 8 / 0.62) 100%);
+}
+
 /* "Kerst in een pot" is a long name: the bar gives it the middle and keeps it on one line */
 .game-bar {
   grid-template-columns: auto 1fr auto;
@@ -23,7 +68,7 @@ svg [hidden],
 }
 
 #done-btn:disabled {
-  opacity: 0.45;
+  opacity: 0.55;
   box-shadow: 0 4px 0 var(--cranberry-dark);
   transform: none;
   cursor: default;

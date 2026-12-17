@@ -1,8 +1,9 @@
 // ==========================================================================
 //  The living room's little extras, all without popups: the camera zooms in
 //  on the thing she taps (js/camera.js) and it comes alive right there.
-//    - the photo frames: the photos change inside the frame itself (swipe,
-//      tap, or the arrows beside it)
+//    - the photo frames: the photos come by in them by themselves
+//      (js/slideshow.js); tapped, the camera comes close and she changes them
+//      right inside the frame (swipe, tap, or the arrows beside it)
 //    - the snow globe on the windowsill: tap it to shake it
 //    - the secret: once the big reveal is done, a peek behind the big frame
 //      drops an envelope onto the couch; tapped, it opens and the letter
@@ -17,6 +18,7 @@ import { liveEvent } from "./live.js";
 import { burstFrom } from "./confetti.js";
 import { sfx, buzz } from "./audio.js";
 import { camera } from "./camera.js";
+import { setupSlideshow } from "./slideshow.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -31,7 +33,7 @@ export function setupMemories({ bubbleAt, scrollToSceneX, companion, onLetterClo
 
   const hasSecret = () => Boolean(config.secret?.message || config.secret?.video);
   const secretUnlocked = () => hasSecret() && (config.secret.afterReveal === false || Boolean(revealedYear()));
-  const told = new Set(); // things Kaneel already said this visit
+  const told = new Set(); // things Mistletoe already said this visit
 
   // ==========================================================================
   //  Photo frames: the photos change inside the frame
@@ -45,7 +47,18 @@ export function setupMemories({ bubbleAt, scrollToSceneX, companion, onLetterClo
   let photos = [];
   let index = 0;
   let showing = 0;     // which of the two <img>s is on top
-  let frameOpen = null; // { el, photoEl }
+  let frameOpen = null; // { el, photoEl, slot, photo (the one she's looking at) }
+
+  // the photos come by in both frames by themselves; her own new prints get a word from Mistletoe
+  // (he promised in the photo game that they'd go in the frames)
+  const slideshow = setupSlideshow({
+    onNewPrints: () => {
+      const r = frameBorder.getBoundingClientRect();
+      const inView = r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight;
+      if (!inView || companion.isTalking() || camera.isFocused() || document.querySelector("dialog[open]")) return;
+      companion.say("Kijk, je geprinte foto's zitten nu in de grote fotolijst!", { mood: "happy" });
+    },
+  });
 
   async function openFrame(slot) {
     const el = slot === "mantel" ? mantel : frame;
@@ -55,17 +68,21 @@ export function setupMemories({ bubbleAt, scrollToSceneX, companion, onLetterClo
     const photoEl = el.querySelector(`image[data-photo="${slot}"]`);
     const listing = albumPhotos(); // checked while the camera moves, so the tap feels instant
     liveEvent("album", {});
-    frameOpen = { el, photoEl };
+    // the frame stays on the photo it shows while she looks, and the close-up starts from that one
+    slideshow.hold(slot);
+    const inFrame = slideshow.current(slot);
+    frameOpen = { el, photoEl, slot, photo: null };
     const arrived = await camera.focus(el, {
       measure: slot === "mantel" ? el : frameBorder,
       maxScale: slot === "mantel" ? 6 : 3.6,
       pad: 0.03,
-      onRelease: closeFrame,
+      onRelease: () => closeFrame(el),
       onLayout: placeViewer,
     });
     photos = await listing;
     if (!arrived || frameOpen?.el !== el || !camera.focusedOn(el)) return;
-    index = Math.max(0, photos.findIndex((p) => p.slot === slot));
+    index = inFrame ? photos.findIndex((p) => p.src === inFrame.src) : -1;
+    if (index < 0) index = Math.max(0, photos.findIndex((p) => p.slot === slot));
     // a photo the family sent that she hasn't looked at in a frame yet: that one first
     const fresh = photos.findIndex((p) => p.family && p.t > familySeenUpTo());
     if (fresh >= 0) index = fresh;
@@ -114,6 +131,7 @@ export function setupMemories({ bubbleAt, scrollToSceneX, companion, onLetterClo
   }
 
   function setShot(photo, instant = false) {
+    if (frameOpen) frameOpen.photo = photo;
     const next = shots[instant ? showing : 1 - showing];
     const [blur, img] = next.querySelectorAll("img");
     blur.src = photo.src;
@@ -136,8 +154,10 @@ export function setupMemories({ bubbleAt, scrollToSceneX, companion, onLetterClo
     sfx("paper");
   }
 
-  function closeFrame() {
-    if (!frameOpen) return;
+  function closeFrame(el) {
+    // the frame keeps the photo she stopped at (and carries on by itself a little later)
+    slideshow.release(el === mantel ? "mantel" : "wall", frameOpen?.el === el ? frameOpen.photo : null);
+    if (!frameOpen || frameOpen.el !== el) return;
     frameOpen = null;
     viewer.classList.remove("is-open");
     setTimeout(() => {
@@ -183,11 +203,15 @@ export function setupMemories({ bubbleAt, scrollToSceneX, companion, onLetterClo
 
   const RESTING = { x: 812, y: 724, r: -9 }; // where the envelope lands, on the couch seat
 
+  let peeking = false;
   async function peekBehindFrame() {
+    if (peeking || secretSeen()) return;
+    peeking = true;
+    frame.classList.remove("is-wiggling");
+    companion.hush(); // ("Tik erop!": she just did)
     await camera.release();
     scrollToSceneX(870, true);
     await wait(reducedMotion ? 0 : 250);
-    frame.classList.remove("is-wiggling");
     frame.classList.add("is-swung");
     await wait(reducedMotion ? 0 : 350);
     // it slips out from behind the frame and drops onto the couch
@@ -301,7 +325,7 @@ export function setupMemories({ bubbleAt, scrollToSceneX, companion, onLetterClo
   function closeLetter() {
     if (!letterOpen) return;
     letterOpen = false;
-    onLetterClosed(); // the hub: now Kaneel gives her the book
+    onLetterClosed(); // the hub: now Mistletoe gives her the book
     letterVideo.pause();
     letter.classList.remove("is-open");
     setTimeout(() => {
@@ -375,11 +399,12 @@ export function setupMemories({ bubbleAt, scrollToSceneX, companion, onLetterClo
   // ==========================================================================
 
   const cat = $("cat");
-  const catName = config.catName ?? "Kaneel";
+  const catName = config.catName ?? "Mistletoe";
   const CAT_LINES = [
     `Mrrp? Ik ben ${catName}. Vrolijk kerstfeest!`,
     "Prrr... nog vijf minuutjes.",
-    "Miauw! Heb je de ontsnapte koekjes al gevangen?",
+    // mistletoe is maretak in Dutch: Mare-tak (the third time she wakes him)
+    /^mistletoe$/i.test(catName) ? "Mare... maretak... Toeval? Ik denk het niet." : "Miauw! Heb je de ontsnapte koekjes al gevangen?",
     "Heb je de speeldoos al geprobeerd?",
     "Zzz... ik droom van peperkoek.",
   ];
@@ -414,6 +439,12 @@ export function setupMemories({ bubbleAt, scrollToSceneX, companion, onLetterClo
   const actions = {
     "photo-frame": () => {
       if (camera.focusedOn(frame)) return; // taps on the photo itself are handled by the viewer
+      // it wiggles because something is behind it (after the celebration): the tap tips it
+      // straight away, no detour past the photos first
+      if (frame.classList.contains("is-wiggling") && secretUnlocked() && !secretSeen()) {
+        peekBehindFrame();
+        return;
+      }
       if (frame.classList.contains("is-swung")) {
         // still crooked from the peek: let it swing back first, then come close
         frame.classList.remove("is-swung");

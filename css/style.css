@@ -38,10 +38,43 @@
   --font-display: "Grandstander", "Trebuchet MS", system-ui, sans-serif;
   --font-hand: "Caveat", "Segoe Print", "Bradley Hand", cursive;
 
+  /* More of the palette: candlelight, gold leaf and warm paper */
+  --pine-deep: #0f2e22;
+  --ivory: #fbf5e9;
+  --gold-light: #f6d27a;
+  --gold-deep: #b97f1f;
+  --ember: #ff9b3d;
+  --candle: #ffd99a;
+  --wood: #6b4128;
+  --wood-dark: #3d2416;
+
   /* Sizing */
   --tap: 48px;                 /* minimum touch target */
   --gutter: 16px;
   --page-max: 920px;
+
+  /* Corners */
+  --r-sm: 10px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --r-pill: 999px;
+
+  /* Depth. Shadows are a warm, dark brown rather than black, as if
+     everything is lit by the fire. */
+  --shadow-soft: 0 1px 2px rgb(24 10 4 / 0.18), 0 6px 14px rgb(24 10 4 / 0.2);
+  --shadow-lift: 0 2px 4px rgb(24 10 4 / 0.2), 0 12px 28px rgb(24 10 4 / 0.32);
+  --shadow-float: 0 6px 14px rgb(12 5 2 / 0.28), 0 28px 64px rgb(12 5 2 / 0.46);
+
+  /* A faint paper grain for cards, notes and speech bubbles */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .22 0 0 0 0 .12 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
+
+  /* Motion: things settle softly, and a few happy things overshoot a little */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.55, 0, 0.8, 0.35);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-fast: 140ms;
+  --dur-med: 260ms;
+  --dur-slow: 520ms;
 
   color-scheme: dark;
 }
@@ -68,13 +101,16 @@ body {
   line-height: 1.45;
   color: var(--snow);
   background-color: var(--night);
-  /* Three layers of scattered snow dots over a soft night gradient */
+  /* Three layers of scattered snow dots, moonlight from above and a warm
+     glow from below, over a soft night gradient */
   background-image:
     radial-gradient(circle at 20% 30%, rgb(255 255 255 / 0.16) 1.2px, transparent 1.8px),
     radial-gradient(circle at 75% 65%, rgb(255 255 255 / 0.1) 1px, transparent 1.6px),
     radial-gradient(circle at 45% 85%, rgb(255 255 255 / 0.08) 1.6px, transparent 2.2px),
+    radial-gradient(90% 55% at 50% -8%, rgb(170 220 200 / 0.12), transparent 70%),
+    radial-gradient(120% 60% at 50% 112%, rgb(255 168 90 / 0.13), transparent 62%),
     linear-gradient(180deg, #123429 0%, var(--night) 45%, var(--night-deep) 100%);
-  background-size: 90px 90px, 130px 130px, 170px 170px, 100% 100%;
+  background-size: 90px 90px, 130px 130px, 170px 170px, 100% 100%, 100% 100%, 100% 100%;
   background-attachment: scroll;
   -webkit-tap-highlight-color: transparent;
   /* Keep content clear of notches and the iPhone home bar */
@@ -120,6 +156,8 @@ canvas {
 
 /* ---------- Buttons ---------- */
 
+/* A glossy candy button: a light from above, a darker lip below that it
+   presses into. Colour it with --btn-bg and --btn-edge. */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -128,33 +166,87 @@ canvas {
   min-height: var(--tap);
   padding: 0.75rem 1.5rem;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--r-pill);
   font: 700 1.125rem/1 var(--font-display);
   color: #fff;
-  background: var(--cranberry);
-  box-shadow: 0 4px 0 var(--cranberry-dark);
+  text-shadow: 0 1px 0 rgb(60 6 16 / 0.35);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0) 52%, rgb(0 0 0 / 0.06)),
+    var(--btn-bg, var(--cranberry));
+  box-shadow:
+    inset 0 1.5px 0 rgb(255 255 255 / 0.3),
+    inset 0 -2px 0 rgb(0 0 0 / 0.1),
+    0 4px 0 var(--btn-edge, var(--cranberry-dark)),
+    0 7px 16px rgb(30 6 10 / 0.32);
   text-decoration: none;
   cursor: pointer;
   touch-action: manipulation;   /* no double-tap zoom delay */
   user-select: none;
   -webkit-user-select: none;
-  transition: transform 80ms ease, box-shadow 80ms ease;
+  transition:
+    transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out),
+    filter var(--dur-fast) ease;
 }
 
 .btn:active {
   transform: translateY(3px);
-  box-shadow: 0 1px 0 var(--cranberry-dark);
+  box-shadow:
+    inset 0 1.5px 0 rgb(255 255 255 / 0.22),
+    inset 0 -1px 0 rgb(0 0 0 / 0.1),
+    0 1px 0 var(--btn-edge, var(--cranberry-dark)),
+    0 2px 6px rgb(30 6 10 / 0.3);
+  transition-duration: 60ms;
+}
+
+/* with a mouse: a little lift under the pointer */
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:active):not(:disabled) {
+    filter: brightness(1.08) saturate(1.05);
+    transform: translateY(-1px);
+  }
+}
+
+.btn:disabled {
+  cursor: default;
+  filter: saturate(0.45) brightness(0.88);
 }
 
 .btn--quiet {
-  background: transparent;
   color: var(--snow);
-  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.3);
+  text-shadow: none;
+  background: rgb(8 26 21 / 0.38);
+  box-shadow:
+    inset 0 0 0 1.5px rgb(255 255 255 / 0.28),
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 4px 12px rgb(0 0 0 / 0.18);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
 }
 
 .btn--quiet:active {
   transform: translateY(1px);
-  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.5);
+  box-shadow:
+    inset 0 0 0 1.5px rgb(255 255 255 / 0.5),
+    0 2px 6px rgb(0 0 0 / 0.18);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn--quiet:hover:not(:active):not(:disabled) {
+    filter: none;
+    background-color: rgb(255 255 255 / 0.12);
+    box-shadow:
+      inset 0 0 0 1.5px rgb(246 210 122 / 0.6),
+      0 6px 16px rgb(0 0 0 / 0.22);
+  }
+}
+
+/* gold, for the one big thing to press */
+.btn--gold {
+  --btn-bg: linear-gradient(180deg, var(--gold-light), var(--gold));
+  --btn-edge: var(--gold-deep);
+  color: #3a2504;
+  text-shadow: 0 1px 0 rgb(255 240 200 / 0.6);
 }
 
 .btn--small {
@@ -214,6 +306,23 @@ canvas {
   grid-template-columns: repeat(auto-fit, minmax(min(140px, 40vw), 1fr));
   gap: clamp(28px, 4vw, 44px) clamp(16px, 3vw, 32px);
   align-items: start;
+}
+
+/* 404.html: an empty present, lid off */
+.lost-gift {
+  width: 120px;
+  height: auto;
+  margin: 0 auto 18px;
+  filter: drop-shadow(0 12px 18px rgb(0 0 0 / 0.35));
+  transform-origin: 50% 100%;
+  animation: lost-wobble 3.6s ease-in-out infinite;
+}
+
+@keyframes lost-wobble {
+  0%, 70%, 100% { transform: rotate(0); }
+  78% { transform: rotate(-5deg); }
+  86% { transform: rotate(4deg); }
+  93% { transform: rotate(-2deg); }
 }
 
 .hub-foot {
@@ -494,36 +603,48 @@ dialog {
 }
 
 dialog::backdrop {
-  background: rgb(4 14 11 / 0.72);
+  background:
+    radial-gradient(ellipse at 50% 45%, rgb(20 40 32 / 0.55), rgb(3 10 8 / 0.86));
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
 }
 
+/* Writing paper: faint lines, a margin, a soft grain and slightly warm edges */
 .note {
   position: relative;
   padding: 2rem 1.75rem 1.5rem;
   color: var(--ink);
   background:
+    var(--grain),
+    radial-gradient(130% 90% at 50% 40%, transparent 60%, rgb(150 100 50 / 0.12)),
+    linear-gradient(90deg, transparent 1.1rem, rgb(184 40 63 / 0.22) 1.1rem calc(1.1rem + 1.5px), transparent calc(1.1rem + 1.5px)),
     repeating-linear-gradient(180deg, transparent 0 2.1rem, rgb(46 30 18 / 0.08) 2.1rem calc(2.1rem + 1px)),
     var(--paper);
   border-radius: 6px;
-  box-shadow: 0 24px 60px rgb(0 0 0 / 0.45);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.6) inset,
+    0 2px 4px rgb(24 10 4 / 0.2),
+    0 24px 60px rgb(10 4 2 / 0.5);
   transform: rotate(-1deg);
   text-align: left;
 }
 
 .note::before {
-  /* a strip of ribbon across the top of the note */
+  /* a strip of red washi tape holding the note */
   content: "";
   position: absolute;
-  top: -10px;
+  top: -12px;
   left: 50%;
-  width: 92px;
-  height: 22px;
-  margin-left: -46px;
-  background: var(--cranberry);
-  border-radius: 3px;
-  transform: rotate(2deg);
+  width: 104px;
+  height: 26px;
+  margin-left: -52px;
+  background:
+    repeating-linear-gradient(135deg, rgb(255 255 255 / 0.16) 0 6px, transparent 6px 12px),
+    linear-gradient(180deg, rgb(255 255 255 / 0.14), transparent),
+    rgb(184 40 63 / 0.9);
+  clip-path: polygon(0 8%, 4% 0, 8% 10%, 12% 0, 88% 0, 92% 10%, 96% 0, 100% 8%, 100% 92%, 96% 100%, 92% 90%, 88% 100%, 12% 100%, 8% 90%, 4% 100%, 0 92%);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.15);
+  transform: rotate(2.5deg);
 }
 
 .note__from {
@@ -553,7 +674,7 @@ dialog::backdrop {
 }
 
 dialog[open] {
-  animation: dialog-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: dialog-in var(--dur-med) var(--ease-out);
 }
 
 @keyframes dialog-in {
@@ -589,6 +710,7 @@ dialog[open] {
   from { opacity: 0; }
 }
 
+/* a satin ribbon: gold edges, a stitched seam and a sheen that runs along it */
 .ribbon__band {
   position: fixed;
   left: 0;
@@ -596,20 +718,78 @@ dialog[open] {
   top: 50%;
   height: 78px;
   margin-top: -39px;
+  overflow: hidden;
   background:
     linear-gradient(180deg, transparent 0 7px, var(--gold) 7px 12px, transparent 12px calc(100% - 12px), var(--gold) calc(100% - 12px) calc(100% - 7px), transparent calc(100% - 7px)),
+    linear-gradient(180deg, rgb(255 255 255 / 0.14), transparent 45%, rgb(0 0 0 / 0.16)),
     var(--cranberry);
-  box-shadow: 0 8px 20px rgb(0 0 0 / 0.3);
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.3), 0 2px 0 rgb(0 0 0 / 0.15);
   transform-origin: 0 50%;
-  animation: ribbon-band 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: ribbon-band 620ms var(--ease-out) both;
+}
+
+/* a row of stitches along each edge */
+.ribbon__band::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(255 240 220 / 0.45) 0 7px, transparent 7px) 0 16px / 13px 1.5px repeat-x,
+    linear-gradient(90deg, rgb(255 240 220 / 0.45) 0 7px, transparent 7px) 0 60.5px / 13px 1.5px repeat-x;
+}
+
+.ribbon__band::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.28) 45%, rgb(255 255 255 / 0.4) 50%, rgb(255 255 255 / 0.28) 55%, transparent);
+  transform: translateX(-120%);
+  animation: ribbon-sheen 2.8s var(--ease-out) 700ms both;
 }
 
 @keyframes ribbon-band {
   from { transform: scaleX(0); }
 }
 
+@keyframes ribbon-sheen {
+  to { transform: translateX(320%); }
+}
+
+/* rays of light behind the tag, turning slowly */
+.ribbon::after {
+  content: "";
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 0;
+  width: 640px;
+  height: 640px;
+  margin: -320px 0 0 -320px;
+  pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, rgb(255 222 140 / 0.3) 0 7deg, transparent 7deg 20deg);
+  -webkit-mask: radial-gradient(circle, #000 12%, transparent 66%);
+  mask: radial-gradient(circle, #000 12%, transparent 66%);
+  animation: ribbon-rays-in 900ms var(--ease-out) 250ms both, ribbon-rays 40s linear infinite;
+}
+
+@keyframes ribbon-rays-in {
+  from { opacity: 0; scale: 0.4; }
+}
+
+@keyframes ribbon-rays {
+  to { rotate: 360deg; }
+}
+
+.ribbon.is-leaving::after {
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+/* the gift tag: warm paper, a gold rim and a stitched edge */
 .ribbon__card {
   position: relative;
+  z-index: 1;
   width: min(100%, 380px);
   margin: auto;
   padding: 28px 22px 20px;
@@ -617,9 +797,16 @@ dialog[open] {
   text-align: center;
   color: var(--ink);
   background:
+    var(--grain),
     radial-gradient(circle at 50% 0%, rgb(255 255 255 / 0.75), transparent 65%),
+    radial-gradient(140% 100% at 50% 50%, transparent 62%, rgb(170 110 40 / 0.12)),
     var(--paper);
-  box-shadow: 0 0 0 3px var(--gold), 0 24px 60px rgb(0 0 0 / 0.5);
+  box-shadow:
+    0 0 0 3px var(--gold),
+    0 0 0 4.5px rgb(120 70 10 / 0.35),
+    0 24px 60px rgb(0 0 0 / 0.5);
+  outline: 1.5px dashed rgb(185 127 31 / 0.45);
+  outline-offset: -8px;
   animation: ribbon-card 680ms cubic-bezier(0.34, 1.4, 0.64, 1) 120ms both;
 }
 
@@ -627,18 +814,21 @@ dialog[open] {
   from { opacity: 0; transform: translateY(-70px) rotate(-7deg) scale(0.7); }
 }
 
-/* the hole of the gift tag */
+/* the hole of the gift tag, with a gold eyelet */
 .ribbon__card::before {
   content: "";
   position: absolute;
-  top: 10px;
+  top: 9px;
   left: 50%;
-  width: 12px;
-  height: 12px;
-  margin-left: -6px;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
   border-radius: 50%;
-  background: rgb(46 30 18 / 0.2);
-  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.3);
+  background: radial-gradient(circle, rgb(46 30 18 / 0.45) 0 3.5px, transparent 4px);
+  box-shadow:
+    inset 0 0 0 3px var(--gold),
+    inset 0 -1px 0 3px var(--gold-deep),
+    0 1px 1px rgb(255 255 255 / 0.6);
 }
 
 .ribbon__card.has-photo {
@@ -686,26 +876,47 @@ dialog[open] {
 }
 
 .ribbon__kicker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   margin: 0;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--cranberry-dark);
 }
 
+/* little gold flourishes either side of the kicker */
+.ribbon__kicker::before,
+.ribbon__kicker::after {
+  content: "";
+  width: 22px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold));
+}
+
+.ribbon__kicker::after {
+  transform: scaleX(-1);
+}
+
 .ribbon__heading {
-  margin: 2px 0 0;
+  margin: 4px 0 0;
   font-size: clamp(1.6rem, 7vw, 2.15rem);
   font-weight: 800;
   line-height: 1.08;
   text-wrap: balance;
+  color: #3a1a12;
 }
 
 .ribbon__stars {
   margin: 8px 0 0;
-  font-size: 2.2rem;
+  font-size: 2.3rem;
   line-height: 1;
   letter-spacing: 4px;
-  color: rgb(46 30 18 / 0.22);
+  color: rgb(46 30 18 / 0.18);
 }
 
 .ribbon__stars span {
@@ -715,7 +926,7 @@ dialog[open] {
 
 .ribbon__stars .is-on {
   color: var(--gold);
-  text-shadow: 0 2px 0 #b27a1c;
+  text-shadow: 0 2px 0 var(--gold-deep), 0 0 14px rgb(255 200 90 / 0.65);
 }
 
 @keyframes ribbon-star {
@@ -744,14 +955,16 @@ dialog[open] {
 }
 
 .ribbon__dots li {
-  width: 11px;
-  height: 11px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
-  background: rgb(46 30 18 / 0.15);
+  background: rgb(46 30 18 / 0.13);
+  box-shadow: inset 0 1px 2px rgb(46 30 18 / 0.2);
 }
 
 .ribbon__dots li.is-done {
-  background: var(--gold);
+  background: radial-gradient(circle at 35% 30%, #fff6d8 0 12%, var(--gold-light) 30%, var(--gold) 70%, var(--gold-deep));
+  box-shadow: 0 1px 2px rgb(120 70 10 / 0.4);
 }
 
 /* the button fills up; when it's full, off we go */
@@ -992,20 +1205,127 @@ html.is-arriving::after {
   justify-self: start;
 }
 
+/* "Terug" gets a little arrow */
+[data-back]::before {
+  content: "";
+  flex: none;
+  width: 0.42em;
+  height: 0.42em;
+  margin: 0 -0.1em 0 0.1em;
+  border-left: 2.5px solid currentColor;
+  border-bottom: 2.5px solid currentColor;
+  border-radius: 1px;
+  transform: rotate(45deg);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  [data-back]:hover::before {
+    transform: translateX(-2px) rotate(45deg);
+  }
+}
+
+/* The game's name, lit like a shop sign, with a sprig of holly either side */
 .game-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
   font-size: clamp(1.25rem, 4.5vw, 1.75rem);
   font-weight: 800;
   text-align: center;
+  color: var(--ivory);
+  text-shadow:
+    0 1px 0 rgb(0 0 0 / 0.35),
+    0 0 18px rgb(255 205 120 / 0.35);
 }
 
+.game-title::before,
+.game-title::after {
+  content: "";
+  flex: none;
+  width: 1.05em;
+  height: 0.75em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 20'%3E%3Cpath d='M14 12C10 4 4 3 1 5c3 1 3 4 6 5-2 1-3 3-2 5 3-3 6-2 9-3z' fill='%232f7a55'/%3E%3Cpath d='M14 12C18 4 24 3 27 5c-3 1-3 4-6 5 2 1 3 3 2 5-3-3-6-2-9-3z' fill='%23245f43'/%3E%3Ccircle cx='11.5' cy='14' r='3' fill='%23d6354f'/%3E%3Ccircle cx='16.5' cy='14.5' r='3' fill='%23b8283f'/%3E%3Ccircle cx='14' cy='10.5' r='3' fill='%23e04a60'/%3E%3Ccircle cx='13' cy='9.6' r='.9' fill='%23fff' opacity='.7'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.35));
+}
+
+.game-title::after {
+  transform: scaleX(-1);
+}
+
+/* Narrow phones: the name takes the room that's left (two lines if it must),
+   and the buttons and the step tag get a little smaller */
+@media (max-width: 430px) {
+  .game-bar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+
+  .game-bar .btn--small {
+    min-height: 38px;
+    padding: 0.45rem 0.8rem 0.45rem 0.7rem;
+    font-size: 0.9rem;
+  }
+
+  .game-bar .sound-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .game-title {
+    min-width: 0;
+    font-size: clamp(1.05rem, 4.4vw, 1.25rem);
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+
+  .game-title::before,
+  .game-title::after {
+    display: none;
+  }
+
+  .game-stat {
+    padding: 0.25em 0.55em;
+    font-size: 0.78rem;
+  }
+}
+
+/* The smallest phones: "Terug" becomes just its arrow (it keeps its label
+   for screen readers), so the game's name fits */
+@media (max-width: 380px) {
+  .game-bar [data-back] {
+    width: 38px;
+    min-width: 38px;
+    padding: 0;
+    gap: 0;
+    font-size: 0;
+  }
+
+  .game-bar [data-back]::before {
+    width: 9px;
+    height: 9px;
+    margin: 0 0 0 4px;
+  }
+}
+
+/* "Stap 1 van 4" on a little gold-rimmed tag */
 .game-stat {
   justify-self: end;
   margin: 0;
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--muted);
+  padding: 0.3em 0.75em;
+  border-radius: var(--r-pill);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--gold-light);
+  background: rgb(8 26 21 / 0.45);
+  box-shadow: inset 0 0 0 1.5px rgb(246 210 122 / 0.35);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+.game-stat:empty {
+  visibility: hidden;
 }
 
 .game-stage {
@@ -1024,6 +1344,84 @@ html.is-arriving::after {
   margin: 0;
   color: var(--muted);
   text-align: center;
+}
+
+/* ==========================================================================
+   The room around each game
+   Every game is played somewhere in Mistletoe's house. body::before paints
+   the room: the wall, a wooden beam behind the game bar with something
+   hanging from it, and on wide screens some furniture either side.
+   body::after is the light: warm where she plays, darker in the corners.
+   Both are fixed to the screen and never take a tap. This is the default
+   room (a hallway with a garland); each game's own CSS paints its room.
+   ========================================================================== */
+
+.game-page {
+  /* the beam behind the game bar */
+  --beam: calc(var(--safe-top, env(safe-area-inset-top, 0px)) + 64px);
+  /* furniture at the bottom of the screen (a counter, a desk) */
+  --floor: clamp(84px, 15vh, 150px);
+  /* the beam itself, for every room: its shadow on the wall, its lit
+     edge, and dark oak with a bit of grain (gradients only, so it works
+     from any stylesheet) */
+  --beam-art:
+    linear-gradient(180deg, rgb(0 0 0 / 0.38), transparent) 0 var(--beam) / 100% 20px no-repeat,
+    linear-gradient(180deg, transparent calc(100% - 4px), #8a5a36 calc(100% - 4px) calc(100% - 2px), #2a180e calc(100% - 2px)) 0 0 / 100% var(--beam) no-repeat,
+    linear-gradient(180deg, #33200f 0 14%, #3f2817 14% 30%, #3a2414 30% 33%, #45301c 33% 58%, #3b2515 58% 61%, #47311d 61% 100%) 0 0 / 100% var(--beam) no-repeat;
+}
+
+.game-page::before,
+.game-page::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.game-page::before {
+  background:
+    url("../assets/scenes/garland.svg") 0 calc(var(--beam) - 12px) / auto 100px repeat-x,
+    var(--beam-art),
+    /* wallpaper: little gold stars on deep green */
+    radial-gradient(circle at 25% 25%, rgb(246 210 122 / 0.13) 1.4px, transparent 2px) 0 0 / 44px 44px,
+    radial-gradient(circle at 75% 75%, rgb(246 210 122 / 0.08) 1.4px, transparent 2px) 0 0 / 44px 44px,
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 22px),
+    linear-gradient(180deg, #1a4533, #0f2c22);
+}
+
+.game-page::after {
+  background:
+    radial-gradient(ellipse 55% 40% at 50% 36%, rgb(255 196 120 / 0.13), transparent 70%),
+    radial-gradient(ellipse 90% 80% at 50% 44%, transparent 52%, rgb(4 10 8 / 0.62) 100%);
+}
+
+/* The fairy lights twinkle: two more layers, each with the glow of every
+   other light, fading in and out in turn. They line up with the lights in
+   the room's backdrop, so each room says which strip it has. */
+.game-bar::before,
+.game-bar::after {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: -1;
+  height: calc(var(--beam) + 140px);
+  pointer-events: none;
+  opacity: 0.6;
+  background: url("../assets/scenes/garland-twinkle-a.svg") 0 calc(var(--beam) - 12px) / auto 100px repeat-x;
+  animation: twinkle 2.8s ease-in-out infinite alternate;
+}
+
+.game-bar::after {
+  background-image: url("../assets/scenes/garland-twinkle-b.svg");
+  animation-delay: -1.4s;
+}
+
+@keyframes twinkle {
+  from { opacity: 0.12; }
+  to { opacity: 1; }
 }
 
 
@@ -1111,7 +1509,8 @@ html.is-arriving::after {
   font-weight: 600;
   white-space: nowrap;
   color: var(--snow);
-  background: rgb(0 0 0 / 0.5);
+  background: rgb(8 20 16 / 0.55);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14), 0 4px 14px rgb(0 0 0 / 0.25);
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
   pointer-events: none;
@@ -1174,10 +1573,26 @@ html.is-arriving::after {
   border: 0;
   border-radius: 50%;
   color: var(--snow);
-  background: rgb(0 0 0 / 0.35);
+  background: rgb(8 26 21 / 0.45);
+  box-shadow:
+    inset 0 0 0 1.5px rgb(255 255 255 / 0.2),
+    0 3px 10px rgb(0 0 0 / 0.2);
   cursor: pointer;
   touch-action: manipulation;
   pointer-events: auto;
+  transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) ease;
+}
+
+.sound-btn:active {
+  transform: scale(0.92);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .sound-btn:hover {
+    box-shadow:
+      inset 0 0 0 1.5px rgb(246 210 122 / 0.6),
+      0 4px 12px rgb(0 0 0 / 0.24);
+  }
 }
 
 .sound-btn svg {
@@ -1232,7 +1647,10 @@ html.is-arriving::after {
   border-radius: 18px;
   text-align: center;
   color: var(--ink);
-  background: var(--paper);
+  background:
+    var(--grain),
+    linear-gradient(180deg, rgb(255 255 255 / 0.45), transparent 40%),
+    var(--paper);
   box-shadow: 0 0 0 3px var(--gold), 0 14px 34px rgb(0 0 0 / 0.45);
   transform: translateX(-50%);
   animation: cheer-in 500ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
@@ -1283,7 +1701,7 @@ html.is-arriving::after {
     max(16px, var(--safe-right, env(safe-area-inset-right)))
     max(16px, var(--safe-bottom, env(safe-area-inset-bottom)))
     max(16px, var(--safe-left, env(safe-area-inset-left)));
-  background: rgb(6 18 14 / 0.72);
+  background: radial-gradient(ellipse at 50% 45%, rgb(14 34 27 / 0.6), rgb(4 12 9 / 0.86));
   backdrop-filter: blur(3px);
   -webkit-backdrop-filter: blur(3px);
   animation: gate-in 400ms ease both;
@@ -1299,14 +1717,60 @@ html.is-arriving::after {
   pointer-events: none;
 }
 
+/* A postcard from home: airmail stripes round the edge, a stamp and a postmark */
 .gate__card {
+  position: relative;
   width: min(100%, 360px);
-  padding: 22px 20px 20px;
-  border-radius: 24px;
+  padding: 26px 20px 20px;
+  border: 7px solid transparent;
+  border-radius: 20px;
   color: var(--ink);
-  background: var(--paper);
-  box-shadow: 0 24px 60px rgb(0 0 0 / 0.5);
+  background:
+    /* Mistletoe signed it too */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='%237e1a2b' fill-opacity='.38'%3E%3Cellipse cx='20' cy='27' rx='9' ry='7.5'/%3E%3Cellipse cx='9' cy='17' rx='3.6' ry='4.6' transform='rotate(-20 9 17)'/%3E%3Cellipse cx='16' cy='10.5' rx='3.6' ry='4.8' transform='rotate(-6 16 10.5)'/%3E%3Cellipse cx='24' cy='10.5' rx='3.6' ry='4.8' transform='rotate(6 24 10.5)'/%3E%3Cellipse cx='31' cy='17' rx='3.6' ry='4.6' transform='rotate(20 31 17)'/%3E%3C/g%3E%3C/svg%3E") right 12px bottom 10px / 24px no-repeat padding-box,
+    var(--grain) padding-box,
+    radial-gradient(130% 100% at 50% 30%, transparent 60%, rgb(160 105 45 / 0.12)) padding-box,
+    linear-gradient(var(--paper), var(--paper)) padding-box,
+    repeating-linear-gradient(-45deg, var(--cranberry) 0 9px, var(--ivory) 9px 15px, var(--holly) 15px 24px, var(--ivory) 24px 30px) border-box;
+  box-shadow: var(--shadow-float);
   text-align: center;
+  rotate: -1deg;
+}
+
+/* the stamp: a little tree, with a perforated edge */
+.gate__card::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 44px;
+  height: 52px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 36'%3E%3Cpath d='M15 3l3 5h-2l5 7h-3l6 8H6l6-8H9l5-7h-2z' fill='%23f3f6f2'/%3E%3Crect x='13.5' y='23' width='3' height='4' fill='%23e2a73a'/%3E%3Ccircle cx='15' cy='3' r='2' fill='%23f6d27a'/%3E%3Cpath d='M4 31h22' stroke='%23f3f6f2' stroke-width='1.5' stroke-linecap='round' opacity='.7'/%3E%3C/svg%3E") center 45% / 26px no-repeat,
+    linear-gradient(160deg, #2f7a55, #17402f) center / calc(100% - 10px) calc(100% - 10px) no-repeat,
+    #fffaf0;
+  -webkit-mask:
+    linear-gradient(#000 0 0) center / calc(100% - 6px) calc(100% - 6px) no-repeat,
+    radial-gradient(circle, transparent 1.7px, #000 2.1px) -3px -3px / 6px 6px;
+  mask:
+    linear-gradient(#000 0 0) center / calc(100% - 6px) calc(100% - 6px) no-repeat,
+    radial-gradient(circle, transparent 1.7px, #000 2.1px) -3px -3px / 6px 6px;
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.25));
+  rotate: 4deg;
+}
+
+/* the postmark, stamped half over it */
+.gate__card::after {
+  content: "";
+  position: absolute;
+  top: 26px;
+  right: 34px;
+  width: 64px;
+  height: 40px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 40'%3E%3Cg fill='none' stroke='%232e1e12' stroke-width='1.6'%3E%3Ccircle cx='44' cy='20' r='16'/%3E%3Ccircle cx='44' cy='20' r='11' stroke-dasharray='2 2.5'/%3E%3Cpath d='M2 12q5-4 10 0t10 0 10 0M2 20q5-4 10 0t10 0 10 0M2 28q5-4 10 0t10 0 10 0'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0.32;
+  rotate: -8deg;
+  pointer-events: none;
 }
 
 .gate.is-open .gate__card {
@@ -1403,11 +1867,15 @@ html.is-arriving::after {
   color: var(--holly);
 }
 
+/* written by hand, like a postcard */
 .gate__text {
   margin: 0;
-  font-weight: 600;
-  line-height: 1.35;
+  font-family: var(--font-hand);
+  font-size: 1.4rem;
+  font-weight: 700;
+  line-height: 1.1;
   color: #4b3a2c;
+  text-wrap: balance;
 }
 
 .gate__dots {

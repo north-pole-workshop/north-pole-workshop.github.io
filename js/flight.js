@@ -222,7 +222,7 @@ export function showFlight(onLanded) {
   }
 }
 
-/** Kaneel greets her with this (from config.flight.welcome, else "Welkom"). */
+/** Mistletoe greets her with this (from config.flight.welcome, else "Welkom"). */
 export function welcomeWord() {
   return config.flight?.welcome ?? "Welkom";
 }

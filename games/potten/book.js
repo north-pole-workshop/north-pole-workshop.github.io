@@ -1,4 +1,4 @@
-// The cookbook (before step 1): she opens Kaneel's Christmas cookbook, flips
+// The cookbook (before step 1): she opens Mistletoe's Christmas cookbook, flips
 // through the recipes (arrows or a swipe) and picks one with "Deze maak ik!".
 
 import { sfx, buzz, sleep, toSvg, chefName } from "../kitchen/kitchen.js";
@@ -27,6 +27,7 @@ export function play({ chef, meter, full }) {
     let chosen = false;
 
     document.getElementById("cover-jar").innerHTML = miniJarMarkup(layersOf(recipes[0], false), "cover");
+    fitCoverLine(document.getElementById("cover-owner"), `van ${chefName}`);
     meter(0);
     chef.say(`Kijk, mijn kookboek! Recepten voor kerstcadeaus in een pot. Tik erop!`, "happy");
 
@@ -246,4 +247,24 @@ function rightPage(recipe, index, full) {
 /** "Chocoladedruppels" for the list (the jar's label without its line break). */
 export function titleOf(id) {
   return INGREDIENTS[id].label.replace(/-\n/g, "").replace(/\n/g, " ");
+}
+
+// The cat's name on the cover (a long name is squeezed to fit the gold frame,
+// measured again once the font is there)
+function fitCoverLine(line, words) {
+  if (!line) return;
+  line.textContent = words;
+  const fit = () => {
+    line.removeAttribute("textLength");
+    try {
+      if (line.getComputedTextLength() > 206) {
+        line.setAttribute("textLength", "206");
+        line.setAttribute("lengthAdjust", "spacingAndGlyphs");
+      }
+    } catch {
+      // not drawn yet: fine as it is
+    }
+  };
+  fit();
+  document.fonts?.ready.then(fit);
 }

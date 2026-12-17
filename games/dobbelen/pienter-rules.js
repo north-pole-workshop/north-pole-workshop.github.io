@@ -5,7 +5,7 @@
 //  throws them, picks one and uses it in the area of its colour. Every die
 //  lower than the one she picked goes onto the silver tray, out of play for
 //  her. She throws what's left, and picks again: three times in all. Then it's
-//  Kaneel's turn, and she may use one die from his silver tray.
+//  Mistletoe's turn, and she may use one die from his silver tray.
 //  White counts as any colour. Blue always counts blue + white together.
 //  Some boxes hold a bonus that fires right away: chain reactions.
 // ==========================================================================
@@ -173,7 +173,7 @@ export function bonusTarget(sheet, bonus) {
   return null;
 }
 
-// ---------- choosing well (Kaneel's hints and the tests) ----------
+// ---------- choosing well (Mistletoe's hints and the tests) ----------
 
 const BONUS_WORTH = { x: 3, v: 4, plus: 3.5, reroll: 1.5, paw: 3 };
 

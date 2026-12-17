@@ -1,10 +1,10 @@
 // ==========================================================================
-//  Round 1: "Worp op Worp" (after Keer op Keer), played together with Kaneel.
+//  Round 1: "Worp op Worp" (after Keer op Keer), played together with Mistletoe.
 //
 //  They take turns throwing. The thrower picks a colour die and a number die
 //  first; the other one picks from the four dice that are left. She crosses
 //  off that many connected boxes of that colour on her board, starting in
-//  the middle column E or next to an earlier cross. Kaneel does the same on
+//  the middle column E or next to an earlier cross. Mistletoe does the same on
 //  his little board. The mission card says when the round is done.
 //
 //  The dice help a little (worp-rules.js, helpedThrow), so it never drags on.
@@ -407,8 +407,8 @@ export async function playWorp(ctx) {
 
     let used = [];
     if (!meThrows) {
-      // Kaneel picks first, and leaves her something good
-      const k = R.kaneelFirst(cat, me, values);
+      // Mistletoe picks first, and leaves her something good
+      const k = R.catFirst(cat, me, values);
       if (k) {
         used = [DIE_IDS[k.colorDie], DIE_IDS[k.numberDie]];
         tray.moveTo(used[0], "cat", 0);
@@ -439,9 +439,9 @@ export async function playWorp(ctx) {
     }
 
     if (meThrows && !R.allMissionsDone(me, MISSIONS)) {
-      // Kaneel picks from what she left
+      // Mistletoe picks from what she left
       const left = move ? [DIE_IDS[move.colorDie], DIE_IDS[move.numberDie]] : [];
-      const k = R.kaneelAfter(cat, values, left.map(indexOf));
+      const k = R.catAfter(cat, values, left.map(indexOf));
       if (k) {
         tray.moveTo(DIE_IDS[k.colorDie], "cat", 0);
         tray.moveTo(DIE_IDS[k.numberDie], "cat", 1);

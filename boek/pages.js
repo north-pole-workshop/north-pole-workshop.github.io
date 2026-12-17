@@ -8,12 +8,13 @@
 //    chapters: [{ title, page }]         for the contents page
 // ==========================================================================
 
-import { kaneel, kaneelHead, pawPrint, escapeText as t, escapeAttr as attr } from "./kaneel.js";
+import { mistletoe, mistletoeHead, pawPrint, escapeText as t, escapeAttr as attr } from "./mistletoe.js";
 import * as art from "./art.js";
 import { clock, dayName } from "./story.js";
 import { cookieMarkup, decorationsMarkup } from "../games/kitchen/kitchen.js";
 import { miniJarMarkup, TOPPINGS } from "../games/potten/art.js";
 import { RECIPES, INGREDIENTS } from "../games/potten/recipes.js";
+import { WRAPS } from "../js/room.js";
 
 const WORDS = ["nul", "één", "twee", "drie", "vier", "vijf", "zes", "zeven", "acht", "negen", "tien", "elf", "twaalf"];
 const word = (n) => WORDS[n] ?? String(n);
@@ -24,8 +25,12 @@ const Word = (n) => {
 const cap = (text) => String(text).charAt(0).toUpperCase() + String(text).slice(1);
 const nl = (n, digits = 0) => Number(n).toLocaleString("nl-NL", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 
+// the cat, drawn (boek/mistletoe.js), with his name from js/config.js for screen readers
+let catName = "Mistletoe";
+const drawCat = (options) => mistletoe({ label: catName, ...options });
+
 function note(text, { side = "left", mood = "happy", hat = "santa", style = "", className = "" } = {}) {
-  return `<p class="bk-note${side === "right" ? " bk-note--right" : ""} ${className}" style="${style}">${kaneelHead({ mood, hat })}${text}</p>`;
+  return `<p class="bk-note${side === "right" ? " bk-note--right" : ""} ${className}" style="${style}">${mistletoeHead({ mood, hat })}${text}</p>`;
 }
 
 function chapterHead(n, title, { small = false } = {}) {
@@ -48,6 +53,7 @@ function duration(ms) {
 }
 
 export function bookPages(story, { certificate = null } = {}) {
+  catName = story.cat;
   const pages = [];
   const chapters = [];
   const name = t(story.name);
@@ -85,13 +91,13 @@ export function bookPages(story, { certificate = null } = {}) {
         </svg>
         <p class="bk-cover__kicker">${t(dayName(story.start, story.zones.home))}</p>
         <h1 class="bk-cover__title"><span>Een bijzondere</span> <span>kerstavond</span> <span class="bk-cover__name">voor ${name}</span></h1>
-        <div class="bk-cover__frame">${art.coverPlate()}${kaneel({ pose: "sit", mood: "happy", className: "bk-cover__cat", say: "Doe maar open!|Het gaat over jou!|Ik heb het zelf geschreven." })}</div>
+        <div class="bk-cover__frame">${art.coverPlate()}${drawCat({ pose: "sit", mood: "happy", className: "bk-cover__cat", say: "Doe maar open!|Het gaat over jou!|Ik heb het zelf geschreven." })}</div>
         <p class="bk-cover__by">Opgeschreven door ${cat}</p>
       </div>`,
   });
 
   // ======================================================================
-  //  Endpaper with her bookplate, Kaneel's foreword, the contents
+  //  Endpaper with her bookplate, Mistletoe's foreword, the contents
   // ======================================================================
 
   add({
@@ -111,7 +117,7 @@ export function bookPages(story, { certificate = null } = {}) {
     chapter: "Voorwoord",
     html: `
       <p class="bk-kicker">Voorwoord</p>
-      ${kaneel({ pose: "write", mood: "happy", className: "bk-foreword__cat", say: "Ik schrijf alles op!|Pootje voor pootje.|Niet kijken, hoor. Oké, wel kijken." })}
+      ${drawCat({ pose: "write", mood: "happy", className: "bk-foreword__cat", say: "Ik schrijf alles op!|Pootje voor pootje.|Niet kijken, hoor. Oké, wel kijken." })}
       <div class="bk-letter-hand">
         <p>Lieve ${name},</p>
         <p>Vanavond was je ver weg${story.flight ? `, op ${t(story.flight.from)}` : ""}. En toch was je hier, bij ons in de woonkamer.</p>
@@ -119,6 +125,7 @@ export function bookPages(story, { certificate = null } = {}) {
         <p>Alles wat er gebeurde, heb ik voor je opgeschreven. Zodat je het nooit vergeet.</p>
         ${story.games.length > 4 ? "<p>O ja: er zijn peperkoekmannetjes in dit boek verstopt. Vind jij ze?</p>" : ""}
         <p class="bk-sign">Een kopje van ${cat} ${pawPrint("#2c5282")}</p>
+        ${/^mistletoe$/i.test(story.cat) ? `<p class="bk-ps">P.S. Mistletoe is Engels voor maretak. Mare-tak! Geen wonder dat wij zo goed bij elkaar passen.</p>` : ""}
       </div>`,
   });
 
@@ -218,19 +225,66 @@ export function bookPages(story, { certificate = null } = {}) {
           ${story.found.map((p) => `<li><b>${t(p.title)}</b> <span>${t(p.where || art.spotLabel(p.spot))}</span> ${at(p.t)}</li>`).join("")}
         </ol>
         ${r.total ? `<div class="bk-runaways">
-          <p class="bk-small">${r.caught ? `En er waren ${word(r.total)} peperkoekmannetjes ontsnapt uit de keuken! ${name} ving ${r.caught === r.total ? "ze allemaal" : `er ${word(r.caught)}`}.` : `En er waren ${word(r.total)} peperkoekmannetjes ontsnapt uit de keuken...`}</p>
+          <p class="bk-small">${r.caught ? `En er waren ${word(r.total)} peperkoekmannetjes ontsnapt uit de keuken! ${name} ving ${r.caught === r.total ? "ze allemaal" : `er ${word(r.caught)}`}.${villageLine(story.village)}` : `En er waren ${word(r.total)} peperkoekmannetjes ontsnapt uit de keuken...`}</p>
           <div class="bk-runaways__row">${runawayIcons}<span class="bk-runaways__note">${r.caught >= r.total ? "écht stoute koekjes!" : `er lopen er nog ${word(r.total - r.caught)} rond...`}</span></div>
         </div>` : ""}`,
     });
   }
 
   // ======================================================================
-  //  The games, in the order she won them
+  //  The games, in the order she won them (and her first real present in
+  //  between, where it came: after her first two)
   // ======================================================================
 
+  let earlyTold = !story.firstGift;
   for (const game of story.games) {
+    if (!earlyTold && (game.t ?? 0) > (story.firstGift.t ?? Infinity)) {
+      firstGiftPages();
+      earlyTold = true;
+    }
     const builder = GAMES[game.id] ?? genericGame;
     builder(game, { story, chapter, add, chapterHead, nextNo: () => chapterNo + 1, name, cat, home, at, om, hide });
+  }
+  if (!earlyTold) firstGiftPages();
+
+  // her first real present, and the pause after it (everyone at home opened theirs)
+  function firstGiftPages() {
+    const g = story.firstGift;
+    const [paper, ribbon] = WRAPS[g.color] ?? WRAPS.cranberry;
+    const home2 = t(f?.to ?? "Rozenburg");
+    chapter("Het eerste cadeau", {
+      html: `
+        ${chapterHead(chapterNo + 1, "Het eerste cadeau")}
+        <div class="bk-figure bk-figure--present">${art.bigPresent({ open: true, paper, lid: paper, ribbon, label: "Haar eerste cadeau, open" })}</div>
+        ${note("Ik had het papier graag gehouden. Om mee te spelen.", { side: "right", className: "bk-note--beside" })}
+        ${hide({ x: 96, y: 556, rotate: -14, size: 28, z: 1 })}
+        <div class="bk-story bk-small">
+          <p class="bk-dropcap">Na ${word(g.gamesBefore || 2)} spelletjes ritselde er ineens iets. Er viel een cadeau de kamer in, in hetzelfde papier als ${t(g.title)}. Geen vraagteken dit keer: een écht cadeau!</p>
+          <p>${g.sign ? `Om ${home(g.sign)} gaf de familie het teken. ` : ""}Strik eraf, papier eraf, deksel eraf. En daarin zat...</p>
+        </div>
+        <ul class="bk-gifts"><li class="bk-gift" style="--r:-2deg"><span class="bk-gift__tag">${t(g.wish)}</span></li></ul>
+        ${art.stamp("Echt!", { x: 318, y: 520, rotate: 12, size: 92 })}`,
+    });
+    const minutes = g.pauseStart && g.pauseEnd && g.pauseEnd > g.pauseStart ? g.pauseEnd - g.pauseStart : null;
+    const sent = g.sent.slice(0, 4).map((s) => `<span class="bk-react"><span>${t(s.emoji)}</span><b>× ${s.n}</b></span>`).join("");
+    const photo = g.photo ? new URL(g.photo, new URL("../", import.meta.url)).href : null;
+    add({
+      chapter: "Het eerste cadeau",
+      cls: "pg--pause",
+      html: `
+        <p class="bk-kicker">${g.pause ? "Pauze!" : "Het eerste cadeau"}</p>
+        ${g.message ? `<div class="bk-card bk-card--small" data-fit><p>${t(g.message).replace(/\n/g, "<br>")}</p><p class="bk-card__from">${t(cap(story.from))}</p></div>` : ""}
+        ${photo ? art.polaroid({ src: photo, caption: "Het echte cadeau!", x: 52, y: g.message ? 214 : 70, width: 176, rotate: -5, tapeKind: "green", alt: "Een foto van haar eerste cadeau" }) : ""}
+        ${g.pause ? `
+          ${drawCat({ pose: "sign", sign: "Pauze!", mood: "happy", className: `bk-pause__cat${photo ? " is-beside" : ""}`, style: photo ? `top:${g.message ? 224 : 80}px` : "", say: "Even pauze!|Mrrr... zijn ze al klaar?|Zoveel cadeaupapier. Mijn favoriete avond." })}
+          <div class="bk-story bk-small bk-pause__story${photo ? " is-below" : ""}" data-trim="58"${photo ? ` style="top:${g.message ? 444 : 302}px"` : ""}>
+            <p>Toen was ${home2} aan de beurt. Iedereen pakte zijn eigen cadeaus uit${minutes ? `, ${duration(minutes)} lang` : ""}, en ${name} wachtte.${g.sentTotal ? ` Ze stuurde ${g.sentTotal === 1 ? "een hartje" : `${nl(g.sentTotal)} keer iets liefs`} naar huis:` : ""}</p>
+            ${sent ? `<div class="bk-reacts">${sent}</div>` : ""}
+            <p>${g.pauseBy === "self" ? "Daarna speelde ze weer verder." : g.pauseEnd ? `${g.pauseEnd > 0 ? `Om ${home(g.pauseEnd)}` : "Toen"} zei de familie: je mag weer verder!` : "En daarna speelde ze weer verder."}</p>
+          </div>
+          ${photo && g.message ? "" : note("Ik heb de hele pauze geslapen. Op het cadeaupapier.", { side: "right", style: "position:absolute;left:42px;right:42px;bottom:62px" })}` : `
+          ${drawCat({ pose: "wave", mood: "happy", scarf: true, className: "bk-reveal__cat", say: "Gefeliciteerd!|Wat een cadeau!" })}`}`,
+    });
   }
 
   // ======================================================================
@@ -305,7 +359,7 @@ export function bookPages(story, { certificate = null } = {}) {
         ${note("Ik wist het al de hele tijd. Maar ik zeg nooit iets. Ik ben een kat.", { side: "right", className: "bk-note--beside" })}
         ${hide({ x: 196, y: 254, rotate: 16, size: 28, z: 1 })}
         <div class="bk-story bk-small">
-          <p class="bk-dropcap">Toen alle spelletjes gespeeld waren, viel er ineens een groot cadeau de kamer in. Met een vraagteken. Wat zou ${name} écht krijgen?</p>
+          <p class="bk-dropcap">Toen alle spelletjes gespeeld waren, viel er ineens een groot cadeau de kamer in. Met een vraagteken. Wat zou ${name} ${story.firstGift ? "nog meer" : "écht"} krijgen?</p>
           <p>Ze dacht diep na en deed een gok.${end.sign ? ` Om ${home(end.sign)} gaf de familie het teken: het mocht open!` : ""} Maar eerst... wat had ze gegokt?</p>
         </div>
         <div class="bk-flap-wrap">
@@ -344,7 +398,7 @@ export function bookPages(story, { certificate = null } = {}) {
           <p class="bk-kicker">${t(reveal.heading || "Dit krijg je écht!")}</p>
           ${reveal.message ? `<div class="bk-card" data-fit><p>${t(reveal.message).replace(/\n/g, "<br>")}</p><p class="bk-card__from">${t(cap(story.from))}</p></div>` : ""}
           ${shots.map((src, i) => art.polaroid({ src: new URL(src, new URL("../", import.meta.url)).href, caption: i ? "" : "Het echte cadeau!", x: i ? 238 : 60, y: reveal.message ? 330 + i * 30 : 120 + i * 60, width: 180, rotate: i ? 5 : -5, tapeKind: "green", alt: "Een foto van het echte cadeau" })).join("")}
-          ${shots.length ? "" : `${kaneel({ pose: "wave", mood: "happy", scarf: true, className: "bk-reveal__cat", say: "Gefeliciteerd!|Wat een cadeau!|Pak jij het straks echt uit?" })}${art.doodle("heart", { x: 98, y: 452, size: 34, rotate: -14, color: "#c23048" })}${art.doodle("sparkle", { x: 360, y: 400, size: 26, color: "#e2a73a" })}${art.doodle("star", { x: 330, y: 560, size: 30, rotate: 12, color: "#2f7a55" })}`}`,
+          ${shots.length ? "" : `${drawCat({ pose: "wave", mood: "happy", scarf: true, className: "bk-reveal__cat", say: "Gefeliciteerd!|Wat een cadeau!|Pak jij het straks echt uit?" })}${art.doodle("heart", { x: 98, y: 452, size: 34, rotate: -14, color: "#c23048" })}${art.doodle("sparkle", { x: 360, y: 400, size: 26, color: "#e2a73a" })}${art.doodle("star", { x: 330, y: 560, size: 30, rotate: 12, color: "#2f7a55" })}`}`,
       });
     }
   }
@@ -419,7 +473,7 @@ export function bookPages(story, { certificate = null } = {}) {
   }
 
   // ======================================================================
-  //  Kaneel's notepad: everything he counted
+  //  Mistletoe's notepad: everything he counted
   // ======================================================================
 
   const c = story.counts;
@@ -436,6 +490,7 @@ export function bookPages(story, { certificate = null } = {}) {
     c.sleigh && ["De slee van de Kerstman gezien", tally(c.sleigh)],
     c.album && ["Naar de foto's aan de muur gekeken", tally(c.album)],
     story.family.hearts && ["Hartjes en applaus van de familie", `<b>${nl(story.family.hearts)}</b>`],
+    story.firstGift?.sentTotal && ["Hartjes naar huis (in de pauze)", tally(story.firstGift.sentTotal)],
     story.family.hugs && ["Knuffels gestuurd", tally(story.family.hugs)],
     c["bake:burnt"] && ["Verbrande koekjes (opgegeten door mij)", tally(c["bake:burnt"])],
     story.games.some((g) => g.plays > 1) && ["Spelletjes nog een keer gespeeld", tally(story.games.filter((g) => g.plays > 1).length)],
@@ -444,16 +499,16 @@ export function bookPages(story, { certificate = null } = {}) {
   if (story.end - story.start > 60000) facts.push(["Speeltijd", `<b>${duration(story.end - story.start)}</b>`]);
 
   if (facts.length) add({
-    chapter: "Kaneels kladblok",
+    chapter: `Het kladblok van ${story.cat}`,
     cls: "pg--notepad",
     html: `
       <div class="bk-notepad">
-        <p class="bk-notepad__title">${cat}s kladblok</p>
+        <p class="bk-notepad__title">Het kladblok van ${cat}</p>
         <p class="bk-notepad__sub">Dingen die ik heb geteld</p>
         <ul class="bk-facts">${facts.map(([label, value]) => `<li><span>${label}</span><span class="bk-facts__value">${value}</span></li>`).join("")}</ul>
         <p class="bk-notepad__sign">Klopt allemaal precies. Denk ik. ${pawPrint("#2c5282")}</p>
       </div>
-      ${kaneel({ pose: "sit", mood: "wink", hat: "santa", glasses: true, className: "bk-notepad__cat", say: "Ik ben heel goed in tellen.|Eén, twee, veel.|Tel jij de peperkoekmannetjes?" })}`,
+      ${drawCat({ pose: "sit", mood: "wink", hat: "santa", glasses: true, className: "bk-notepad__cat", say: "Ik ben heel goed in tellen.|Eén, twee, veel.|Tel jij de peperkoekmannetjes?" })}`,
   });
 
   // ======================================================================
@@ -465,7 +520,7 @@ export function bookPages(story, { certificate = null } = {}) {
       chapter: "Wordt vervolgd",
       html: `
         <div class="bk-tbc">
-          ${kaneel({ pose: "write", mood: "open", className: "bk-tbc__cat", say: "Nog even geduld!|Ik ben nog niet klaar.|Ik schrijf zo snel als ik kan." })}
+          ${drawCat({ pose: "write", mood: "open", className: "bk-tbc__cat", say: "Nog even geduld!|Ik ben nog niet klaar.|Ik schrijf zo snel als ik kan." })}
           <p class="bk-title bk-center">Wordt vervolgd...</p>
           <p class="bk-center">De avond is nog niet voorbij. ${cat} schrijft gewoon verder.</p>
         </div>`,
@@ -476,7 +531,7 @@ export function bookPages(story, { certificate = null } = {}) {
       cls: "pg--end",
       html: `
         <p class="bk-end__title">Einde</p>
-        <div class="bk-figure bk-figure--fire">${art.fireplace()}${kaneel({ pose: "sleep", hat: "santa", className: "bk-end__cat", say: "Zzz...|Mrrr... nog vijf minuutjes.|Zzz... peperkoek... zzz" })}</div>
+        <div class="bk-figure bk-figure--fire">${art.fireplace()}${drawCat({ pose: "sleep", hat: "santa", className: "bk-end__cat", say: "Zzz...|Mrrr... nog vijf minuutjes.|Zzz... peperkoek... zzz" })}</div>
         <div class="bk-story bk-center">
           <p>Zo eindigde een bijzondere kerstavond. ${name} was ver weg${story.flight ? `, op ${t(story.flight.from)}` : ""}. En toch was ze de hele avond thuis.</p>
           <p class="bk-hand bk-end__wish">Welterusten, ${name}. Fijne kerst!</p>
@@ -550,7 +605,7 @@ const GAMES = {
           <p class="bk-dropcap">${om(game.t)} deed ${name} een schort voor. Chef ${cat} had het recept: kneden, uitrollen, uitsteken, bakken en versieren. En dit is hem: haar eigen peperkoekmannetje, precies zoals ze hem versierde.</p>
         </div>
         ${keep.cookie ? `<div class="bk-figure bk-figure--cookie">${art.cookiePlate(keep.cookie)}</div>` : `<div class="bk-figure bk-figure--cookie">${art.cookiePlate(`<g transform="translate(300 330) scale(3.4)">${cookieMarkup("person", { fill: "#c47c3c", edge: "#7a4318" })}${decorationsMarkup("person")}</g>`)}</div>`}
-        ${kaneel({ pose: "sit", hat: "chef", mood: "happy", className: "bk-cookie__chef", say: "Mmm! Die is het mooist.|Mag ik een hapje? Een klein hapje?|Chef Kaneel keurt hem goed!" })}
+        ${drawCat({ pose: "sit", hat: "chef", mood: "happy", className: "bk-cookie__chef", say: `Mmm! Die is het mooist.|Mag ik een hapje? Een klein hapje?|Chef ${story.cat} keurt hem goed!` })}
         ${starRow(game)}
         ${wishTag(game)}`,
     });
@@ -574,17 +629,18 @@ const GAMES = {
     const keep = game.keep.at(-1) ?? {};
     const prints = story.prints.slice(-6);
     const selfie = keep.selfie ?? (prints.some((p) => /selfie/i.test(p.caption)) ? "selfie" : null);
-    // "Het roodborstje", "Kaneel!" -> "het roodborstje", "Kaneel"
+    // "Het roodborstje", "Mistletoe!" -> "het roodborstje", "Mistletoe"
     const shots = [...new Set(story.shots.map((s) => s.title).filter(Boolean))]
       .map((title) => title.replace(/[!.]+$/, "").replace(/^(Het|De|Een) /, (article) => article.toLowerCase()));
     const huntLine = shots.length ? ` Op fotojacht door het besneeuwde dorp fotografeerde ze ${listOf(shots.slice(0, 4))}.` : " Daarna ging ze op fotojacht door het besneeuwde dorp.";
-    const selfieNote = selfie === "kaneel" ? "Ja, dat ben ik. Van mijn goede kant." : selfie === "photo" ? "Wat een mooie foto van jou!" : "Mooiste kerstmuts van de hele avond.";
+    const catSelfie = selfie === "cat" || selfie === "kaneel"; // (his old name, on a phone that played before)
+    const selfieNote = catSelfie ? "Ja, dat ben ik. Van mijn goede kant." : selfie === "photo" ? "Wat een mooie foto van jou!" : "Mooiste kerstmuts van de hele avond.";
     const first = prints.slice(0, 2);
     chapter(game.title, {
       html: `
         ${chapterHead(nextNo(), game.title)}
         <div class="bk-story bk-small">
-          <p class="bk-dropcap">${om(game.t)} koppelde ${name} een mini-fotoprinter. Bzzz... daar kwam de eerste testprint al uit.${huntLine} ${selfie === "kaneel" ? `En als allerlaatste maakte ${cat} een selfie. Natuurlijk.` : selfie === "photo" ? "En als allerlaatste printte ze een foto van zichzelf." : "En als allerlaatste: een kerst-selfie, met muts."}</p>
+          <p class="bk-dropcap">${om(game.t)} koppelde ${name} een mini-fotoprinter. Bzzz... daar kwam de eerste testprint al uit.${huntLine} ${catSelfie ? `En als allerlaatste maakte ${cat} een selfie. Natuurlijk.` : selfie === "photo" ? "En als allerlaatste printte ze een foto van zichzelf." : "En als allerlaatste: een kerst-selfie, met muts."}</p>
         </div>
         <div class="bk-garland" aria-hidden="true"><svg viewBox="0 0 400 60" preserveAspectRatio="none"><path d="M 0 10 Q 200 70 400 10" fill="none" stroke="#5a4a3a" stroke-width="2"/>${[40, 110, 200, 290, 360].map((x, i) => `<circle cx="${x}" cy="${10 + 60 * (x / 400) * (1 - x / 400) * 2}" r="5" fill="${["#ffd166", "#c23048", "#7fc8f8", "#2f7a55", "#ffd166"][i]}"/>`).join("")}</svg></div>
         ${first.map((p, i) => art.polaroid({ src: p.src, caption: p.caption, x: i ? 238 : 56, y: i ? 330 : 310, width: 176, rotate: i ? 5 : -6, tapeKind: i ? "blue" : "" })).join("")}
@@ -643,7 +699,7 @@ const GAMES = {
       html: `
         ${chapterHead(nextNo(), game.title)}
         <div class="bk-story bk-small">
-          <p class="bk-dropcap">${om(game.t)} sloeg ${name} ${cat}s kookboek open en koos: ${t(recipe.title.toLowerCase())}. Ze haalde de goede potten uit de voorraadkast, en woog elke laag af op de precisieweegschaal. Tot op de gram.</p>
+          <p class="bk-dropcap">${om(game.t)} sloeg ${name} het kookboek van ${cat} open en koos: ${t(recipe.title.toLowerCase())}. Ze haalde de goede potten uit de voorraadkast, en woog elke laag af op de precisieweegschaal. Tot op de gram.</p>
         </div>
         <div class="bk-jar">${jar}</div>
         ${hide({ x: 118, y: 470, rotate: -12, size: 28, z: 1 })}
@@ -669,7 +725,7 @@ function genericGame(game, h) {
   chapter(game.title, {
     html: `
       ${chapterHead(nextNo(), game.title)}
-      ${kaneel({ pose: "sign", sign: "Gelukt!", mood: "happy", className: "bk-generic__cat", say: "Goed gedaan!|Dat was knap!" })}
+      ${drawCat({ pose: "sign", sign: "Gelukt!", mood: "happy", className: "bk-generic__cat", say: "Goed gedaan!|Dat was knap!" })}
       <div class="bk-story">
         <p class="bk-dropcap">${om(game.t)} speelde ${name} ${t(game.title)}. ${t(game.heading)}</p>
         ${game.message ? `<p>${t(game.message)}</p>` : ""}
@@ -677,6 +733,14 @@ function genericGame(game, h) {
       ${starRow(game)}
       ${wishTag(game)}`,
   });
+}
+
+// what became of the cookies she caught: the gingerbread village (js/village.js)
+function villageLine(v) {
+  if (!v) return "";
+  if (v.done) return " En samen bouwden ze een heel peperkoekdorp!";
+  if (v.built) return " Ze begonnen samen aan een peperkoekdorp.";
+  return "";
 }
 
 const SHAPE_WORDS = { person: "peperkoekmannetje", star: "ster", tree: "kerstboom", heart: "hartje", bell: "klokje", moon: "maantje", snowflake: "sneeuwvlok", mitten: "want", stocking: "kerstsok", candycane: "zuurstok" };

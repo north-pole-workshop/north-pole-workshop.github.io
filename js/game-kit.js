@@ -14,7 +14,7 @@
 //  gives her the full version. ?full or ?short in the address picks one.
 //
 //  setupGame also:
-//    - sends her back to the hub if this game is still locked
+//    - sends her back to the hub if this game isn't playable yet
 //    - points any link with a data-back attribute at the hub (wrapped in
 //      the present's paper on the way, see js/transition.js)
 //    - adds a "Nu winnen" button in dev mode (?dev in the URL)
@@ -55,8 +55,8 @@ export function setupGame(id, { photo: winPhoto = id } = {}) {
 
   if (!present) {
     console.warn(`[game-kit] No present with id "${id}" in js/config.js, so a win won't show on the hub.`);
-  } else if (presentState(id) === "locked" && !dev) {
-    location.replace(HUB_URL);
+  } else if (["locked", "later"].includes(presentState(id)) && !dev) {
+    location.replace(HUB_URL); // not its turn yet (an earlier present first, or her first real present)
   }
 
   // "Terug": back to the living room, wrapped in this present's paper

@@ -13,6 +13,7 @@ import { burst, burstInside } from "../js/confetti.js";
 import { configureAudio, sfx, setSound, onSoundChange, soundSettings, engineSound } from "../js/audio.js";
 import { createPlayout } from "./playout.js";
 import { watchIds, codeId, peerOptions, createRelayHub, relayPossible, randomId } from "../js/live-net.js";
+import { firstGiftAfter, pauseAfterFirstGift } from "../js/progress.js";
 
 // The laptop plays the same sound effects she hears (off until someone switches it on)
 configureAudio({ key: "secret-santa-watch-sound", defaults: { sound: false, music: false }, allowMusic: false });
@@ -198,7 +199,10 @@ function onHerEvent(tag, data = {}) {
         renderShelf();
       }
       if (data.question === "waiting") showUnveil(data.guess);
+      else if (data.question === "gift-wait") showGiftSign();
       else hideUnveil();
+      if (data.question === "pause") showPause();
+      else hidePause();
       if (data.kind === "door") {
         setNow(`${name} staat`, "voor de voordeur");
         addToFeed(`${name} staat voor de voordeur`);
@@ -214,6 +218,7 @@ function onHerEvent(tag, data = {}) {
       } else {
         setNow(`${name} speelt`, data.page);
         addToFeed(`Ze speelt „${data.page}”`);
+        announceFirstGift(data);
       }
       break;
 
@@ -251,7 +256,7 @@ function onHerEvent(tag, data = {}) {
       break;
 
     case "cat":
-      addToFeed(`Ze maakte ${config.catName ?? "de kat"} wakker`);
+      addToFeed(`Ze maakte ${cat} wakker`);
       break;
 
     case "flight": {
@@ -288,13 +293,25 @@ function onHerEvent(tag, data = {}) {
 
     case "runaway":
       setNow(`${name} ving`, "een ontsnapt koekje");
-      addToFeed(`Ze ving een ontsnapt peperkoekmannetje (${data.count} van ${data.total})`);
+      addToFeed(`Ze ving een ontsnapt peperkoekmannetje (${data.count} van ${data.total}). Hij helpt nu het peperkoekdorp bouwen`);
       runaways = data.count;
       renderShelf();
       break;
 
     case "runaways-done":
-      addToFeed("Alle ontsnapte peperkoekmannetjes zijn gevangen!", { big: true });
+      addToFeed("Alle ontsnapte peperkoekmannetjes zijn gevangen! Ze bouwen nu met z'n vijven", { big: true });
+      break;
+
+    case "village":
+      addToFeed(`Het peperkoekdorp groeit: ${data.name ?? "een huisje"} is af (${data.built} van ${data.total})`);
+      break;
+
+    case "village-done":
+      addToFeed("Het peperkoekdorp is af! De molen draait en alle lichtjes branden", { big: true });
+      break;
+
+    case "village-look":
+      setNow(`${name} kijkt naar`, "het peperkoekdorp");
       break;
 
     case "lamp":
@@ -333,12 +350,12 @@ function onHerEvent(tag, data = {}) {
     // ---------- her Christmas book (boek/) ----------
 
     case "notebook":
-      addToFeed(`Ze probeerde te spieken in ${config.catName ?? "Kaneel"}s schriftje`);
+      addToFeed(`Ze probeerde te spieken in het schriftje van ${cat}`);
       break;
 
     case "book-given":
-      setNow(`${config.catName ?? "Kaneel"} geeft ${name}`, "haar kerstboek");
-      addToFeed(`${config.catName ?? "Kaneel"} heeft een boek gemaakt over de hele avond, voor ${name}!`, { big: true });
+      setNow(`${cat} geeft ${name}`, "haar kerstboek");
+      addToFeed(`${cat} heeft een boek gemaakt over de hele avond, voor ${name}!`, { big: true });
       break;
 
     case "book-open":
@@ -452,7 +469,7 @@ function onHerEvent(tag, data = {}) {
 
     case "pot-book":
       setNow(`${name} slaat open:`, "het kerstkookboek");
-      addToFeed("Ze slaat het kerstkookboek van Kaneel open");
+      addToFeed(`Ze slaat het kerstkookboek van ${cat} open`);
       break;
 
     case "pot-page":
@@ -545,6 +562,50 @@ function onHerEvent(tag, data = {}) {
 
     case "dice-score":
       addToFeed(`${data.name}: ${data.total} punten`, { big: true, detail: data.throws ? `in ${data.throws} worpen` : "" });
+      break;
+
+    // ---------- her first real present, and the pause after it ----------
+
+    case "gift1":
+      showGiftSign();
+      setNow(`${name} krijgt`, "haar eerste cadeau!");
+      addToFeed(`Er is een écht cadeau voor ${name}! Het hoort bij „${data.title}”. Druk op de knop als jullie klaar zijn`, { big: true });
+      sfx("bells");
+      break;
+
+    case "gift1-opening":
+      hideUnveil();
+      setNow(`${name} mag`, "haar eerste cadeau uitpakken!");
+      addToFeed(`${name} mag haar eerste cadeau uitpakken!`, { big: true });
+      break;
+
+    case "gift1-open":
+      setNow("Haar eerste cadeau:", data.wish);
+      addToFeed(`Haar eerste cadeau: ${data.wish}!`, { big: true, detail: `Daar ging „${data.title}” dus over` });
+      burst(innerWidth / 2, innerHeight / 3, 220); // the family celebrates too
+      break;
+
+    case "pause":
+      showPause();
+      setNow("Pauze!", "Nu zijn jullie aan de beurt");
+      if (!data.resumed) {
+        addToFeed("Pauze! Nu pakken jullie je eigen cadeaus uit", { big: true, detail: `Klaar? Druk op „${name} mag weer verder”` });
+        sfx("chime");
+        // a good moment for a photo of you with your presents: the button lights up for a while
+        $("snap-open").classList.add("is-glowing");
+        setTimeout(() => $("snap-open").classList.remove("is-glowing"), 60000);
+      }
+      break;
+
+    case "her-react":
+      floatFromHer(data.e);
+      sentToFeed(data.e);
+      break;
+
+    case "pause-over":
+      hidePause();
+      setNow(`${name} speelt`, "weer verder!");
+      addToFeed(data.by === "self" ? `${name} speelt weer verder` : `${name} mag weer verder!`, { big: true, detail: data.minutes ? `Na ${data.minutes} ${data.minutes === 1 ? "minuut" : "minuten"} pauze` : "" });
       break;
 
     // ---------- the big question at the end ----------
@@ -1777,7 +1838,7 @@ snap.addEventListener("click", (event) => {
   if (event.target === snap && outside && event.detail > 0) closeSnap();
 });
 
-// ---------- The big moment: you open the big present when you're ready ----------
+// ---------- The big moments: she unwraps a present when you're ready ----------
 
 const unveil = $("unveil");
 const unveilButton = $("unveil-btn");
@@ -1785,6 +1846,17 @@ const unveilButton = $("unveil-btn");
 function showUnveil(guess) {
   $("unveil-label").textContent = `${name} wacht op jullie teken!`;
   $("unveil-guess").textContent = guess?.length ? `Haar gok: ${guess.join(", ")}` : guess ? "Haar gok: geen idee!" : "";
+  $("unveil-hint").textContent = "Druk wanneer jullie er klaar voor zijn. Dan pakt ze het grote cadeau zelf uit, met haar vinger, en jullie kijken mee.";
+  unveilButton.disabled = false;
+  unveilButton.textContent = "Ze mag uitpakken!";
+  unveil.hidden = false;
+}
+
+// her first real present, after two games
+function showGiftSign() {
+  $("unveil-label").textContent = `Een écht cadeau voor ${name}!`;
+  $("unveil-guess").textContent = "";
+  $("unveil-hint").textContent = "Roep iedereen erbij en druk op de knop. Dan pakt ze haar eerste cadeau zelf uit, met haar vinger, en jullie kijken mee.";
   unveilButton.disabled = false;
   unveilButton.textContent = "Ze mag uitpakken!";
   unveil.hidden = false;
@@ -1800,6 +1872,97 @@ unveilButton.addEventListener("click", () => {
   unveilButton.disabled = true;
   unveilButton.textContent = "Daar gaat ze...";
 });
+
+// The pause after her first present: your turn to unwrap, then she may go on
+const pause = $("pause");
+const pauseButton = $("pause-btn");
+let pauseSince = 0;
+let pauseTicker = null;
+$("pause-btn").textContent = `${name} mag weer verder!`;
+
+function showPause() {
+  if (!pause.hidden) return;
+  pauseSince = Date.now();
+  pauseButton.disabled = false;
+  pauseButton.textContent = `${name} mag weer verder!`;
+  $("pause-hint").textContent = `Pak jullie eigen cadeaus uit. ${name} wacht zolang (en stuurt misschien een hartje). Klaar? Druk dan op de knop, dan speelt ze verder.`;
+  const tick = () => {
+    const minutes = Math.floor((Date.now() - pauseSince) / 60000);
+    $("pause-time").textContent = minutes ? `${minutes} ${minutes === 1 ? "minuut" : "minuten"} pauze` : "";
+  };
+  tick();
+  clearInterval(pauseTicker);
+  pauseTicker = setInterval(tick, 15000);
+  pause.hidden = false;
+}
+
+function hidePause() {
+  pause.hidden = true;
+  clearInterval(pauseTicker);
+}
+
+pauseButton.addEventListener("click", () => {
+  if (!current?.open) return;
+  sendToHer("G");
+  pauseButton.disabled = true;
+  pauseButton.textContent = "Daar gaat ze weer...";
+});
+
+// "After this game: her first present" (so you can get your own presents ready)
+let announcedFor = "";
+function announceFirstGift(data) {
+  const n = firstGiftAfter();
+  if (!n || data.firstGift !== "coming" || !Array.isArray(data.unwrapped)) return;
+  const present = config.presents.find((p) => p.title === data.page);
+  if (!present || data.unwrapped.includes(present.id) || data.unwrapped.length !== n - 1 || announcedFor === present.id) return;
+  // (it goes with a game she plays: this one, or one she already played)
+  if (!present.real && !data.unwrapped.some((id) => config.presents.find((p) => p.id === id)?.real)) return;
+  announcedFor = present.id;
+  addToFeed(`Na dit spelletje krijgt ${name} haar eerste cadeau!`, {
+    big: true,
+    detail: pauseAfterFirstGift() ? "Daarna is het pauze: tijd om jullie eigen cadeaus uit te pakken. Leg ze maar vast klaar!" : "",
+  });
+}
+
+// ...and one line in the list for a flurry of them ("Mare stuurt ❤️😍😂")
+let lastSent = 0;
+function sentToFeed(emoji) {
+  const top = feedItems[0];
+  const prefix = `${name} stuurt `;
+  if (top && top.text.startsWith(prefix) && Date.now() - lastSent < 30000) {
+    const sent = [...top.text.slice(prefix.length)];
+    if (sent.length < 24) top.text += emoji;
+    try {
+      sessionStorage.setItem(FEED_KEY, JSON.stringify(feedItems));
+    } catch {
+      // fine
+    }
+    renderFeed();
+  } else {
+    addToFeed(`${prefix}${emoji}`);
+  }
+  lastSent = Date.now();
+}
+
+// What she sends home during the pause: it floats up over this page
+function floatFromHer(emoji) {
+  const allowed = ["❤️", "😍", "😂", "👏", "🎉", "😮"];
+  if (!allowed.includes(emoji)) return;
+  const layer = document.createElement("div");
+  layer.className = "hug-hearts";
+  for (let i = 0; i < 9; i++) {
+    const item = document.createElement("span");
+    item.textContent = emoji;
+    item.style.left = `${8 + Math.random() * 84}%`;
+    item.style.setProperty("--s", `${34 + Math.random() * 30}px`);
+    item.style.setProperty("--d", `${2.2 + Math.random() * 1.4}s`);
+    item.style.setProperty("--delay", `${Math.random() * 0.6}s`);
+    item.style.setProperty("--drift", `${(Math.random() - 0.5) * 160}px`);
+    layer.append(item);
+  }
+  document.body.append(layer);
+  setTimeout(() => layer.remove(), 4000);
+}
 
 function hugHearts() {
   const layer = document.createElement("div");
@@ -1896,6 +2059,17 @@ async function readyCheck() {
     ? ["ok", `${games.length === 1 ? "1 spelletje" : `${games.length} spelletjes`} klaar: ${listOf(games.map((p) => p.title))}`]
     : ["todo", "Nog geen spelletje klaar", "game"]);
 
+  // her first present: when, and whether there are enough real presents for it (never which ones)
+  const realCount = config.presents.filter((p) => p.game && p.real).length;
+  if (firstGiftAfter()) {
+    items.push(["ok", `Haar eerste cadeau komt na ${firstGiftAfter() === 1 ? "het eerste spelletje" : `${firstGiftAfter()} spelletjes`}${pauseAfterFirstGift() ? ", daarna pauze voor jullie eigen cadeaus" : ""}`]);
+  } else if (Number(config.firstGift?.afterGames) > 0) {
+    const after = config.firstGift.afterGames;
+    items.push(realCount < 2
+      ? ["todo", `Voor een eerste cadeau na ${after} spelletjes zijn er twee cadeaus met real: true nodig (nu ${realCount}). Tot dan krijgt ze alles aan het eind`, "real"]
+      : ["todo", `Een eerste cadeau na ${after} spelletjes kan niet: er zijn er maar ${games.length}`, "firstGift.afterGames"]);
+  }
+
   const unfilled = new Set(config.unfilled ?? []);
   items.push(unfilled.has("reveal.message")
     ? ["todo", "Het bericht bij de onthulling is nog de voorbeeldtekst (tot dan blijft het leeg)", "reveal.message"]
@@ -1929,7 +2103,7 @@ async function readyCheck() {
   else if (there) items.push(["ok", `${there === 1 ? "1 foto" : `${there} foto's`} in de woonkamer`]);
   if (!soundSettings().sound) items.push(["tip", `Klik bovenaan op „Geluid uit” om haar geluidjes ook op deze laptop te horen`]);
   items.push(["tip", `Met „📸 Stuur een foto” krijgt ${name} een foto van jullie op haar scherm (de camera van deze laptop vraagt dan om toestemming)`]);
-  items.push(["tip", `Aan het eind geeft ${config.catName ?? "Kaneel"} haar een boek over de hele avond, met jullie berichtjes en foto's erin.`, null, { href: "../boek/?demo", label: "Bekijk een voorbeeld" }]);
+  items.push(["tip", `Aan het eind geeft ${cat} haar een boek over de hele avond, met jullie berichtjes en foto's erin.`, null, { href: "../boek/?demo", label: "Bekijk een voorbeeld" }]);
   return items;
 }
 

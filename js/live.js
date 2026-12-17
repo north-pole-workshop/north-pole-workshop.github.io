@@ -31,7 +31,7 @@
 // ==========================================================================
 
 import { config } from "./config.js";
-import { loadProgress } from "./progress.js";
+import { loadProgress, firstGift } from "./progress.js";
 import { onSfx } from "./audio.js";
 import { onBurst } from "./confetti.js";
 import { noteLiveEvent } from "./journal.js";
@@ -84,8 +84,9 @@ const watchHandlers = new Set();
 
 /**
  * fn(kind, text) runs when the family sends something from the watch page:
- * a cheer ("react" or "message"), "unveil" when they open the big present,
- * or "photo" (then the second argument is { src, caption }).
+ * a cheer ("react" or "message"), "unveil" when they say she may unwrap a
+ * present, "go-on" when the pause is over, or "photo" (then the second
+ * argument is { src, caption }).
  */
 export function onFamilyMessage(fn) {
   familyHandlers.add(fn);
@@ -488,6 +489,7 @@ function fromWatch(message) {
   else if (message[0] === "R") familyHandlers.forEach((fn) => fn("react", message.slice(1, 16)));
   else if (message[0] === "M") familyHandlers.forEach((fn) => fn("message", message.slice(1, 81)));
   else if (message === "U") familyHandlers.forEach((fn) => fn("unveil", ""));
+  else if (message === "G") familyHandlers.forEach((fn) => fn("go-on", "")); // the pause is over
   else if (message === "P" && conn) conn.pings = true; // the watch page saying it's still there
 }
 
@@ -760,6 +762,7 @@ function sendHello() {
     name: config.recipientName,
     unwrapped: Object.keys(progress.unwrapped),
     runaways: Object.keys(progress.runaways ?? {}).length,
+    firstGift: firstGift()?.state ?? null, // her first present: "coming", "due", "paused" or "done" (not which one)
     width: innerWidth,
     height: innerHeight,
     insets,

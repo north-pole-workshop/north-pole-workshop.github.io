@@ -6,10 +6,12 @@
 //  wrapped in that present's paper on the way). Winning brings her back
 //  here, where the present unwraps... and inside is only a question mark: a
 //  hint card grows out of it, then flies to the wish list taped on the wall
-//  and writes itself there. Once every game is played, the big question
-//  (js/question.js) reveals what she really gets.
+//  and writes itself there. After her first two games she gets her first
+//  real present, and there's a pause while everyone at home opens theirs
+//  (js/first-gift.js). Once every game is played, the big question
+//  (js/question.js) reveals what else she really gets.
 //
-//  No popups to close: Kaneel the cat says what's what in little speech
+//  No popups to close: Mistletoe the cat says what's what in little speech
 //  bubbles (js/companion.js), and tapping things in the room makes the camera
 //  zoom in on them (js/camera.js).
 //
@@ -35,6 +37,10 @@ import {
   secretSeen,
   revealedYear,
   resetEnding,
+  firstGift,
+  firstGiftAfter,
+  devToFirstGift,
+  devPastFirstGift,
   HUB_URL,
 } from "./progress.js";
 import { burstFrom } from "./confetti.js";
@@ -45,6 +51,8 @@ import { fillPhotos } from "./photos.js";
 import { setupMemories } from "./memories.js";
 import { sfx, buzz, soundButton } from "./audio.js";
 import { setupRoomLife } from "./room-life.js";
+import { setupRoomGrows } from "./room-grows.js";
+import { setupVillage } from "./village.js";
 import { setupRunaways } from "./runaways.js";
 import { setupFinale } from "./finale.js";
 import { doorNeeded, showDoor } from "./door.js";
@@ -113,7 +121,7 @@ function tagStatus(gift) {
   if (gift.state === "unwrapped") return "Tik voor je hint";
   const state = presentState(gift.present.id);
   if (state === "wrapping") return "Wordt nog ingepakt";
-  if (state === "locked") return "Nog niet";
+  if (state === "locked" || state === "later") return "Nog niet";
   return "Tik om te spelen";
 }
 
@@ -377,9 +385,13 @@ async function popOut(gift) {
   burstFrom(gift.box, 45);
   keepInView(gift);
   markIntroSeen();
+  setTimeout(() => grows.found(gift.present.id, gift.spot.out), reducedMotion ? 0 : 450); // something for the tree
   if (!told.has("found") && !config.presents.some((p) => p.id !== gift.present.id && (isFound(p.id) || isUnwrapped(p.id)))) {
     told.add("found");
-    companion.say([{ text: "Je hebt er een! Tik erop om het spelletje te spelen.", mood: "happy" }], { interrupt: true });
+    companion.say([
+      { text: "Je hebt er een! Tik erop om het spelletje te spelen.", mood: "happy" },
+      "O, en kijk eens in de kerstboom: voor elk cadeau dat je vindt, hangt er iets nieuws in!",
+    ], { interrupt: true });
   }
 }
 
@@ -441,7 +453,7 @@ function bubble(gift, text) {
 
 /**
  * A speech bubble above any element in the room, its tail pointing right at it.
- * Something with a face (Kaneel) speaks from its head: mark that part with
+ * Something with a face (Mistletoe) speaks from its head: mark that part with
  * data-bubble-anchor. Near the edge of the screen the bubble moves inwards to
  * stay readable, and its tail moves the other way, so it still points at the
  * speaker.
@@ -484,6 +496,7 @@ function hideBubble() {
 const canPan = () => room.scrollWidth > room.clientWidth + 4;
 
 function scrollToSceneX(x, smooth) {
+  if (camera.isFocused()) return; // never slide the room away from under a close look at something
   const matrix = scene.getScreenCTM();
   if (!matrix || !canPan()) return;
   const left = matrix.a * x + matrix.e - room.getBoundingClientRect().left + room.scrollLeft;
@@ -625,21 +638,23 @@ function clearRoomMemory() {
 }
 
 // ==========================================================================
-//  Kaneel: the welcome, and a nudge now and then
+//  Mistletoe: the welcome, and a nudge now and then
 // ==========================================================================
 
-const told = new Set(); // things Kaneel already said this visit
+const told = new Set(); // things Mistletoe already said this visit
 const allPlayed = () => config.presents.every((p) => isUnwrapped(p.id));
 
-// The very first visit: Kaneel says hello instead of a note to close
+// The very first visit: Mistletoe says hello instead of a note to close
 async function welcome() {
   const name = config.recipientName;
-  const cat = config.catName ?? "Kaneel";
+  const cat = config.catName ?? "Mistletoe";
   await companion.say([
     { text: `Mrrrauw! ${welcomeWord()}, ${name}! Ik ben ${cat}.`, mood: "happy" },
+    // mistletoe is maretak in Dutch: there's a bit of Mare in his name
+    /^mistletoe$/i.test(cat) ? { text: "Mistletoe is Engels voor maretak. Mare-tak! Daar zit jouw naam gewoon in.", mood: "happy" } : null,
     "Je Secret Santa heeft cadeaus verstopt, hier in de kamer.",
     "In elk cadeau zit een spelletje over iets van je verlanglijstje.",
-    { text: "Maar wat je écht krijgt... dat blijft een geheim tot het eind!", hold: 400 },
+    { text: firstGiftAfter() ? "Maar wat je écht krijgt... dat blijft nog even een geheim!" : "Maar wat je écht krijgt... dat blijft een geheim tot het eind!", hold: 400 },
   ]);
   const first = [...gifts.values()].find((g) => g.state === "hidden");
   if (first && !anyFoundNow()) {
@@ -650,7 +665,10 @@ async function welcome() {
   showSwipeHint();
   if (runaways.total && runaways.caughtCount() < runaways.total) {
     await wait(1500);
-    companion.say(`P.S. Er zijn ook ${runaways.total} peperkoekmannetjes uit de keuken ontsnapt. Kun jij ze vangen?`);
+    companion.say([
+      `P.S. Er zijn ook ${runaways.total} peperkoekmannetjes uit de keuken ontsnapt. Kun jij ze vangen?`,
+      "Elk mannetje dat je vangt, helpt een peperkoekdorp bouwen. Op de bakplaat bij het raam!",
+    ]);
   }
 }
 
@@ -723,6 +741,7 @@ async function playUnwrap(id) {
   liveEvent("unwrap", { id, title: gift.present.title, wish: gift.present.wish ?? "" });
   setState(gift, "unwrapped");
   updateProgress();
+  grows.refresh({ animate: true });
 
   if (!reducedMotion) {
     gift.el.classList.add("is-unwrapping");
@@ -743,17 +762,71 @@ async function playUnwrap(id) {
   afterHint();
 }
 
-// After a new hint: the big question once every game is played, otherwise how many are left
+// After a new hint: her first real present once it's time for it, the big question once
+// every game is played, otherwise how many are left
 async function afterHint() {
   if (revealedYear()) return;
+  if (firstGift()?.state === "due") {
+    const said = companion.say([
+      { text: "Wacht eens... hoor jij dat ook?", mood: "happy" },
+      "Er ritselt iets... volgens mij is er iets voor jou!",
+    ], { interrupt: true });
+    await Promise.race([said, wait(reducedMotion ? 2500 : 4200)]);
+    startFirstGift();
+    return;
+  }
   if (allPlayed()) {
     const said = companion.say({ text: "Dat was het laatste spelletje! Maar wat krijg je nou écht...?", mood: "happy" }, { interrupt: true });
     await Promise.race([said, wait(reducedMotion ? 2000 : 3400)]);
     startQuestion();
     return;
   }
+  sayHowManyLeft();
+}
+
+function sayHowManyLeft() {
   const left = config.presents.filter((p) => !isUnwrapped(p.id)).length;
-  companion.say(left === 1 ? "Nog één cadeau te gaan!" : `Nog ${left} cadeaus te gaan!`);
+  const played = config.presents.length - left;
+  const line = left === 1 ? "Nog één cadeau te gaan!" : `Nog ${left} cadeaus te gaan!`;
+  // the room grows along (js/room-grows.js): point it out now and then
+  const cosy = played === 1 ? "Zie je het vuur? Bij elk spelletje wordt het hier een beetje gezelliger."
+    : played === 3 ? "En kijk eens naar buiten: het sneeuwt steeds harder!" : null;
+  // only one of them can be played next (the others wait for her first present): that one
+  const open = [...gifts.values()].filter((g) => g.state !== "unwrapped" && presentState(g.present.id) === "ready");
+  if (left > 1 && open.length === 1) {
+    pointAt(open[0]);
+    companion.say([line, open[0].state === "found" ? `Probeer ${open[0].present.title} eens!` : `Kijk eens ${open[0].spot.label}...`, cosy]);
+    return;
+  }
+  companion.say([line, cosy]);
+}
+
+// Her first real present takes the whole screen too (js/first-gift.js)
+function startFirstGift() {
+  camera.release();
+  hints.hide();
+  companion.hush();
+  question.startFirstGift();
+}
+
+// After her first present (and the pause): every present can be played again
+function afterFirstGift() {
+  for (const gift of gifts.values()) {
+    if (gift.state !== "unwrapped") setState(gift, stateOf(gift.present));
+    if (gift.state === "found" && presentState(gift.present.id) === "ready") warmUp(gift.present.game, { delay: 2500 });
+  }
+  updateProgress();
+  if (allPlayed()) {
+    setTimeout(startQuestion, 900);
+    return;
+  }
+  const left = config.presents.filter((p) => !isUnwrapped(p.id)).length;
+  const next = [...gifts.values()].find((g) => g.state === "found") ?? [...gifts.values()].find((g) => g.state === "hidden");
+  if (next) pointAt(next);
+  companion.say([
+    { text: "Daar ben je weer! Wat een cadeau, hè?", mood: "happy" },
+    left === 1 ? "Nog één cadeau te gaan. Zoek maar!" : `Nog ${left} cadeaus te gaan. Zoek maar!`,
+  ]);
 }
 
 // The big question takes the whole screen: everything else in the room steps back first
@@ -765,11 +838,28 @@ function startQuestion() {
 }
 
 // The end: the celebration once the big present is open, then the secret behind the frame,
-// and last of all Kaneel's book about the evening (right away if there's no secret)
+// and last of all Mistletoe's book about the evening (right away if there's no secret)
 async function celebrate() {
+  grows.refresh({ animate: true }); // (the reveal: the star shines, mistletoe above the mantel)
   await finale.maybeCelebrate();
-  if (memories.hasSecret() && !secretSeen()) setTimeout(() => memories.nudgeSecret(), 1200);
-  else if (!memories.hasSecret()) setTimeout(() => storybook.give(), 1400);
+  grows.refresh({ animate: true }); // (the celebration: the fire at its warmest, the cat's hat)
+  if (memories.hasSecret() && !secretSeen()) whenLookingAround(() => memories.nudgeSecret(), 1200);
+  else if (!memories.hasSecret()) whenLookingAround(() => storybook.give(), 1400);
+}
+
+/**
+ * The ending moves the room from one surprise to the next by itself. Never while
+ * she's looking closely at something (a photo, her wish list, the letter): then
+ * it waits until she has zoomed back out, and carries on a moment later.
+ */
+async function whenLookingAround(fn, delay = 0) {
+  await camera.whenFree();
+  await wait(reducedMotion ? 0 : delay);
+  while (camera.isFocused() || document.querySelector("dialog[open]")) {
+    await camera.whenFree();
+    await wait(400);
+  }
+  fn();
 }
 
 // ==========================================================================
@@ -785,12 +875,16 @@ document.fonts?.ready.then(() => gifts.forEach((gift) => gift.state && gift.stat
 updateProgress();
 fillPhotos(scene);
 const companion = setupCompanion({ cat: document.getElementById("cat") });
+// the room grows with her evening: ornaments, the fire, the snow... (before roomLife: the
+// ornaments it adds ring a note too)
+const grows = setupRoomGrows({ scene });
 const roomLife = setupRoomLife({ scene, bubbleAt });
-const runaways = setupRunaways({ scene, bubbleAt, scrollToSceneX });
+const village = setupVillage({ companion });
+const runaways = setupRunaways({ scene, bubbleAt, scrollToSceneX, village, companion });
 const finale = setupFinale({ scene, scrollToSceneX, roomLife, runawayTotal: runaways.total, companion });
-const memories = setupMemories({ bubbleAt, scrollToSceneX, companion, onLetterClosed: () => setTimeout(() => storybook.give(), 900) });
+const memories = setupMemories({ bubbleAt, scrollToSceneX, companion, onLetterClosed: () => whenLookingAround(() => storybook.give(), 900) });
 const storybook = setupStorybook({ companion, scrollToSceneX, hasSecret: () => memories.hasSecret() });
-const question = setupQuestion({ onDone: celebrate });
+const question = setupQuestion({ onDone: celebrate, onFirstGiftOpened: () => wishlist.render(), onFirstGiftDone: afterFirstGift });
 const wishlist = setupWishlist({
   companion,
   onBigQuestion: () => startQuestion(),
@@ -831,13 +925,19 @@ function settleIn() {
     return;
   }
   showSwipeHint();
+  // her first present (or the pause after it) still going on: carry on with it
+  const gift = firstGift();
+  if (gift?.state === "due" || gift?.state === "paused") {
+    setTimeout(startFirstGift, 900);
+    return;
+  }
   // every game played: carry on with the ending, wherever she was
   if (allPlayed()) {
     if (!revealedYear()) setTimeout(startQuestion, 900);
-    else if (!finale.hasHappened()) setTimeout(() => celebrate(), 900);
-    else if (memories.hasSecret() && !secretSeen()) setTimeout(() => memories.nudgeSecret(), 900);
-    else if (storybook.ready() && !storybook.isGiven()) setTimeout(() => storybook.give(), 900);
-    else setTimeout(() => storybook.nudge(), 1400);
+    else if (!finale.hasHappened()) whenLookingAround(() => celebrate(), 900);
+    else if (memories.hasSecret() && !secretSeen()) whenLookingAround(() => memories.nudgeSecret(), 900);
+    else if (storybook.ready() && !storybook.isGiven()) whenLookingAround(() => storybook.give(), 900);
+    else whenLookingAround(() => storybook.nudge(), 1400);
   }
 }
 
@@ -884,10 +984,19 @@ if (dev) {
       },
     },
     {
+      label: "Eerste cadeau",
+      onClick: () => {
+        // two games played (the second one real), and her first present about to come
+        devToFirstGift();
+        location.reload();
+      },
+    },
+    {
       label: "Finale",
       onClick: () => {
-        // every game played, and the ending from the start: the big question
+        // every game played (her first present too), and the ending from the start: the big question
         config.presents.forEach((p) => markUnwrapped(p.id));
+        devPastFirstGift();
         resetEnding();
         location.reload();
       },

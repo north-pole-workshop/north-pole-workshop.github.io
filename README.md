@@ -4,23 +4,30 @@ A small static site: a cosy living room with presents hidden around it. Every pr
 a minigame about something on her wish list, and she can play them in any order. Winning a
 game doesn't give her the real present, only a question mark and a hint. The wish list on
 the wall fills up with "Houten keukengerei?" and the like, and the question keeps growing:
-which of these does she actually get? Once every game is played she guesses, and when you
-give the sign from the family's laptop, she unwraps the big present herself, with her finger:
-the bow, the paper, the lid, and then each real present inside.
+which of these does she actually get? After her first two games she gets the first answer:
+a real present, always one that goes with a game she just played, which she unwraps herself
+when you give the sign. Then there's a pause while everyone at home opens their own presents,
+and she plays on when you say so. Once every game is played she guesses what else she gets,
+and at your sign she unwraps the big present herself, with her finger: the bow, the paper, the
+lid, and then each real present inside.
 No build step, no frameworks, just HTML, CSS and JavaScript modules served by GitHub Pages.
+
+**Mistletoe.** The cat on the armchair, who talks to her all evening, is called Mistletoe:
+English for *maretak*. Mare-tak! He mentions it when he introduces himself, says it again
+the third time she wakes him, and adds a P.S. about it in her book.
 
 **She flies in.** Mare is on Bonaire this Christmas, so every visit starts with a short flight
 from Bonaire's pink airport to Rozenburg, and then she knocks on your front door. See "The
 flight from Bonaire" below.
 
-**She keeps the evening.** At the very end Kaneel gives her a book about her whole evening,
+**She keeps the evening.** At the very end Mistletoe gives her a book about her whole evening,
 written from what actually happened: her flight, the cookie she iced, her prints, the jar she
 weighed, your messages, her guess, the unwrapping and your letter. Pages that turn, things to
 tap, hidden gingerbread men, and a copy she can download and keep. See "Her Christmas book"
 below.
 
 **No popups to close.** Everything happens in the room itself: tap something and the camera
-zooms in on it; Kaneel the cat says what's what in little speech bubbles that go away by
+zooms in on it; Mistletoe the cat says what's what in little speech bubbles that go away by
 themselves; hints grow out of the opened presents and fly onto the wish list on the wall;
 games end with a ribbon that carries on by itself; and going in and out of a game wraps the
 screen in that present's paper. See "No popups: how the room talks to her" below.
@@ -36,29 +43,34 @@ index.html             the hub: the living room (the drawing is inline SVG in he
 manifest.webmanifest   name and icon if she adds it to her home screen
 .nojekyll              tells GitHub Pages to serve files as-is (keep it)
 
-css/style.css          shared look: colors, fonts, buttons, the win ribbon, the wrapping paper
-css/room.css           the living room: layout, animations, presents, Kaneel, camera, big question
+css/style.css          shared look: colours, fonts, shadows, motion, buttons, the win ribbon,
+                       the wrapping paper, and the room around every game (see "The look")
+css/room.css           the living room: layout, animations, presents, Mistletoe, camera, big question
 css/flight.css         the flight at the start: the cabin, the view through the window, the boarding pass
 js/config.js           <- the file you edit: her name, the presents, hints and the reveal
 js/room.js             hiding spots (where each present hides and lands) and the present drawing
-js/hub.js              the room's behaviour: grabbing, pulling out, unwrapping, Kaneel's welcome
+js/hub.js              the room's behaviour: grabbing, pulling out, unwrapping, Mistletoe's welcome
 js/camera.js           zooms the room in on what she taps (instead of opening popups)
-js/companion.js        Kaneel's speech bubbles at the top of the screen
+js/companion.js        Mistletoe's speech bubbles at the top of the screen
 js/hints.js            the hint card that grows out of an opened present
 js/wishlist.js         her wish list, taped to the wall (it writes itself)
 js/transition.js       the wrapping paper between the room and the games
 js/question.js         the ending: the big question, her guess and the reveal
-js/unwrap.js           unwrapping the big present by hand: the bow, the paper, the lid, her real presents
+js/first-gift.js       her first real present after two games, and the pause after it
+js/unwrap.js           unwrapping a present by hand: the bow, the paper, the lid, her real presents
 js/photos.js           fills every photo spot from config.photos
 js/memories.js         photos in the frames, the snow globe, the secret envelope and the cat
+js/slideshow.js        the frames in the living room going through the photos by themselves
 js/flight.js           the flight from Bonaire to Rozenburg at the start of each visit
 js/door.js             the front door she knocks on when she lands
 js/room-life.js        lamp, sleigh, fire, ornament notes, music box, stocking names
+js/room-grows.js       the room growing with her evening: ornaments, the fire, the snow, cards
+js/village.js          the gingerbread village the caught cookies build (drawn in here too)
 js/runaways.js         the five runaway gingerbread cookies
 js/finale.js           the celebration after the reveal, and the certificate on the wall
 js/certificate.js      draws the certificate (for the wall and for her book)
 js/journal.js          notes what happens during her evening (with the times), for her book
-js/storybook.js        Kaneel's notebook on the armchair, which becomes her book at the end
+js/storybook.js        Mistletoe's notebook on the armchair, which becomes her book at the end
 js/audio.js            all music and sound effects, made in the browser
 js/cheers.js           the family's cheers popping up on her screen, and her hugs back
 js/progress.js         saves progress in the browser (localStorage)
@@ -74,7 +86,7 @@ boek/                  her Christmas book: "Een bijzondere kerstavond voor Mare"
 boek/story.js          what happened, gathered from her journal, progress, prints and your photos
 boek/pages.js          the pages, chapter by chapter (the words are in here)
 boek/art.js            the drawings: the cover, the flight map, the door, the room, the dice...
-boek/kaneel.js         Kaneel in all his poses
+boek/mistletoe.js      Mistletoe in all his poses
 boek/viewer.js         the book itself: pages that turn (imports nothing; the downloaded copy uses it too)
 boek/keep.js           "Bewaar je boek": the downloaded copy, and printing
 boek/demo.js           a made-up evening for boek/?demo
@@ -91,6 +103,7 @@ games/template/        a starter to copy for each new game
 games/memory/          a finished example game (memory) you can use or copy
 
 assets/                icons, link preview image, fonts (+ their licenses)
+assets/scenes/         the rooms the games are played in: walls, garlands, counters, furniture
 photos/                <- her photos go here (see photos/README.txt for the file names)
 ```
 
@@ -116,7 +129,7 @@ and open `http://<your-computer's-local-IP>:8000` on the phone. Or just push and
 
 | Add to the URL | What it does |
 | --- | --- |
-| `?dev` | Dev mode for this tab: a **Nu winnen** (win now) button in games, plus **Opnieuw beginnen** (reset progress), **Alles vinden** (find all), **Alles uitpakken** (unwrap all) and **Finale** (every game played, ending from the start: the big question) in the room. On a phone they fold away behind a small **Dev** button in the corner. It also lets you open games that aren't ready. |
+| `?dev` | Dev mode for this tab: a **Nu winnen** (win now) button in games, plus **Opnieuw beginnen** (reset progress), **Alles vinden** (find all), **Alles uitpakken** (unwrap all), **Eerste cadeau** (two games played, her first real present about to come) and **Finale** (every game played, ending from the start: the big question) in the room. On a phone they fold away behind a small **Dev** button in the corner. It also lets you open games that aren't ready. |
 | `?dev&step=3` | In the baking game or the photo game: start at that step (handy while tuning one step). In the dice game, `step=2` starts at Pienter. |
 | `?dev&seed=7` | In the dice game: the same dice every time (any number), handy for trying something twice. |
 | `?full` / `?short` | In a game: play the full version or the short one (see "Short the first time, full when she plays again" below). |
@@ -134,7 +147,7 @@ Everything is in `js/config.js`:
 
 - `recipientName` ("Mare") and `fromName` ("je Secret Santa") fill in the greeting, the
   sign-off on the letter, the door mat, the snow globe, the certificate and the watch page.
-- `catName` is the cat on the armchair ("Kaneel"), who talks to her in the room, is the
+- `catName` is the cat on the armchair ("Mistletoe"), who talks to her in the room, is the
   chef in the baking game, the photographer in the photo game and her game-night partner
   in the dice game.
 - `flight` is the flight at the start of each visit: where she flies from and to, what's on
@@ -145,12 +158,25 @@ Everything is in `js/config.js`:
   - `id`: a short name, also used to save progress
   - `title`: the game's name, shown on the gift tag
   - `wish`: the thing on her wish list it's about ("Houten keukengerei")
-  - `real`: `true` if she actually gets it (only revealed at the very end)
+  - `real`: `true` if she actually gets it. She unwraps it herself: one as her first present
+    after two games, the others in the big present at the end
+  - `realPhoto` and `realMessage` (optional, for a real one): a photo of the actual present
+    and a line to go with it ("Ze liggen klaar als je thuiskomt!"), shown when she unwraps it
   - `color` and `spot`: the wrapping paper and where it hides
   - `game`: its folder, or `null` while you're still making it
   - `hint`: the card that comes out of the present after she wins it, a teaser and not the answer
+- `firstGift`: her first real present, early in the evening: `afterGames: 2` (after how
+  many games; `0` keeps every real present for the end) and `pause: true` (a pause after it
+  while everyone at home opens theirs; `false` lets her play on straight away). It needs at
+  least two presents marked `real: true`. See "Her first present, and the pause" below.
 - `reveal`: what the big present shows at the end (see below).
 - `secret`: the letter behind the frame, a last surprise after the reveal.
+
+**Two real presents?** Mark both with `real: true`. Right now only Kerstbakkerij is marked
+real, so until you mark your second one every real present waits for the end (the watch
+page's "Klaar voor kerstavond?" reminds you). Which one becomes her first present isn't up
+to you: it depends on which games she picks (see below). So keep each `realMessage` about
+its own present, not about "the first" or "the second".
 
 Right now there are four games: the baking game (`bakken`), the photo printer game
 (`fotoprinter`), the dice game (`dobbelen`) and the jar game (`potten`, "Kerst in een pot").
@@ -172,25 +198,30 @@ what's left to fill in (see "Klaar voor kerstavond?" below).
 
 ## How "Wat zou het worden?" plays
 
-1. **Kaneel says hello.** The first time, the cat tells her (in a few speech bubbles) that
-   every present holds a game about something on her wish list, that she can play them in
-   any order, and that what she really gets stays a secret until the end. Then the room
-   glides over to a sparkling present.
+1. **Mistletoe says hello.** The first time, the cat introduces himself ("Mistletoe is Engels
+   voor maretak. Mare-tak! Daar zit jouw naam gewoon in.") and tells her (in a few speech
+   bubbles) that every present holds a game about something on her wish list, and that what
+   she really gets stays a secret for now. Then the room glides over to a sparkling present.
 2. **After each game** the ribbon's button says "Zet het op je lijstje" (a game doesn't win
    her the present, only the idea of it). Back in the room the present pops open... and
    inside is a question mark. A hint card
    grows out of it with the thing from her list ("Van je verlanglijstje: Houten
    keukengerei?") and your teaser. After a moment (or a tap) the card flies to the wish list
-   on the wall and the line writes itself, and Kaneel says how many presents are left.
+   on the wall and the line writes itself, and Mistletoe says how many presents are left.
+   The room grows along: the fire burns bigger, the snow outside gets heavier and a card
+   joins the others on the mantel (see "The room grows with her evening" below).
 3. **Her wish list** is a paper taped to the wall between the photo frame and the fireplace:
    every game she's played with its wish and a question mark, and "? ? ?" for the rest.
    Tapping it (or the list button in the top bar, which also counts the games) zooms in;
-   tapping a line there has Kaneel repeat its hint.
+   tapping a line there has Mistletoe repeat its hint.
+   - **After her second game: her first real present.** See "Her first present, and the
+     pause" below. Its line on the wish list gets circled in red with "Echt!" straight away.
 4. **The big question.** After the last game a big present with a question mark drops into
-   the room (which stays dimly visible behind it): "Alle spelletjes gespeeld! Maar wat krijg
-   je nou écht?"
-5. **Her guess.** She ticks the things she thinks she really gets ("Meer mag ook"), or taps
-   "Ik heb geen idee!". The family sees her guess on the laptop.
+   the room (which stays dimly visible behind it): "Alle spelletjes gespeeld! Wat krijg je
+   nog meer?" (or, without a first present, "Maar wat krijg je nou écht?").
+5. **Her guess.** She ticks the things she thinks she also gets ("Meer mag ook"), or taps
+   "Ik heb geen idee!". Her first present isn't on that list any more. The family sees her
+   guess on the laptop.
 6. **Your moment.** The big present waits for your sign: on the watch page a big button
    appears, "Ze mag uitpakken!", with her guess above it. Press it when you're ready
    (say, once everyone's gathered round, or right after you've told her on a call).
@@ -207,13 +238,14 @@ what's left to fill in (see "Klaar voor kerstavond?" below).
      ripping sound and a little buzz. A tap rips one piece; the last scraps come off by
      themselves.
    - **The lid:** she slides it up, light shines out of the gap, and off it flies.
-   - **Inside:** every present marked `real: true` comes out one by one, each in the same
-     wrapping paper it had in the room (so she might recognise it). A swipe or tap tears it
-     open: its name appears, with "goed gegokt!" if she guessed it. Give a real present a
-     `realPhoto` (e.g. `realPhoto: "photos/echt-bakken.jpg"`) to show a photo of the actual
-     thing at that moment.
+   - **Inside:** every other present marked `real: true` comes out one by one, each in the
+     same wrapping paper it had in the room (so she might recognise it). A swipe or tap tears
+     it open: its name appears, with "goed gegokt!" if she guessed it. Give a real present a
+     `realPhoto` (e.g. `realPhoto: "photos/echt-bakken.jpg"`) and/or a `realMessage` to show
+     a photo of the actual thing and your line at that moment.
    - Then it all comes together: `reveal.heading`, every real present (with "goed gegokt!"
-     on the ones she guessed), how her guess did ("Je had er 1 van de 2 goed!"), your
+     on the ones she guessed, and her first present marked "je eerste cadeau"), how her
+     guess did ("Je had er 1 van de 2 goed!"), your
      `reveal.message`, and a photo and/or video if you add them (`reveal.photo`,
      `reveal.video`, files in `photos/`). If you'd rather tell or show her yourself, leave
      out the message, photo and video and mark nothing real: once the lid is off it says
@@ -222,15 +254,63 @@ what's left to fill in (see "Klaar voor kerstavond?" below).
      A reload halfway starts the unwrapping again (your sign is remembered).
 8. **The celebration.** "Vrolijk kerstfeest!" turns the lights down, snow falls inside, a
    banner says "Vrolijk kerstfeest, Mare!" and her certificate appears on the wall, and the
-   camera goes over to look at it. Then the frame wiggles: the secret letter is the next
-   little surprise.
-9. **Her book.** Once she has read the letter, Kaneel's notebook turns into a book about her
-   whole evening and Kaneel gives it to her (see "Her Christmas book" below).
+   camera goes over to look at it. The room stays dark and cosy, but a little light stays
+   around everything she can still tap: the certificate, the photo frames, her wish list, the
+   snow globe, the lamp, Mistletoe and later her book (whose glow breathes until she opens it).
+   Then the frame wiggles; one tap tips it, and the secret letter is the next little surprise.
+   The ending goes from one surprise to the next by itself, but never while she's looking
+   closely at something: if she opens a photo or her wish list along the way, it waits until
+   she zooms back out.
+9. **Her book.** Once she has read the letter, Mistletoe's notebook turns into a book about her
+   whole evening and Mistletoe gives it to her (see "Her Christmas book" below).
 
-Everything is saved, so a reload carries on where she was (her guess, the waiting present,
-your sign).
+Everything is saved, so a reload carries on where she was (her first present, the pause,
+her guess, the waiting present, your sign).
 Afterwards the real ones on her wish list are circled in red with "Echt!", her guesses say
 "jouw gok", and zooming in on the list offers "Bekijk de onthulling nog eens".
+
+## Her first present, and the pause
+
+You're giving her two presents, and the first one comes early: right after her first two
+games. It always goes with one of the games she played, so the moment makes sense ("Daar
+ging Kerst in een pot dus over!").
+
+**How the room makes sure of that.** She can pick any game first. If that one is one of your
+real presents, nothing changes: her second game can be anything. If it isn't, the room quietly
+holds the other presents back for a moment (they're "stuck", or say "Nog niet") and leaves
+just one real present to play, and Mistletoe points her to it. The presents that wait are
+always one real and one not, so they give nothing away about which is which. If both of her
+first two games are real presents, she gets the one she just played. All presents can be
+played again after the pause.
+
+**The moment itself**, after the hint card of her second game has flown onto her wish list:
+
+1. Mistletoe hears something rustle, and a present drops in, wrapped in the paper of the game
+   it goes with: "Twee spelletjes gespeeld! Een écht cadeau voor jou! Het heeft iets met
+   Kerst in een pot te maken..."
+2. On the watch page a gold panel appears, "Een écht cadeau voor Mare!", with "Ze mag
+   uitpakken!". Gather everyone and press it. (Without a watch page she opens it herself;
+   after 90 seconds without your sign she may anyway, as at the end.)
+3. She unwraps it by hand, like the big present at the end: the bow, the paper, the lid, and
+   out comes what it is ("Voorraadpotten, precisieweegschaal & kookboeken!") with its
+   `realPhoto` and `realMessage`.
+4. **The pause.** "Even pauze. Nu is Rozenburg aan de beurt!" Mistletoe holds up a "Pauze!"
+   sign while everyone at home opens their presents. She can send hearts, laughs and
+   claps from her screen; they float up over the watch page. Your cheers, messages and photos
+   still reach her (the "📸 Stuur een foto" button lights up: a good moment to send one of
+   you with your presents). On the watch page a green panel counts the minutes and has the
+   button "Mare mag weer verder!".
+5. When you press it, her screen says "De pauze is voorbij! Je mag weer verder!", and with
+   "Verder spelen" she's back in the room, where every present can be played again.
+
+**Just in case.** Without a watch page, or when the laptop has been gone for a minute, she
+sees "Verder spelen" herself. After half an hour, a small "Zelf verder spelen" appears anyway.
+A reload carries on where she was (waiting for your sign, unwrapping, or the pause).
+
+**Getting ready.** While she plays her second game, the watch page's list says "Na dit
+spelletje krijgt Mare haar eerste cadeau!", so you can get your own presents out.
+`firstGift.pause: false` skips the pause; `firstGift.afterGames: 0` keeps every real
+present for the big present at the end, as before.
 
 ## No popups: how the room talks to her
 
@@ -239,10 +319,13 @@ There are no notes or windows with a close button. Instead:
 - **The camera.** Tapping the photo frames, the snow globe, the wish list, the envelope or the
   certificate zooms the room in on it (`js/camera.js`). She zooms back out with "Terug" at the
   bottom, by tapping anywhere else in the room, or with Escape on a laptop. Extra buttons for
-  that thing sit next to "Terug" ("Opslaan als foto" for the certificate, for example).
-- **Kaneel** (`js/companion.js`) talks in little speech bubbles at the top of the screen. They
+  that thing sit next to "Terug" ("Opslaan als foto" for the certificate, for example). In the
+  dark room (the lamp off, or after the celebration) the light comes up while she looks closely
+  at something, so a photo or the certificate is easy to see, and the room never glides off by
+  itself while she's zoomed in.
+- **Mistletoe** (`js/companion.js`) talks in little speech bubbles at the top of the screen. They
   go away by themselves after long enough to read; a tap skips to the next line. If she's
-  been looking around for a while without finding anything, Kaneel points at a hiding spot
+  been looking around for a while without finding anything, Mistletoe points at a hiding spot
   (at most three times a visit).
 - **Hint cards** (`js/hints.js`) grow out of the opened present, with a thin bar showing how
   long until they go by themselves. A tap anywhere puts it away (a fresh one flies to the wish
@@ -284,7 +367,7 @@ drawings themselves are of Bonaire and Rozenburg: the view through the window is
 is at the top of `js/flight.js`. Set `flight: null` in `js/config.js` to start at the front
 door instead, or add `?noflight` to the address to skip it once.
 
-**A few more small nods to Bonaire:** Kaneel greets her with "Bon bini" (welcome in Papiamentu,
+**A few more small nods to Bonaire:** Mistletoe greets her with "Bon bini" (welcome in Papiamentu,
 `flight.welcome`), a pink flamingo hangs among the baubles in the Christmas tree (no words, it
 just rings a note like the other baubles), and the watch page shows what time it is where she is.
 
@@ -294,15 +377,19 @@ All the text is Dutch. To reword something, search for it in these files:
 
 - Gift tags, wishes, hints, the reveal and the secret letter: `js/config.js`
 - The boarding pass and the flight map: `flight` in `js/config.js`; what the captain says: `js/flight.js`
-- What Kaneel says: `js/hub.js` (the welcome, nudges, "Nog 3 cadeaus te gaan!"),
-  `js/wishlist.js` (the wish list), `js/memories.js` (frames, snow globe, the secret),
+- What Mistletoe says: `js/hub.js` (the welcome, nudges, "Nog 3 cadeaus te gaan!", the fire and
+  the snow), `js/village.js` (the gingerbread village), `js/runaways.js` (the cookies themselves),
+  `js/wishlist.js` (the wish list), `js/memories.js` (frames, snow globe, the secret, her
+  prints in the frame),
   `js/finale.js` (the certificate) and `js/hints.js` (the card flying to the list)
 - The big question's lines and the room's labels: `js/question.js` and `index.html`
+- Her first present and the pause: `js/first-gift.js` and `index.html` (what Mistletoe says
+  before and after it: `afterHint()` and `afterFirstGift()` in `js/hub.js`)
 - The certificate itself (it's drawn as a picture): `drawCertificate()` in `js/finale.js`
 - Speech bubbles over things in the room: `js/hub.js` (presents), `js/memories.js` (envelope,
   cat), `js/runaways.js` (gingerbread cookies), `js/room-life.js` (music box)
 - What the chef says, and each game's win ribbon: the game's own `.js` file in `games/`
-  (for Kerst in een pot also `recipes.js`: the recipes, the jars' labels and Kaneel's jokes)
+  (for Kerst in een pot also `recipes.js`: the recipes, the jars' labels and Mistletoe's jokes)
 - The family's watch page: `watch/index.html` and `watch/watch.js`
 
 ## The living room
@@ -313,7 +400,7 @@ and `table` (under the tablecloth). Pick one per present with `spot` in `js/conf
 
 How it plays:
 
-1. The first time, Kaneel explains how it works (see above).
+1. The first time, Mistletoe explains how it works (see above).
 2. Presents she can take sparkle now and then. She **grabs one and pulls**: it stretches,
    then pops free and hops out onto the rug with a gift tag. A plain tap only tugs it and
    says "Pak hem vast en trek hem eruit!".
@@ -331,14 +418,51 @@ To move a hiding spot or where presents land, edit the numbers in `js/room.js` (
 spot's `zone` is the invisible area she can grab). The drawing itself is plain SVG in
 `index.html`: each `slot-*` group sits just behind the furniture that hides its present.
 
+**In the dark** (the lamp off, and after the celebration) a dark layer lies over the room
+(`#night` in `index.html`), with holes of light around the things she can tap: one ellipse
+per thing in `#r-night-mask`, plus a warm glow (`.r-halo`) around the main ones. Add or move
+an ellipse there to light something else. The certificate's and the book's only show once
+they're there, the mistletoe's after the reveal (`css/room.css`, "A room that reacts"). The
+gingerbread village has a pool of its own, and its finished buildings' windows glow in the
+dark. The presents and the envelope lie on top of the dark layer, so they're always bright.
+
 ## Extras that make the room come alive
 
 - **The front door.** After the flight she lands outside the house, at a green door with her name
   on the welcome mat. She taps to knock, the door swings open and she walks in.
-- **Runaway gingerbread.** Five little gingerbread cookies are hiding in the room: by the
-  sign, in the wreath, on the lamp, hanging on the tree and outside the window. Tapping one
-  catches it (the count is in the top bar). Catch all five and they line up on the mantel.
-- **Things to poke:** the lamp switches the room to cozy evening light, the window sends
+- **The room grows with her evening** (`js/room-grows.js`). Every present she finds hangs
+  something from its game on the Christmas tree (a gingerbread star, a little polaroid, a
+  die, a jar; any other game gets a tiny present), with a little light flying from the
+  present to the tree. The star shines brighter as the evening goes on. Every game she plays
+  makes the fire bigger and warmer (extra flames, glowing embers, sparks now and then, and a
+  warm glow over the room) and puts a Christmas card on the mantel. Outside the snow gets
+  heavier: more and bigger snowflakes, deeper snow, snow on the trees, frost on the glass,
+  and a snowman that gets built bit by bit. After the big reveal a sprig of mistletoe hangs
+  above the mantel, with a little tag that says "Mare-tak", and at the celebration the cat
+  on the armchair gets a Christmas hat. It all follows from her progress, so it's the same
+  after a reload, and the family sees it too. The steps go from 0 (just arrived) to 6 (the
+  celebration): one for each game (counted as if there are four), one for the reveal and one
+  for the celebration; the sizes for each step are at "The room grows with her evening" in
+  `css/room.css`.
+- **Runaway gingerbread and their village.** Five little gingerbread cookies are hiding in
+  the room: by the sign, in the wreath, on the lamp, hanging on the tree and outside the
+  window. Tapping one catches it (the count is in the top bar), and off it goes to the
+  baking tray on the floor by the window to help build a gingerbread village
+  (`js/village.js`): the more she catches, the faster it goes. Every new builder brings a
+  piece along, and then they build piece by piece while she's in the living room (they rest
+  while she plays a game, and while her presents or the pause cover the room): the plan in
+  icing, the walls, the roof, the sweets on top and last the lights. Five buildings: a
+  cottage, the bakery, a little church, a windmill and a Christmas tree on the square. One
+  builder alone needs about three minutes a building, five of them get the whole village
+  done in about three minutes. When it's finished the windmill turns, the chimney smokes,
+  every window is lit (in the dark at the end too) and the builders dance. Tap the village
+  to watch them up close; Mistletoe tells how far they are. How far they got is saved on her
+  phone and goes into her book. To make them faster or slower, change `WORK_PER_STAGE` at
+  the top of `js/village.js`. On a small screen a cookie's tap area grows to fingertip size,
+  but a tap on that extra edge that lands on something else (the snow globe beside the
+  window cookie) goes to that thing.
+- **Things to poke:** the lamp switches the room to cozy evening light (with a soft light left
+  around the things she can tap), the window sends
   Santa's sleigh past the moon (it also flies by now and then), the fire roars and throws
   sparks, every ornament on the tree plays a note, and the music box on the side table turns
   the music on and off. The cat wakes up and purrs.
@@ -374,34 +498,53 @@ Photo spots, each showing a painted winter scene until you add a photo:
 | The little frame on the mantel | `mantel.jpg` |
 | Inside the snow globe on the windowsill | `globe.jpg` |
 | A pinned polaroid in each step of the baking game (the last one also shows when she wins) | `mix.jpg`, `roll.jpg`, `bake.jpg`, `decorate.jpg` |
-| Optional, the photo the printer prints in the photo game if she'd rather not take a selfie (otherwise Kaneel prints his own) | `fotoprinter.jpg` |
-| Tucked into Kaneel's cookbook in "Kerst in een pot" (and shown when she wins it) | `kookboek.jpg` |
+| Optional, the photo the printer prints in the photo game if she'd rather not take a selfie (otherwise Mistletoe prints his own) | `fotoprinter.jpg` |
+| Tucked into Mistletoe's cookbook in "Kerst in een pot" (and shown when she wins it) | `kookboek.jpg` |
 | Optional, on the reveal at the end (set `reveal.photo`) | e.g. `onthulling.jpg` |
-| Extra photos she can swipe to in the frames | `album-1.jpg`, `album-2.jpg`, `album-3.jpg` |
+| Extra photos for the frames | `album-1.jpg`, `album-2.jpg`, `album-3.jpg` |
 
 Names and captions are set under `photos` in `js/config.js`; add as many extra photos as
 you like there. Her prints, your photos from the laptop and `reveal.photo` also end up in her
 Christmas book. The photos she prints in the photo game join them in the frames by themselves,
 and so do the photos the family sends from the watch page ("📸 Stuur een foto", see below).
 Open the site with `?dev` to see which file each empty spot is waiting for.
+
+**The frames go through the photos by themselves** (`js/slideshow.js`). Every few seconds
+the next photo fades in: the big frame above the couch goes through all of them in order
+(the living room's own photos, the family's, your extra photos and the games', then her
+prints), the little one on the mantel stays about half the album ahead of it, and they never
+show the same photo at the same time. Each frame starts with its own photo (`wall.jpg`,
+`mantel.jpg`); without one it simply starts with another photo. Back from a game, the big
+frame carries on where it was, so over the evening every photo comes by. With just one photo
+it stays in the big frame, with two there's one in each frame. A photo that doesn't have the
+frame's shape (a portrait photo, say) isn't cut off: the sides are a soft blurred copy of
+it, as in the close-up. After the photo game her new prints come by first, and Mistletoe
+points them out; a photo the family sends goes into the big frame as soon as its polaroid
+has left her screen (or first thing when she's back from a game). The family sees the frames
+change on the watch page too (her prints and the family's photos go there as smaller copies,
+so it stays quick). To change how long each photo stays, edit `PERIOD` at the top of
+`js/slideshow.js` (7 seconds).
+
 Keep photos around 1200 px wide so they load quickly on her phone. The repository is public,
 so the photos can be seen by anyone who finds it.
 
 What she can do in the room:
 
-- **Tap a photo frame**: the camera zooms in and the photos change right inside the frame
-  (every photo that exists, with its caption on a little label underneath). She swipes, taps
-  the photo, or uses the arrows. Portrait photos aren't cut off: the empty sides are a soft
-  blurred copy of the photo.
+- **Tap a photo frame**: the camera zooms in on the photo it's showing, and the photos change
+  right inside the frame (every photo that exists, with its caption on a little label
+  underneath). She swipes, taps the photo, or uses the arrows. Portrait photos aren't cut off:
+  the empty sides are a soft blurred copy of the photo. Back in the room, the frame keeps the
+  photo she stopped at and carries on from there.
 - **Tap the snow globe**: the camera comes close (her photo is inside, "Fijne kerst, Mare" is
   on the base) and every tap shakes it.
-- **Poke the cat** on the armchair. She opens her eyes and says something.
-- **The secret.** Before the big reveal, zooming in on the big frame makes Kaneel wonder
+- **Poke the cat** on the armchair. He opens his eyes and says something.
+- **The secret.** Before the big reveal, zooming in on the big frame makes Mistletoe wonder
   what's behind it. Once the reveal is done (`afterReveal`), there's a "Kijk achter de lijst"
   button: the frame tips crooked and an envelope flutters down onto the couch. Tapping it
   zooms in, the envelope opens and your letter slides out, with an optional video (for
   example the whole family saying "Vrolijk kerstfeest!"). After the celebration, the frame
-  wiggles to point her at it. The envelope stays on the couch, so she can read it again.
+  wiggles to point her at it, and a tap on the wiggling frame tips it straight away (no
+  detour past the photos). The envelope stays on the couch, so she can read it again.
 
 Write the letter under `secret` in `js/config.js`. For a video, put a short `.mp4` in `photos/`
 and set `video: "photos/message.mp4"`. The family sees all of it on the watch page too.
@@ -409,13 +552,13 @@ and set `video: "photos/message.mp4"`. The family sees all of it on the watch pa
 ## Her Christmas book ("Een bijzondere kerstavond voor Mare")
 
 When the evening is over she gets a book about it: an illustrated storybook and scrapbook in
-one, written by Kaneel, made from what actually happened. It's the last surprise, and the
+one, written by Mistletoe, made from what actually happened. It's the last surprise, and the
 thing she keeps.
 
-**How she gets it.** All evening Kaneel sleeps on the armchair with a little notebook tucked
+**How she gets it.** All evening Mistletoe sleeps on the armchair with a little notebook tucked
 under his chin; when she pokes him, now and then he says he's writing everything down ("Niet
 spieken!"). After your letter (or right after the celebration if there is no letter) the
-notebook becomes a red book with a gold ribbon on the armrest, Kaneel tells her about it, and
+notebook becomes a red book with a gold ribbon on the armrest, Mistletoe tells her about it, and
 a book button appears in the top bar. Either one opens it (`boek/`), wrapped in paper like a
 present. On a reload it's still there, glowing until she has opened it.
 
@@ -423,20 +566,21 @@ present. On a reload it's still there, glowing until she has opened it.
 
 | Chapter | Made from |
 | --- | --- |
-| The cover, her bookplate, Kaneel's foreword, the contents | her name, the date ("Kerstavond 2026"), the chapters (tap one to leaf through to it) |
+| The cover, her bookplate, Mistletoe's foreword, the contents | her name, the date ("Kerstavond 2026"), the chapters (tap one to leaf through to it) |
 | De reis | your `flight` settings, the time she stood at the gate (on Bonaire and in Rozenburg), and how many seconds the nine-hour flight took; her boarding pass is taped in (tap it to turn it over) |
-| Klop, klop! | when she knocked, Kaneel's "Bon bini", whether you were already watching |
+| Klop, klop! | when she knocked, Mistletoe's "Bon bini", whether you were already watching |
 | Verstoppertje | a sketch of the room with where she found each present, in order, with the times, and the runaway gingerbread men |
+| Het eerste cadeau (between her games, where it happened) | the present in its paper, what was in it, when you gave the sign, its `realPhoto` and `realMessage`, and the pause: how long you were unwrapping, and the hearts she sent home |
 | One chapter per game, in the order she won them | **Kerstbakkerij**: her own gingerbread man exactly as she iced it (her icing lines, candy, sprinkles), her six cut-out cookies on a tray and how they came out of the oven. **Klik & Print**: her prints as polaroids. **Dobbelavond**: the score sheets with her numbers. **Kerst in een pot**: her jar and the grams she weighed. Every game: its stars, the time, and the wish it put on her list |
 | De familie keek mee | when you started watching, your messages as notes, the hearts and claps you sent, your photos, her hugs |
 | De grote vraag | her guess, under a flap she lifts, and when you gave the sign |
-| Uitpakken! | her real presents (with "goed gegokt!"), your `reveal.message` and photos |
+| Uitpakken! | the real presents from the big one (with "goed gegokt!"), your `reveal.message` and photos |
 | Feest! | the party and her certificate (tap it to see it big) |
 | Een geheimpje | the envelope (tap to open it) and your letter on a page of its own |
-| Kaneels kladblok | what Kaneel counted: how often Mare woke him up, shook the snow globe, your hearts, her stars, how long the evening took |
-| Einde | Kaneel asleep by the fire, and how many hidden gingerbread men she found |
+| Het kladblok van Mistletoe | what Mistletoe counted: how often Mare woke him up, shook the snow globe, your hearts, the hearts she sent home in the pause, her stars, how long the evening took |
+| Einde | Mistletoe asleep by the fire, and how many hidden gingerbread men she found |
 
-Kaneel is everywhere: on the cover, writing the foreword, in the margins with his blue pen,
+Mistletoe is everywhere: on the cover, writing the foreword, in the margins with his blue pen,
 in a chef's hat by the cookie. Tap him and he says something. About a dozen gingerbread men
 have escaped into the book and hide on the pages, behind photos and drawings; the contents page
 dares her to find them all.
@@ -479,7 +623,7 @@ hint card) gives her the full version:
 | Game | The first time | Nog een keer spelen |
 | --- | --- | --- |
 | Kerstbakkerij | Four steps; the cookies stay on the counter after the oven | Plus moving them to the cooling rack with the wooden spatula |
-| Klik & Print | A quicker pairing (fewer devices nearby, a 3-colour code) and two photos: the robin and Kaneel | Four colours, and a third photo: the sleigh in front of the moon |
+| Klik & Print | A quicker pairing (fewer devices nearby, a 3-colour code) and two photos: the robin and Mistletoe | Four colours, and a third photo: the sleigh in front of the moon |
 | Dobbelavond | Worp op Worp with two missions, and one round of Pienter | Three missions, and two rounds |
 | Kerst in een pot | Two recipes to choose from, six jars on the shelf, three layers to weigh | A third recipe, nine jars, five layers (with a tiny pinch of cinnamon or salt: 1 to 3 grams, to the tenth of a gram) |
 
@@ -493,7 +637,7 @@ One present, four steps on one page (`games/bakken/`), together a batch of ginge
 wooden utensils. It's inspired by the wooden cooking utensils on her list. A chef cat explains
 each step and cheers her on. After each step a ribbon shows her stars and moves on to the
 next step by itself; after the last one she wins the present (one star rating: the average).
-Nobody can fail: every step ends, even a burnt cookie (Kaneel eats that one).
+Nobody can fail: every step ends, even a burnt cookie (Mistletoe eats that one).
 
 | Step | What she does | Stars for |
 | --- | --- | --- |
@@ -522,7 +666,7 @@ whole game.
 ## The photo game (Klik & Print)
 
 One present, three steps on one page (`games/fotoprinter/`), inspired by the mini photo
-printer on her list. Kaneel, in his Santa hat, talks her through it, and a little printer
+printer on her list. Mistletoe, in his Santa hat, talks her through it, and a little printer
 sits at the bottom of the screen. After each step a ribbon shows her stars and carries on;
 at the end her prints hang on a photo wall under a string of lights and she wins the
 present (her stars: the average of pairing and photos). Like every present it's a "maybe":
@@ -531,23 +675,23 @@ present (her stars: the average of pairing and photos). Like every present it's 
 | Step | What she does | Stars for |
 | --- | --- | --- |
 | 1. Koppelen (`pair.js`) | Taps the printer to switch it on, and a Bluetooth list fills up: three MiniPrints and some silly devices ("Rudolf's rode neus", "Oma's breimachine"). She flips the printer over to read its name on the label, picks hers, then taps back the colour code its light blinks (3 colours the first time, 4 in the full version). A test print rolls out: "Hallo Mare!" | Few mistakes |
-| 2. Fotojacht (`hunt.js`) | Looks through a camera at a snowy Dutch village: swipe to look around, pinch (or 1×/2×/3×) to zoom. The photos to take: the robin while it sings, Kaneel while he waves from one of his hiding spots, and (in the full version) Santa's sleigh in front of the moon. Each photo gets stars and a tip from Kaneel; she prints it or tries again | Big enough, in the middle, the right moment, and not blurry (hold still) |
-| 3. Kerst-selfie (`selfie.js`) | Asked first. With "Camera aan" her front camera fills the viewfinder, she drags a Santa hat, antlers and a red nose onto her face, and a 3-2-1 countdown takes the photo. With "Liever niet" (or no camera) Kaneel prints a selfie of his own instead, or your `photos/fotoprinter.jpg` if you add one | |
+| 2. Fotojacht (`hunt.js`) | Looks through a camera at a snowy Dutch village: swipe to look around, pinch (or 1×/2×/3×) to zoom. The photos to take: the robin while it sings, Mistletoe while he waves from one of his hiding spots, and (in the full version) Santa's sleigh in front of the moon. Each photo gets stars and a tip from Mistletoe; she prints it or tries again | Big enough, in the middle, the right moment, and not blurry (hold still) |
+| 3. Kerst-selfie (`selfie.js`) | Asked first. With "Camera aan" her front camera fills the viewfinder, she drags a Santa hat, antlers and a red nose onto her face, and a 3-2-1 countdown takes the photo. With "Liever niet" (or no camera) Mistletoe prints a selfie of his own instead, or your `photos/fotoprinter.jpg` if you add one | |
 
 Every photo slides out of the printer slowly and develops as it comes; she pulls it out
 with a swipe up (or it comes loose by itself) and it lands on a little pile in the corner.
 If the page reloads, she carries on at the step she was at, with the photos she printed.
 
 **The prints stay.** They're saved in her browser, and back in the living room they show up
-in the photo frames among your photos.
+in the photo frames among your photos (the first time, the big frame shows them first).
 
 **The camera** only switches on after she taps "Camera aan", and goes off as soon as the
 photo is taken. The live camera image never leaves her phone: the family's watch page shows
 "Selfie-tijd!" in its place. The selfie she prints is on her screen, so the family does see
 that, and it's kept on her phone only. Nothing is uploaded anywhere.
 
-**Changing things:** what Kaneel says is in the step's `.js` file. The photo assignments
-(`ALL_TASKS`, with how big the subject must be and Kaneel's tips; the short version takes the
+**Changing things:** what Mistletoe says is in the step's `.js` file. The photo assignments
+(`ALL_TASKS`, with how big the subject must be and Mistletoe's tips; the short version takes the
 first two) are in `hunt.js`,
 and the silly devices (`OTHERS`) at the top of `pair.js`. The village is plain SVG in
 `games/fotoprinter/index.html`, with its animations in `scene.css`.
@@ -558,7 +702,7 @@ prints for the steps before), and `step=3` at the selfie. **Nu winnen** skips th
 ## The dice game (Dobbelavond)
 
 One present (`games/dobbelen/`, in the stocking), inspired by the two dice games on her list,
-Keer op Keer deluxe and Clever deluxe. It's a game night with Kaneel: two quick rounds that
+Keer op Keer deluxe and Clever deluxe. It's a game night with Mistletoe: two quick rounds that
 play a real part of each game's loop, on one double-sided board. Like every present it's a
 "maybe": set `real: true` in `js/config.js` if you're giving her the games (if it's only one
 of the two, say which in `reveal.message`). The wish line names both; change it to
@@ -569,9 +713,9 @@ wipe-clean board and a dice tray.
 
 | Round | How it plays | Stars for |
 | --- | --- | --- |
-| 1. Worp op Worp (`worp.js`, after Keer op Keer) | A board of 9 columns and 7 rows of coloured boxes, with stars, column points and 4 jokers (!). Each throw has 3 colour dice and 3 number dice. She picks one of each and crosses off exactly that many connected boxes of that colour, starting in the middle column E or next to earlier crosses. A joker face (?) stands for any colour or number and costs an exclamation mark. She and Kaneel take turns throwing: the thrower picks first and the other picks from the four dice that are left. Kaneel has his own little board next to his face. It's played like the deluxe edition's cooperative side, with a mission card: fill column E, cross 3 stars (and in the full version: fill one more column). | Few throws (3 stars: 6 or fewer the first time, 8 or fewer in the full version) |
-| Between | Kaneel hands her the eraser: she wipes the board clean with her finger (a tap on the eraser does it for her), and the board flips over. | |
-| 2. Pienter (`pienter.js`, after Clever) | Six dice: white, yellow, blue, green, orange and pink. She throws, picks one and uses it in its colour's area; every lower die slides onto the silver tray. She throws what's left, three picks in all. Then Kaneel takes his turn (he always grabs the highest), and she may use one die from his silver tray. White counts as any colour; blue counts blue + white. Bonus boxes fire straight away and can set each other off: crosses, numbers, a re-roll, +1 (another die from the silver tray) and paw prints (worth as much as her weakest area at the end). One round the first time, two in the full version; then the areas are added up. | Points (3 stars: 22 or more for one round, 45 or more for two) |
+| 1. Worp op Worp (`worp.js`, after Keer op Keer) | A board of 9 columns and 7 rows of coloured boxes, with stars, column points and 4 jokers (!). Each throw has 3 colour dice and 3 number dice. She picks one of each and crosses off exactly that many connected boxes of that colour, starting in the middle column E or next to earlier crosses. A joker face (?) stands for any colour or number and costs an exclamation mark. She and Mistletoe take turns throwing: the thrower picks first and the other picks from the four dice that are left. Mistletoe has his own little board next to his face. It's played like the deluxe edition's cooperative side, with a mission card: fill column E, cross 3 stars (and in the full version: fill one more column). | Few throws (3 stars: 6 or fewer the first time, 8 or fewer in the full version) |
+| Between | Mistletoe hands her the eraser: she wipes the board clean with her finger (a tap on the eraser does it for her), and the board flips over. | |
+| 2. Pienter (`pienter.js`, after Clever) | Six dice: white, yellow, blue, green, orange and pink. She throws, picks one and uses it in its colour's area; every lower die slides onto the silver tray. She throws what's left, three picks in all. Then Mistletoe takes his turn (he always grabs the highest), and she may use one die from his silver tray. White counts as any colour; blue counts blue + white. Bonus boxes fire straight away and can set each other off: crosses, numbers, a re-roll, +1 (another die from the silver tray) and paw prints (worth as much as her weakest area at the end). One round the first time, two in the full version; then the areas are added up. | Points (3 stars: 22 or more for one round, 45 or more for two) |
 
 **The deluxe touches:** the dice roll in a felt-lined dice tray; the colour dice and boxes have
 shapes on them as well as colours (like the deluxe dice for colour-blind players); she draws
@@ -579,7 +723,7 @@ with a marker and wipes it off again ("no score pad needed"); the silver tray is
 the table; and Pienter has a new colour, as Clever deluxe has: flamingo pink, a small nod to
 Bonaire. The names and boards are original (no copied score sheets or logos).
 
-**Never too long:** Kaneel plays along and leaves her good dice, and the dice quietly help a
+**Never too long:** Mistletoe plays along and leaves her good dice, and the dice quietly help a
 little more the longer round 1 takes, so the missions are done in about 5 to 7 throws the
 first time (6 to 10 in the full version). The short version takes about 2 to 3 minutes, the
 full one 4 or 5. After round 1 her result is saved, so a reload starts at Pienter.
@@ -588,7 +732,7 @@ full one 4 or 5. After round 1 her result is saved, so a reload starts at Piente
 follows along: what she threw (once the dice have landed), the columns she fills, every
 mission, chain reactions and the final scores.
 
-**Changing things:** what Kaneel says is in `worp.js` and `pienter.js`. The board, the stars,
+**Changing things:** what Mistletoe says is in `worp.js` and `pienter.js`. The board, the stars,
 the column points, the missions (`MISSIONS`; the short version takes the first two) and the
 dice's helping hand are in `worp-rules.js`; Pienter's areas, bonuses and the number of rounds
 in the full version (`ROUNDS`) in `pienter-rules.js`. Those two files are only rules
@@ -600,15 +744,15 @@ same dice every time. **Nu winnen** skips the whole game.
 ## The jar game (Kerst in een pot)
 
 One present (`games/potten/`, behind the armchair), inspired by three things on her list: storage
-jars (voorraadpotten), a precision scale for weighing food, and cookbooks. Kaneel's cookbook
+jars (voorraadpotten), a precision scale for weighing food, and cookbooks. Mistletoe's cookbook
 has recipes for Christmas presents in a jar; she makes one, weighing every layer to the gram,
 and wraps it up. Like every present it's a "maybe": set `real: true` in `js/config.js` if
 you're giving her (some of) these, and say which in `reveal.message`.
 
 | Step | What she does | Stars for |
 | --- | --- | --- |
-| The cookbook (`book.js`) | "Kaneels Kerstkookboek" lies on the counter. She opens it and leafs through the recipes (arrows or a swipe): *Warme chocolademelk*, *Kerstgranola* and, playing again, *Kerstkoekjes-mix*. Each recipe has a drawing of the finished jar, what goes in it, and a note from Kaneel. "Deze maak ik!" picks one | |
-| 1. De voorraadkast (`pantry.js`) | A cupboard full of glass storage jars with handwritten labels: clip-top, bamboo and screw lids. She taps the ones on the shopping list; some look alike (sugar, salt and rice; cacao and coffee; nuts and coffee beans), so she reads the labels. Kaneel jokes about the wrong ones | No wrong jars: 3 stars |
+| The cookbook (`book.js`) | "Het kerstkookboek van Mistletoe" lies on the counter. She opens it and leafs through the recipes (arrows or a swipe): *Warme chocolademelk*, *Kerstgranola* and, playing again, *Kerstkoekjes-mix*. Each recipe has a drawing of the finished jar, what goes in it, and a note from Mistletoe. "Deze maak ik!" picks one | |
+| 1. De voorraadkast (`pantry.js`) | A cupboard full of glass storage jars with handwritten labels: clip-top, bamboo and screw lids. She taps the ones on the shopping list; some look alike (sugar, salt and rice; cacao and coffee; nuts and coffee beans), so she reads the labels. Mistletoe jokes about the wrong ones | No wrong jars: 3 stars |
 | 2. Afwegen (`weigh.js`) | A precision scale with an LCD that shows tenths of a gram, and a big empty jar on top: 412,6 g, so first **TARRA**, and again before every layer. She holds the jar in her hand to pour (the longer she holds, the faster it flows, and a little more comes out after she lets go), taps for a pinch, and scoops out the extra with "Lepel eruit" if she poured too much. "Klaar" when she's happy; exactly on the target and it goes by itself ("Precies 50,0 g!"). The layers stack up in the jar | How close every layer is (within 1%, or half a piece for nuts and the like: 3 stars) |
 | 3. Inpakken (`pack.js`) | The lid clicks shut, a gingham cloth on top, a red bow with the topping tucked in (a candy cane, a cinnamon stick or a star cookie cutter) and a tag that writes itself: "Voor Mare" | |
 
@@ -619,12 +763,53 @@ the same recipe.
 
 **Changing things:** the recipes, the ingredients and how they pour are in `recipes.js`: the
 layers and their grams (`layers`, and `short` for the first play), the lookalike jars
-(`decoys`), each ingredient's label, flow and pinch, and what Kaneel says about a wrong jar.
-How close counts as perfect is `tolerance()` there too. What Kaneel says while weighing is in
+(`decoys`), each ingredient's label, flow and pinch, and what Mistletoe says about a wrong jar.
+How close counts as perfect is `tolerance()` there too. What Mistletoe says while weighing is in
 `weigh.js`; the drawings (jars, textures, the LCD) are in `art.js`.
 
 **Testing it:** `games/potten/?dev&step=2` starts at the scale (`&recipe=granola` or
 `&recipe=koekjes` for another recipe), and **Nu winnen** skips the whole game.
+
+## The look
+
+Everything shares one palette and one set of materials, so the room, the
+games, the watch page and the book feel like one place: Mistletoe's house on
+Christmas Eve. The pieces live at the top of `css/style.css`:
+
+- **Colours**: night greens, cranberry, gold, paper and candlelight
+  (`--night`, `--cranberry`, `--gold`, `--gold-light`, `--paper`, `--candle`...).
+- **Materials**: warm paper with a faint grain (`--grain`) for notes, speech
+  bubbles and tags; glossy candy buttons (`.btn`, recolour one with `--btn-bg`
+  and `--btn-edge`, or use `.btn--gold`); glass for quiet buttons and pills.
+- **Depth**: three warm shadows (`--shadow-soft`, `--shadow-lift`,
+  `--shadow-float`) and three corner sizes (`--r-sm`, `--r-md`, `--r-lg`).
+- **Motion**: `--ease-out` for things settling, `--ease-spring` for happy
+  things, and three speeds (`--dur-fast`, `--dur-med`, `--dur-slow`). If her
+  phone asks for less motion, everything stops moving (the last block of
+  "Confetti canvas and motion preferences").
+
+**The rooms around the games.** Every game is played somewhere in the house,
+painted behind it on `body::before` (and its light on `body::after`), so the
+games themselves aren't touched:
+
+- Kerstbakkerij: the kitchen, with green hand-painted Dutch tiles, a garland
+  with lights on the beam and red cupboards. Wide screens also get a snowy
+  window and a shelf of baking things.
+- Kerst in een pot: the pantry, with plum wallpaper, a garland of dried
+  orange slices and cinnamon, baskets under the counter. Wide screens: shelves
+  of jars and a chalkboard.
+- Klik & Print: a photo studio, with teal wallpaper and a desk the printer
+  stands on. A line of polaroids on pegs (a phone just gets the fairy lights).
+  Wide screens: a cork board of photos (Mistletoe is on one) and an old camera.
+- Dobbelavond: the wooden table seen from above, under a lamp. Wide screens:
+  hot chocolate and cookies on one side, a candle and the score pad on the other.
+- Any other game: a hallway with green wallpaper and a garland.
+
+The fairy lights twinkle (two layers on `.game-bar::before` and `::after`).
+The pictures are SVG files in `assets/scenes/`, hosted with the site. To make
+a room for a new game, give its `<body>` its own class and paint
+`.yourgame-page::before` like the kitchen in `games/bakken/bakken.css`
+(`var(--beam-art)` is the wooden beam behind the game bar).
 
 ## Adding a game
 
@@ -694,7 +879,8 @@ hearts. The reveal at the end has a hug button too.
 1..." takes the picture. Add a caption if you like ("Liefs uit Rozenburg" is filled in) and
 press "Stuur naar Mare". It drops onto her screen like a polaroid for a few seconds (taps go
 straight through it, so it never gets in the way of a game), and from then on it hangs in the
-photo frames in her living room; the next time she opens a frame, it shows first. No camera,
+photo frames in her living room: once the polaroid has gone, it's in the big frame (if she's
+in a game, it's the first photo to come by when she's back in the room). No camera,
 or rather send a photo you already have? "Kies een foto" sends a picture from the laptop
 instead. The camera is only on while that window is open, and the photo goes straight to her
 phone (encrypted on the back-up route): it isn't stored anywhere else. Right after she has
@@ -704,17 +890,21 @@ unwrapped the big present, the button lights up: a good moment for a photo of ev
 Bonaire is het nu 14:32"), from `flight.timeZone` in `js/config.js`.
 
 **"Klaar voor kerstavond?"** While the watch page waits for her, it checks `js/config.js` for
-you: the games that are ready, whether the reveal message and the secret letter are still the
+you: the games that are ready, when her first present comes (and whether two presents are
+marked real, as it needs), whether the reveal message and the secret letter are still the
 example text, room photos that aren't there yet, and files you named (a `realPhoto`, the
 reveal's photo or video) that can't be found. With something left to do it's open, with a
 gold "!"; when all is well it folds up to "Alles staat klaar voor kerstavond". It never says
 which presents are real, and it disappears as soon as her screen shows. Open the watch page a
 day or two before and have a look.
 
-**The big button.** At the end, when she has guessed, a gold panel appears at the top of the
-watch page with her guess and "Ze mag uitpakken!". That's yours to press: then she unwraps the
-big present herself, with her finger (the bow, the paper, the lid, then each real present),
-and you see every rip of the paper (see "How Wat zou het worden? plays" above).
+**The big buttons.** After her second game, a gold panel appears at the top of the watch page,
+"Een écht cadeau voor Mare!", with "Ze mag uitpakken!": then she unwraps her first present.
+After it, a green one for the pause, "Mare mag weer verder!" (see "Her first present, and the
+pause" above). At the end, when she has guessed, the gold panel comes back with her guess.
+They're yours to press: then she unwraps the present herself, with her finger (the bow, the
+paper, the lid, then each real present), and you see every rip of the paper (see "How Wat zou
+het worden? plays" above).
 
 **Sound on the laptop.** Click "Geluid uit" in the top bar to switch on the laptop's sound: it
 then plays every sound effect she hears (and a few bells when she's waiting for your sign).
@@ -731,7 +921,7 @@ around the room, and the list says where she found each present.
 To keep it smooth on both ends:
 
 - **Her phone** starts copying a page at a quiet moment (not in the middle of a swipe), sends
-  the first copy of each page zipped (the living room goes from 660 KB to under 80 KB), and
+  the first copy of each page zipped (the living room goes from over 700 KB to about 100 KB), and
   leaves the CSS for the laptop to load itself.
 - **The laptop** plays her changes back at her pace instead of the moment they arrive. Every
   message carries her phone's time, and a tick every second lets the laptop line up the two
@@ -883,6 +1073,8 @@ a change doesn't show up.
 - `js/config.js` is a public file, like the rest of the site. Your `real: true` marks and the
   reveal text are in it, so someone who reads the code could peek. If that worries you,
   push the real answer (the marks, the message, the photo) on the day itself.
+- Testing the first present? In dev mode, **Eerste cadeau** in the room sets up two played
+  games and brings it on (mark two presents `real: true` first).
 - Missing photos show up as 404 errors in the browser's developer console. That's expected
   and harmless: the painted placeholder shows instead.
 - Testing on your own phone? Add `?start` so you don't have to open the watch page, open

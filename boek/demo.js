@@ -4,7 +4,11 @@
 //  are little drawings; the times are a Christmas Eve (Rozenburg time).
 // ==========================================================================
 
-import { head } from "./kaneel.js";
+import { config } from "../js/config.js";
+import { firstGiftAfter, pauseAfterFirstGift } from "../js/progress.js";
+import { head } from "./mistletoe.js";
+
+const CAT = config.catName ?? "Mistletoe";
 
 const T0 = Date.UTC(2026, 11, 24, 18, 41); // 19:41 in Rozenburg, 14:41 on Bonaire
 const at = (minutes, seconds = 0) => T0 + minutes * 60000 + seconds * 1000;
@@ -36,7 +40,7 @@ const PHOTOS = {
     <path d="M 76 120 Q 120 20 200 40 Q 236 50 246 96 L 214 104 Q 190 70 150 70 Q 110 76 96 124 Z" fill="#c23048"/><rect x="70" y="112" width="160" height="22" rx="11" fill="#fff"/><circle cx="250" cy="96" r="16" fill="#fff"/>
     <circle cx="126" cy="170" r="7" fill="#2a2d33"/><circle cx="174" cy="170" r="7" fill="#2a2d33"/><path d="M 126 200 Q 150 222 174 200" fill="none" stroke="#7a2a3a" stroke-width="6" stroke-linecap="round"/>
     <circle cx="108" cy="194" r="10" fill="#f2a0a8" opacity="0.6"/><circle cx="192" cy="194" r="10" fill="#f2a0a8" opacity="0.6"/>`),
-  kaneel: picture(`<rect width="300" height="300" fill="#f7eedf"/><g transform="translate(60 50) scale(1.5)">${head({ mood: "happy" })}</g>`),
+  cat: picture(`<rect width="300" height="300" fill="#f7eedf"/><g transform="translate(60 50) scale(1.5)">${head({ mood: "happy" })}</g>`),
   family: picture(`<rect width="300" height="300" fill="#3a2416"/><rect y="180" width="300" height="120" fill="#5a3a2a"/>
     <rect x="30" y="170" width="240" height="70" rx="20" fill="#5b8db8"/>
     ${[[80, "#e9b99a", "#3b2a1f"], [130, "#f3d9c4", "#c8902e"], [180, "#e9b99a", "#7a4a2a"], [225, "#d9a27a", "#2a1a10"]].map(([x, skin, hair]) => `<circle cx="${x}" cy="140" r="24" fill="${skin}"/><path d="M ${x - 25} 138 Q ${x} 100 ${x + 25} 138 Q ${x} 120 ${x - 25} 138 Z" fill="${hair}"/><rect x="${x - 22}" y="162" width="44" height="40" rx="14" fill="${["#c23048", "#2f7a55", "#e2a73a", "#7a3b6b"][(x / 50) % 4 | 0]}"/><path d="M ${x - 8} 148 Q ${x} 156 ${x + 8} 148" fill="none" stroke="#7a2a3a" stroke-width="3" stroke-linecap="round"/>`).join("")}
@@ -65,6 +69,20 @@ const COOKIE = `<path transform="translate(5 8)" fill="#000" opacity="0.18" d="$
   }).filter((_, i) => { const x = 210 + ((i * 67) % 190); const y = 120 + ((i * 89) % 360); return Math.abs(x - 300) < 60 || (y > 236 && y < 290) || (y < 210 && Math.abs(x - 300) < 40); }).join("")}`;
 
 export function demoSources() {
+  // the real presents from js/config.js: her first one after two games (if there is one), the rest at the end
+  const ORDER = ["bakken", "fotoprinter", "dobbelen", "potten"]; // the order she plays them in this example
+  const WON = { bakken: at(19), fotoprinter: at(31), dobbelen: at(46), potten: at(58) };
+  const byId = Object.fromEntries(config.presents.map((p) => [p.id, p]));
+  const real = ORDER.filter((id) => byId[id]?.real);
+  const n = firstGiftAfter();
+  const early = n ? ORDER.slice(0, n).filter((id) => real.includes(id)).at(-1) ?? real[0] ?? null : null;
+  const giftAt = early ? WON[ORDER[n - 1]] + 120000 : null;
+  const pause = early && pauseAfterFirstGift() ? 24 * 60000 : 0;
+  // everything after her first present happens a pause later
+  const later = (time) => (giftAt && time > giftAt ? time + pause + 4 * 60000 : time);
+  const final = real.filter((id) => id !== early);
+  const guess = [...final.slice(0, 1), ...ORDER.filter((id) => !real.includes(id)).slice(0, 1)];
+
   const entries = [
     { k: "flight", t: at(0), step: "gate" },
     { k: "flight", t: at(1, 10), step: "takeoff" },
@@ -83,7 +101,7 @@ export function demoSources() {
     { k: "cheer", t: at(12), text: "Wat een mooie koekjes, Mare!" },
     { k: "runaway", t: at(21), n: 4, of: 5 },
     { k: "photo", t: at(26), title: "Het roodborstje", stars: 3 },
-    { k: "photo", t: at(27), title: "Kaneel!", stars: 3 },
+    { k: "photo", t: at(27), title: `${CAT}!`, stars: 3 },
     { k: "photo", t: at(28), title: "De slee voor de maan", stars: 2 },
     { k: "win", t: at(31), id: "fotoprinter", stars: 3, heading: "Je fotomuur is af!", message: "5 foto's geprint met je mini-printer." },
     { k: "family-photo", t: at(33) },
@@ -92,35 +110,54 @@ export function demoSources() {
     { k: "dice-score", t: at(46), name: "Pienter", total: 52 },
     { k: "win", t: at(46, 20), id: "dobbelen", stars: 2, heading: "Wat een spelavond!", message: "Worp op Worp: alle missies in 9 worpen. Pienter: 52 punten." },
     { k: "cheer", t: at(47), text: "Opa wil een revanche!" },
+    { k: "village", t: at(14), built: 1, of: 5, name: "het huisje" },
+    { k: "village", t: at(35), built: 2, of: 5, name: "de bakkerij" },
     { k: "runaway", t: at(49), n: 5, of: 5 },
     { k: "runaways-done", t: at(49, 2) },
+    { k: "village", t: at(51), built: 3, of: 5, name: "het kerkje" },
+    { k: "village", t: at(53), built: 4, of: 5, name: "de molen" },
+    { k: "village-done", t: at(55) },
     { k: "win", t: at(58), id: "potten", stars: 3, heading: "Kerst in een pot!", message: "Warme chocolademelk: 3 lagen, op de gram afgewogen en ingepakt." },
     { k: "cheer", t: at(59), text: "We missen je! ❤️" },
     { k: "win", t: at(66), id: "bakken", stars: 3, heading: "Je peperkoekjes zijn klaar!", message: "" },
     { k: "family-photo", t: at(68) },
     { k: "question", t: at(70) },
-    { k: "guess", t: at(71, 30), ids: ["bakken", "potten"] },
+    { k: "guess", t: at(71, 30), ids: guess },
     { k: "opening", t: at(74) },
-    { k: "unwrap-gift", t: at(75), title: "Kerstbakkerij", wish: "Houten keukengerei", guessed: true },
-    { k: "unveil", t: at(76), score: "Goed gegokt, het zat erbij!" },
+    ...final.map((id, i) => ({ k: "unwrap-gift", t: at(75, i * 20), title: byId[id].title, wish: byId[id].wish || byId[id].title, guessed: guess.includes(id) })),
+    { k: "unveil", t: at(76) },
     { k: "finale", t: at(78) },
     { k: "secret", t: at(81) },
     { k: "letter", t: at(82) },
-  ].sort((a, b) => a.t - b.t);
+  ].map((entry) => ({ ...entry, t: later(entry.t) }));
+  if (early) {
+    entries.push(
+      { k: "gift1-opening", t: giftAt + 40000 },
+      { k: "gift1-open", t: giftAt + 100000, id: early, wish: byId[early].wish || byId[early].title },
+      ...(pause ? [
+        { k: "pause", t: giftAt + 160000 },
+        { k: "cheer", t: giftAt + 9 * 60000, text: "Oma is blij met haar sjaal!" },
+        { k: "pause-over", t: giftAt + 160000 + pause, by: "family", minutes: pause / 60000 },
+      ] : []),
+    );
+  }
+  entries.sort((a, b) => a.t - b.t);
+  const when = (time) => iso(later(time));
 
   return {
     progress: {
-      unwrapped: { bakken: iso(at(19)), fotoprinter: iso(at(31)), dobbelen: iso(at(46)), potten: iso(at(58)) },
+      unwrapped: Object.fromEntries(ORDER.map((id) => [id, when(WON[id])])),
       found: { bakken: iso(at(3, 31)), fotoprinter: iso(at(5, 2)), dobbelen: iso(at(6, 40)), potten: iso(at(7, 12)) },
+      ...(early ? { firstGift: { id: early, at: iso(giftAt), go: true, opened: iso(giftAt + 100000), ...(pause ? { pauseOver: iso(giftAt + 160000 + pause) } : {}) } } : {}),
       runaways: { lamp: true, tree: true, window: true, wreath: true, frame: true },
       stars: { bakken: 3, fotoprinter: 3, dobbelen: 2, potten: 3 },
       introSeen: true,
-      guess: ["bakken", "potten"],
+      guess,
       unwrapGo: true,
       revealed: 2026,
       finale: 2026,
       secretSeen: true,
-      letterRead: iso(at(82)),
+      letterRead: when(at(82)),
     },
     journal: {
       entries,
@@ -128,24 +165,25 @@ export function demoSources() {
         cat: 6, globe: 3, lamp: 2, sleigh: 1, album: 2, hug: 3, list: 4,
         "react:❤️": 21, "react:👏": 9, "react:😂": 5, "react:🎉": 4,
         "bake:golden": 4, "bake:dark": 1, "bake:burnt": 1,
+        ...(early && pause ? { "sent:❤️": 8, "sent:😍": 5, "sent:😂": 3 } : {}),
       },
       keep: {
-        bakken: [{ t: at(19), cookie: COOKIE, shapes: ["star", "person", "tree", "star", "person", "person"], steps: [3, 3, 2, 3] }],
-        potten: [{ t: at(58), recipe: "chocolademelk", layers: [{ id: "cacao", grams: 50.2, target: 50 }, { id: "suiker", grams: 74.6, target: 75 }, { id: "marshmallows", grams: 25, target: 25 }] }],
-        dobbelen: [{ t: at(46), worp: { throws: 9, points: 14, stars: 3 }, pienter: { points: 52, stars: 2 } }],
-        fotoprinter: [{ t: at(31), prints: 5, selfie: "selfie" }],
+        bakken: [{ t: later(at(19)), cookie: COOKIE, shapes: ["star", "person", "tree", "star", "person", "person"], steps: [3, 3, 2, 3] }],
+        potten: [{ t: later(at(58)), recipe: "chocolademelk", layers: [{ id: "cacao", grams: 50.2, target: 50 }, { id: "suiker", grams: 74.6, target: 75 }, { id: "marshmallows", grams: 25, target: 25 }] }],
+        dobbelen: [{ t: later(at(46)), worp: { throws: 9, points: 14, stars: 3 }, pienter: { points: 52, stars: 2 } }],
+        fotoprinter: [{ t: later(at(31)), prints: 5, selfie: "selfie" }],
       },
     },
     prints: [
       { src: PHOTOS.tree, caption: "Testprint" },
       { src: PHOTOS.robin, caption: "Het roodborstje" },
-      { src: PHOTOS.kaneel, caption: "Kaneel!" },
+      { src: PHOTOS.cat, caption: `${CAT}!` },
       { src: PHOTOS.sleigh, caption: "De slee voor de maan" },
       { src: PHOTOS.selfie, caption: "Mijn kerst-selfie" },
     ],
     familyPhotos: [
-      { src: PHOTOS.family, caption: "Hallo Mare!", t: at(33) },
-      { src: PHOTOS.wave, caption: "Opa zwaait", t: at(68) },
+      { src: PHOTOS.family, caption: "Hallo Mare!", t: later(at(33)) },
+      { src: PHOTOS.wave, caption: "Opa zwaait", t: later(at(68)) },
     ],
   };
 }

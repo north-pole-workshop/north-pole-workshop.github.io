@@ -67,12 +67,20 @@
     </section>
 
     <aside class="panel">
-      <!-- The big moment: shows up when she's waiting for your sign at the end -->
+      <!-- The big moments: shows up when she's waiting for your sign (her first present, and the big one at the end) -->
       <section class="unveil" id="unveil" hidden aria-live="polite">
         <p class="unveil__label" id="unveil-label">Ze wacht op jullie teken!</p>
         <p class="unveil__guess" id="unveil-guess"></p>
         <button class="btn unveil__btn" id="unveil-btn" type="button">Ze mag uitpakken!</button>
-        <p class="unveil__hint">Druk wanneer jullie er klaar voor zijn. Dan pakt ze het grote cadeau zelf uit, met haar vinger, en jullie kijken mee.</p>
+        <p class="unveil__hint" id="unveil-hint">Druk wanneer jullie er klaar voor zijn. Dan pakt ze het grote cadeau zelf uit, met haar vinger, en jullie kijken mee.</p>
+      </section>
+
+      <!-- The pause after her first present: your turn to unwrap. Then she may go on -->
+      <section class="unveil unveil--pause" id="pause" hidden aria-live="polite">
+        <p class="unveil__label" id="pause-label">Pauze! Nu zijn jullie aan de beurt</p>
+        <p class="unveil__guess" id="pause-time"></p>
+        <button class="btn unveil__btn" id="pause-btn" type="button">Ze mag weer verder!</button>
+        <p class="unveil__hint" id="pause-hint">Pak jullie eigen cadeaus uit. Zij wacht zolang. Klaar? Druk dan op de knop, dan speelt ze verder.</p>
       </section>
 
       <section class="now" aria-live="polite">

@@ -1,6 +1,6 @@
 /* ==========================================================================
    "Dobbelavond": a game night on a wooden table.
-   From top to bottom (phone): Kaneel and his little board, the wipe-clean
+   From top to bottom (phone): Mistletoe and his little board, the wipe-clean
    board, the deluxe dice tray, and the buttons. On wide or landscape
    screens the board sits on the right.
    Sizes follow the screen: --cell (round 1 boxes), --pbox (round 2 boxes)
@@ -28,6 +28,35 @@
     linear-gradient(180deg, #3b2619 0%, #2b1b11 60%, #22150d 100%);
   background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
   background-attachment: fixed;
+}
+
+/* The room: no beam here, we're looking down at the table. A lamp hangs
+   over the middle of it, the corners fall into shadow, and on wide screens
+   there's hot chocolate and cookies on one side, a candle and the score pad
+   on the other. */
+.dice-page::before,
+.dice-page .game-bar::before,
+.dice-page .game-bar::after {
+  background: none;
+}
+
+.dice-page .game-bar::before,
+.dice-page .game-bar::after {
+  display: none;
+}
+
+@media (min-width: 1280px) and (min-height: 640px) {
+  .dice-page::before {
+    background:
+      url("../../assets/scenes/table-left.svg") max(12px, calc(50% - 500px)) 58% / 300px auto no-repeat,
+      url("../../assets/scenes/table-right.svg") min(calc(100% - 12px), calc(50% + 500px)) 42% / 300px auto no-repeat;
+  }
+}
+
+.dice-page::after {
+  background:
+    radial-gradient(ellipse 60% 48% at 50% 46%, rgb(255 200 130 / 0.16), transparent 72%),
+    radial-gradient(ellipse 95% 85% at 50% 46%, transparent 50%, rgb(10 4 2 / 0.6) 100%);
 }
 
 /* colours: --kc the colour, --kd a dark version (text), --kl a light one (backgrounds) */
@@ -153,7 +182,7 @@
 }
 
 /* ==========================================================================
-   Kaneel's little board (round 1)
+   Mistletoe's little board (round 1)
    ========================================================================== */
 
 .cat-board {
@@ -1136,7 +1165,7 @@
   line-height: 1.1;
 }
 
-/* round 1: no silver tray and no slots, Kaneel's spot fills the side */
+/* round 1: no silver tray and no slots, Mistletoe's spot fills the side */
 [data-game="worp"] .bak {
   grid-template-areas: "felt side";
 }
@@ -1406,7 +1435,7 @@
    The deluxe box at the start
    ========================================================================== */
 
-/* it stands on the table where the board will be; Kaneel stays in view above it */
+/* it stands on the table where the board will be; Mistletoe stays in view above it */
 .deluxe-box {
   position: fixed;
   inset: 0;
@@ -1568,7 +1597,7 @@
    Other screens
    ========================================================================== */
 
-/* short phones: a smaller Kaneel */
+/* short phones: a smaller Mistletoe */
 @media (max-height: 700px) and (orientation: portrait) {
   .dice-page {
     --die: clamp(30px, min(10vw, 5.8vh), 50px);

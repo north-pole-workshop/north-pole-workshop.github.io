@@ -15,20 +15,25 @@
 //                 real: true, and how her guess did.
 //  Closing the reveal starts the celebration (snow, banner, certificate).
 //  It's all saved, so a reload carries on where she was.
+//
+//  Her first real present (after two games, js/first-gift.js) uses this
+//  same dialog and the same unwrapping, earlier in the evening; it isn't
+//  part of the guess, and the big present holds the real presents after it.
 // ==========================================================================
 
 import { config } from "./config.js";
-import { isUnwrapped, revealedYear, markRevealed, savedGuess, saveGuess, unwrapAllowed, markUnwrapAllowed } from "./progress.js";
+import { isUnwrapped, revealedYear, markRevealed, savedGuess, saveGuess, unwrapAllowed, markUnwrapAllowed, firstGift } from "./progress.js";
 import { liveEvent, setLivePage, onFamilyMessage, onWatchChange, familyWatching } from "./live.js";
 import { sfx, buzz, duckMusic } from "./audio.js";
 import { burst } from "./confetti.js";
 import { photoFor, loads } from "./photos.js";
 import { setupUnwrap } from "./unwrap.js";
+import { setupFirstGift, paintPresent } from "./first-gift.js";
 
 const $ = (id) => document.getElementById(id);
 const SELF_OPEN_AFTER = 90 * 1000; // waiting this long for the family's sign, she may open it herself
 
-export function setupQuestion({ onDone = () => {} } = {}) {
+export function setupQuestion({ onDone = () => {}, onFirstGiftOpened = () => {}, onFirstGiftDone = () => {} } = {}) {
   const dialog = $("question");
   const present = $("question-present");
   const openButton = $("question-open");
@@ -39,8 +44,13 @@ export function setupQuestion({ onDone = () => {} } = {}) {
   let celebrated = false;
 
   const allPlayed = () => config.presents.every((p) => isUnwrapped(p.id));
-  const withWish = () => config.presents.filter((p) => p.wish);
-  const realOnes = () => config.presents.filter((p) => p.real);
+  // her first present (if she has unwrapped it already) is out of the guessing and out of the big present
+  const firstOne = () => {
+    const gift = firstGift();
+    return gift?.opened ? gift.present : null;
+  };
+  const withWish = () => config.presents.filter((p) => p.wish && p.id !== firstOne()?.id);
+  const realOnes = () => config.presents.filter((p) => p.real && p.id !== firstOne()?.id);
   const wishOf = (id) => config.presents.find((p) => p.id === id)?.wish ?? id;
   const familyButton = () => config.reveal?.familyButton !== false;
 
@@ -59,10 +69,21 @@ export function setupQuestion({ onDone = () => {} } = {}) {
     onDone: revealAll,
   });
 
+  // her first present, earlier in the evening (js/first-gift.js)
+  const first = setupFirstGift({ dialog, present, unwrap, setStage, tagText, onOpened: (gift) => onFirstGiftOpened(gift), onDone: () => onFirstGiftDone() });
+
   // ---------- 1. Start (or carry on after a reload) ----------
 
   function start() {
     if (!allPlayed() || revealedYear()) return;
+    dialog.dataset.mode = "final";
+    paintPresent(present.querySelector("svg"), null); // red and gold again (her first present had its own paper)
+    // with her first present already open, the question is what else she gets
+    const known = firstOne();
+    $("question-heading").textContent = known ? "Wat krijg je nog meer?" : "Maar wat krijg je nou écht?";
+    $("guess-sub").textContent = known
+      ? "Tik aan wat je denkt dat je nog meer krijgt. Meer mag ook."
+      : "Tik aan wat je denkt dat je écht krijgt. Meer mag ook.";
     if (!dialog.open) dialog.showModal();
     if (savedGuess()) {
       // the family already gave the sign (she reloaded halfway): unwrap it from the start
@@ -212,7 +233,7 @@ export function setupQuestion({ onDone = () => {} } = {}) {
     burst(box.left + box.width / 2, box.top + box.height / 3, 220, dialog);
     setTimeout(() => duckMusic(false), 2500);
     const guess = savedGuess() ?? [];
-    liveEvent("unveil", { real: realOnes().map((p) => p.wish || p.title), guess: guess.map(wishOf), score: scoreText(guess) });
+    liveEvent("unveil", { real: realOnes().map((p) => p.wish || p.title), first: firstOne() ? firstOne().wish || firstOne().title : null, guess: guess.map(wishOf), score: scoreText(guess) });
     if (matchMedia("(pointer: fine)").matches) $("unveil-close").focus({ preventScroll: true });
   }
 
@@ -223,14 +244,21 @@ export function setupQuestion({ onDone = () => {} } = {}) {
     const guess = savedGuess() ?? [];
     $("unveil-heading").textContent = reveal.heading || (real.length ? "Dit krijg je écht!" : "Het grote cadeau!");
 
+    // everything she really gets: what was in the big present, and her first present from earlier
+    const known = firstOne();
     const list = $("unveil-real");
-    list.hidden = !real.length;
-    list.replaceChildren(...real.map((p, i) => {
+    list.hidden = !real.length && !known;
+    list.replaceChildren(...[...real, ...(known ? [known] : [])].map((p, i) => {
       const item = document.createElement("li");
       item.style.animationDelay = `${300 + i * 250}ms`;
       item.textContent = p.wish || p.title;
-      if (guess.includes(p.id)) {
-        const badge = document.createElement("span");
+      const badge = document.createElement("span");
+      if (p === known) {
+        item.classList.add("is-earlier");
+        badge.className = "real-list__guessed real-list__earlier";
+        badge.textContent = "je eerste cadeau";
+        item.append(badge);
+      } else if (guess.includes(p.id)) {
         badge.className = "real-list__guessed";
         badge.textContent = "goed gegokt!";
         item.append(badge);
@@ -297,6 +325,8 @@ export function setupQuestion({ onDone = () => {} } = {}) {
     showAgain() {
       if (!revealedYear()) return;
       celebrated = true; // the celebration already happened (or is about to)
+      dialog.dataset.mode = "final";
+      paintPresent(present.querySelector("svg"), null);
       render();
       tagText("!");
       unwrap.showOpened();
@@ -308,6 +338,8 @@ export function setupQuestion({ onDone = () => {} } = {}) {
     },
     /** Let closing the reveal start the celebration (after a reload mid-reveal). */
     isOpen: () => dialog.open,
+    /** Her first real present, after two games (or carry on with it). Returns whether it's her turn for it. */
+    startFirstGift: () => first.start(),
   };
 }
 

@@ -111,7 +111,7 @@ export function play({ chef, meter, full = false }) {
       if (cookie.out) return;
       const d = at(cookie);
       if (!auto && d < GOLDEN[0]) {
-        // not yet: it wiggles, and Kaneel says so (not every time)
+        // not yet: it wiggles, and Mistletoe says so (not every time)
         cookie.el.classList.remove("is-early");
         void cookie.el.getBoundingClientRect();
         cookie.el.classList.add("is-early");

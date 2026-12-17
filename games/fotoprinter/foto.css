@@ -1,6 +1,6 @@
 /* ==========================================================================
    "Klik & Print": the pocket printer game.
-   Kaneel (the chef cat from kitchen.css, in his Christmas hat) talks at the
+   Mistletoe (the chef cat from kitchen.css, in his Christmas hat) talks at the
    top; under him is one of three steps: the Bluetooth list, the camera, or
    the photo wall at the end. The printer itself lives in a dock at the
    bottom of the screen and pops up whenever it prints.
@@ -10,6 +10,71 @@
   /* everything on the camera screen except the viewfinder */
   --chrome: 300px;
   --printer-w: min(250px, 62vw);
+}
+
+/* ---------- The room: a little photo studio ----------
+   Teal pinstripe wallpaper, a line of polaroids on clothes pegs with fairy
+   lights, a wooden desk for the printer (her printed photos land on it),
+   and on wide screens a cork board full of photos and a shelf with an old
+   instant camera. */
+
+/* on a phone Mistletoe sits right under the beam: only the fairy lights there */
+.foto-page::before {
+  background:
+    url("../../assets/scenes/lights.svg") 0 calc(var(--beam) - 6px) / auto 44px repeat-x,
+    var(--beam-art),
+    url("../../assets/scenes/studio-desk.svg") 50% 100% / auto var(--floor) repeat-x,
+    url("../../assets/scenes/studio-paper.svg") 50% var(--beam) / 64px 64px,
+    #173840;
+}
+
+@media (min-width: 700px) {
+  .foto-page::before {
+    background:
+      url("../../assets/scenes/studio-line.svg") 0 calc(var(--beam) - 8px) / auto 132px repeat-x,
+      var(--beam-art),
+      url("../../assets/scenes/studio-desk.svg") 50% 100% / auto var(--floor) repeat-x,
+      url("../../assets/scenes/studio-paper.svg") 50% var(--beam) / 64px 64px,
+      #173840;
+  }
+}
+
+@media (min-width: 1280px) and (min-height: 640px) {
+  .foto-page::before {
+    background:
+      url("../../assets/scenes/studio-line.svg") 0 calc(var(--beam) - 8px) / auto 132px repeat-x,
+      var(--beam-art),
+      url("../../assets/scenes/studio-board.svg") max(12px, calc(50% - 510px)) calc(var(--beam) + 120px) / 300px auto no-repeat,
+      url("../../assets/scenes/studio-shelf.svg") min(calc(100% - 12px), calc(50% + 510px)) calc(var(--beam) + 110px) / 300px auto no-repeat,
+      url("../../assets/scenes/studio-desk.svg") 50% 100% / auto var(--floor) repeat-x,
+      url("../../assets/scenes/studio-paper.svg") 50% var(--beam) / 64px 64px,
+      #173840;
+  }
+}
+
+/* the fairy lights twinkle (see .game-bar::before in style.css) */
+.foto-page .game-bar::before {
+  background: url("../../assets/scenes/lights-twinkle-a.svg") 0 calc(var(--beam) - 6px) / auto 44px repeat-x;
+}
+
+.foto-page .game-bar::after {
+  background: url("../../assets/scenes/lights-twinkle-b.svg") 0 calc(var(--beam) - 6px) / auto 44px repeat-x;
+}
+
+@media (min-width: 700px) {
+  .foto-page .game-bar::before {
+    background: url("../../assets/scenes/studio-line-twinkle-a.svg") 0 calc(var(--beam) - 8px) / auto 132px repeat-x;
+  }
+
+  .foto-page .game-bar::after {
+    background: url("../../assets/scenes/studio-line-twinkle-b.svg") 0 calc(var(--beam) - 8px) / auto 132px repeat-x;
+  }
+}
+
+.foto-page::after {
+  background:
+    radial-gradient(ellipse 55% 42% at 50% 40%, rgb(255 214 150 / 0.12), transparent 70%),
+    radial-gradient(ellipse 90% 80% at 50% 44%, transparent 50%, rgb(3 10 12 / 0.6) 100%);
 }
 
 .foto {
@@ -351,8 +416,11 @@
   pointer-events: auto;
 }
 
-/* while pairing, the printer stands on a little table */
+/* while pairing, the printer stands on the desk at the bottom of the room
+   (the room's backdrop draws it; this little table is only for screens
+   without the room) */
 .foto-page[data-phase="pair"] .printer-dock::before {
+  display: none;
   content: "";
   position: absolute;
   left: -40%;
@@ -1148,7 +1216,7 @@
 }
 
 /* ==========================================================================
-   Landscape phones: Kaneel on the left, the step on the right
+   Landscape phones: Mistletoe on the left, the step on the right
    ========================================================================== */
 
 @media (orientation: landscape) and (max-height: 560px) {
@@ -1266,7 +1334,7 @@
   }
 }
 
-/* Short phones in portrait: a smaller Kaneel */
+/* Short phones in portrait: a smaller Mistletoe */
 @media (orientation: portrait) and (max-height: 700px) {
   .foto-page {
     --chrome: 272px;

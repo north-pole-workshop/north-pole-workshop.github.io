@@ -11,13 +11,13 @@
 /**
  * Every jar in the pantry.
  *   label     what the jar's label says (\n: a second line)
- *   name      how Kaneel says it ("de cacao")
+ *   name      how Mistletoe says it ("de cacao")
  *   kind      powder, grains or pieces (how it pours and looks)
  *   flow      grams per second at full pour
  *   pinch     [min, max] grams for one little tap (pieces: one piece weighs this)
  *   spoon     grams one spoonful takes back out
  *   small     a little spice jar
- *   wrong     what Kaneel says when she picks it and it isn't on the recipe
+ *   wrong     what Mistletoe says when she picks it and it isn't on the recipe
  */
 export const INGREDIENTS = {
   cacao: { label: "Cacao", name: "cacao", kind: "powder", flow: 26, pinch: [0.5, 1.2], spoon: [1.5, 3] },

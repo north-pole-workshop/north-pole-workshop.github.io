@@ -1,10 +1,10 @@
 // ==========================================================================
-//  The journal: what happened during her evening, in order, so Kaneel can
+//  The journal: what happened during her evening, in order, so Mistletoe can
 //  turn it into her Christmas book at the end (boek/). It stays on her phone,
 //  like her progress (localStorage "secret-santa-journal").
 //
 //    remember("win", { id, stars })  a moment, with the time it happened
-//    count("cat")                    a tally (how often she woke Kaneel up)
+//    count("cat")                    a tally (how often she woke Mistletoe up)
 //    keep("bakken", { ... })         a keepsake from a game (her own cookie)
 //
 //  Most moments come in by themselves: every event the family's watch page
@@ -24,9 +24,15 @@ const MOMENTS = {
   found: (d) => ({ id: d.id, spot: d.spot }),
   runaway: (d) => ({ n: d.count, of: d.total }),
   "runaways-done": () => ({}),
+  village: (d) => ({ built: d.built, of: d.total, name: d.name ?? "" }),
+  "village-done": () => ({}),
   win: (d) => ({ id: d.id, stars: d.stars ?? 0, heading: d.heading ?? "", message: d.message ?? "" }),
   "dice-score": (d) => ({ name: d.name, total: d.total, throws: d.throws ?? null }),
   photo: (d) => ({ title: d.title, stars: d.stars ?? 0 }),
+  "gift1-opening": () => ({}),
+  "gift1-open": (d) => ({ id: d.id, wish: d.wish ?? "" }),
+  pause: (d) => (d.resumed ? null : {}),
+  "pause-over": (d) => ({ by: d.by ?? "family", minutes: d.minutes ?? null }),
   question: () => ({}),
   guess: (d) => ({ ids: d.ids ?? [] }),
   opening: () => ({}),
@@ -49,6 +55,7 @@ const TALLIES = {
   list: "list",
   "certificate-saved": "certificate-saved",
   "bake-cookie": (d) => `bake:${d.result}`,
+  "her-react": (d) => `sent:${d.e}`, // what she sent home during the pause
 };
 
 let cache = null;
@@ -93,7 +100,7 @@ export function remember(kind, data = {}, { once = null } = {}) {
   save();
 }
 
-/** One more of something (how often she woke Kaneel, how many hearts the family sent). */
+/** One more of something (how often she woke Mistletoe, how many hearts the family sent). */
 export function count(name, by = 1) {
   const journal = load();
   journal.counts[name] = (journal.counts[name] ?? 0) + by;

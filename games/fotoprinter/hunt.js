@@ -1,13 +1,13 @@
 // ==========================================================================
 //  Step 2: Fotojacht. Photos in the snowy village square: three in the full
-//  version, the first two (the robin and Kaneel) in the short one she plays
+//  version, the first two (the robin and Mistletoe) in the short one she plays
 //  the first time.
 //
 //  The viewfinder shows part of a wide village (an SVG, 2400 x 1000): she
 //  drags to look around and pinches (or taps 1x 2x 3x, or scrolls on a
 //  laptop) to zoom. Three things to photograph, each with its moment:
 //    1. the robin, hopping between perches: best while it sings
-//    2. Kaneel playing hide and seek: best while he waves
+//    2. Mistletoe playing hide and seek: best while he waves
 //    3. Santa's sleigh in front of the moon: best right when it crosses
 //  A photo gets a star for each of: zoomed in close enough, in the middle,
 //  the right moment. Moving the camera while clicking makes it blurry (one
@@ -18,6 +18,7 @@
 import { liveEvent } from "../../js/live.js";
 import { sfx, buzz } from "../../js/audio.js";
 import { freeze, develop } from "./capture.js";
+import { chefName } from "../kitchen/kitchen.js";
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -38,7 +39,7 @@ const PERCHES = [
   { x: 2214, y: 808 }, // the bench by the ice rink
 ];
 
-// Kaneel's hiding spots, and how he says where he was
+// Mistletoe's hiding spots, and how he says where he was
 const SPOTS = {
   stall: "bij de oliebollenkraam",
   presents: "achter de cadeautjes",
@@ -316,7 +317,7 @@ function setupRobin(camera) {
   };
 }
 
-function setupKaneel({ hint }) {
+function setupHidingCat({ hint }) {
   let current = null;
   let running = false;
   let last = null;
@@ -449,7 +450,7 @@ export async function playHunt({ camera, printer, say, talk, full = true, done =
 
   const robin = setupRobin(camera);
   const sleigh = setupSleigh();
-  const kaneel = setupKaneel({ hint: (text) => say(text, "happy") });
+  const hidingCat = setupHidingCat({ hint: (text) => say(text, "happy") });
 
   const ALL_TASKS = [
     {
@@ -469,21 +470,21 @@ export async function playHunt({ camera, printer, say, talk, full = true, done =
       stop() {},
     },
     {
-      id: "kaneel",
-      title: "Kaneel!",
-      caption: "Kaneel!",
+      id: "cat",
+      title: `${chefName}!`,
+      caption: `${chefName}!`,
       intro: [{ text: "Opdracht 2: verstoppertje!", mood: "happy" }, "Ik verstop me in het dorp. Vind mij, en klik als ik zwaai!"],
-      subject: () => kaneel.current()?.cat ?? null,
-      present: () => Boolean(kaneel.current()?.out),
+      subject: () => hidingCat.current()?.cat ?? null,
+      present: () => Boolean(hidingCat.current()?.out),
       size: 0.13,
-      moment: () => Boolean(kaneel.current()?.waving),
+      moment: () => Boolean(hidingCat.current()?.waving),
       missing: "Hihi, ik sta er niet op! Zoek me nog eens.",
       notMoment: "Gevonden! Maar klik als ik zwaai, dat staat veel leuker.",
       start() {
-        kaneel.start();
+        hidingCat.start();
       },
       stop() {
-        kaneel.stop();
+        hidingCat.stop();
       },
     },
     {
@@ -506,7 +507,7 @@ export async function playHunt({ camera, printer, say, talk, full = true, done =
     },
   ];
 
-  // the short version: the robin and Kaneel (the sleigh flies past now and then anyway)
+  // the short version: the robin and Mistletoe (the sleigh flies past now and then anyway)
   const TASKS = full ? ALL_TASKS : ALL_TASKS.slice(0, 2);
   const introFor = (task, k) => task.intro.map((line, n) => (n === 0 && typeof line === "object"
     ? { ...line, text: line.text.replace(/^Opdracht \d+/, `Opdracht ${k + 1}${TASKS.length < ALL_TASKS.length ? ` van ${TASKS.length}` : ""}`) }
@@ -628,7 +629,7 @@ export async function playHunt({ camera, printer, say, talk, full = true, done =
       flash.classList.remove("is-on");
       void flash.offsetWidth;
       flash.classList.add("is-on");
-      if (task.id === "kaneel" && !j.missing) kaneel.caught();
+      if (task.id === "cat" && !j.missing) hidingCat.caught();
       let src;
       try {
         src = await develop(frozen, { blur: smear });
@@ -679,7 +680,7 @@ export async function playHunt({ camera, printer, say, talk, full = true, done =
   task = null;
   robin.stop();
   sleigh.stop();
-  kaneel.stop();
+  hidingCat.stop();
   brackets.classList.remove("is-locked");
   setControls("none");
 

@@ -586,7 +586,7 @@
       <button class="hud-pill hud-pill--hug" id="hud-hug" type="button" data-hug="icon" hidden aria-label="Stuur de familie een knuffel" title="Stuur de familie een knuffel">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="currentColor"/></svg>
       </button>
-      <!-- her Christmas book, once Kaneel has given it to her (js/storybook.js) -->
+      <!-- her Christmas book, once Mistletoe has given it to her (js/storybook.js) -->
       <button class="hud-pill hud-pill--book" id="hud-book" type="button" hidden aria-label="Je kerstboek" title="Je kerstboek">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5C4 3.7 4.7 3 5.5 3H11c.6 0 1 .4 1 1v15.2c-.5-.5-1.2-.7-2-.7H5.5c-.8 0-1.5-.7-1.5-1.5v-12.5zM20 4.5c0-.8-.7-1.5-1.5-1.5H13c-.6 0-1 .4-1 1v15.2c.5-.5 1.2-.7 2-.7h4.5c.8 0 1.5-.7 1.5-1.5v-12.5z" fill="currentColor"/><path d="M15 3v7l1.5-1.2L18 10V3z" fill="#e2a73a"/></svg>
       </button>
@@ -703,6 +703,60 @@
           <stop offset="0" stop-color="#fff0c0" stop-opacity="0.85"/>
           <stop offset="1" stop-color="#fff0c0" stop-opacity="0"/>
         </radialGradient>
+        <!-- With the lamp off (and after the celebration) the room goes dark, but a little light
+             stays around the things she can still tap: holes in the darkness (#night), with a
+             warm glow around the main ones. Which pools show depends on the room (css/room.css). -->
+        <radialGradient id="r-pool" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stop-color="#000"/>
+          <stop offset="0.6" stop-color="#000"/>
+          <stop offset="1" stop-color="#000" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="r-halo" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0.42" stop-color="#ffd98a" stop-opacity="0"/>
+          <stop offset="0.6" stop-color="#ffd98a" stop-opacity="0.2"/>
+          <stop offset="1" stop-color="#ffd98a" stop-opacity="0"/>
+        </radialGradient>
+        <!-- the room grows with her evening (js/room-grows.js, js/village.js) -->
+        <radialGradient id="r-warmth" gradientUnits="userSpaceOnUse" cx="1300" cy="720" r="900">
+          <stop offset="0" stop-color="#ff9b3d" stop-opacity="0.34"/>
+          <stop offset="0.45" stop-color="#ff9b3d" stop-opacity="0.12"/>
+          <stop offset="1" stop-color="#ff9b3d" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="r-frost" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stop-color="#ffffff" stop-opacity="0.9"/>
+          <stop offset="0.55" stop-color="#ffffff" stop-opacity="0.35"/>
+          <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="v-metal" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#b3bbc2"/>
+          <stop offset="1" stop-color="#7a838c"/>
+        </linearGradient>
+        <g id="v-gingerman">
+          <g fill="#d9a066" stroke="#7a4318" stroke-width="1.2" stroke-linejoin="round">
+            <rect x="-3.6" y="-9.5" width="3.4" height="9.5" rx="1.7" transform="rotate(12 -1.9 -8.5)"/>
+            <rect x="0.2" y="-9.5" width="3.4" height="9.5" rx="1.7" transform="rotate(-12 1.9 -8.5)"/>
+            <rect x="-9" y="-16.4" width="18" height="4" rx="2"/>
+            <rect x="-3.8" y="-17.4" width="7.6" height="9.6" rx="3"/>
+            <circle cy="-20.6" r="4.1"/>
+          </g>
+          <circle cx="-1.4" cy="-21.2" r="0.6" fill="#fff"/><circle cx="1.4" cy="-21.2" r="0.6" fill="#fff"/>
+          <path d="M -1.5 -19.4 q 1.5 1.1 3 0" stroke="#fff" stroke-width="0.6" fill="none"/>
+          <circle cy="-14.4" r="0.65" fill="#fff"/><circle cy="-11.8" r="0.65" fill="#fff"/>
+        </g>
+        <mask id="r-night-mask" maskUnits="userSpaceOnUse" x="-2400" y="-2000" width="6400" height="4400">
+          <rect x="-2400" y="-2000" width="6400" height="4400" fill="#fff"/>
+          <ellipse class="r-pool r-pool--frame" cx="870" cy="391" rx="190" ry="166" fill="url(#r-pool)"/>
+          <ellipse class="r-pool r-pool--wishlist" cx="1078" cy="350" rx="116" ry="190" fill="url(#r-pool)"/>
+          <ellipse class="r-pool r-pool--certificate" cx="1520" cy="350" rx="88" ry="126" fill="url(#r-pool)"/>
+          <ellipse class="r-pool r-pool--book" cx="1455" cy="683" rx="80" ry="54" fill="url(#r-pool)"/>
+          <ellipse class="r-pool r-pool--mantel" cx="1224" cy="433" rx="52" ry="50" fill="url(#r-pool)"/>
+          <ellipse class="r-pool r-pool--globe" cx="182" cy="445" rx="56" ry="58" fill="url(#r-pool)"/>
+          <ellipse class="r-pool r-pool--lamp" cx="1100" cy="572" rx="66" ry="62" fill="url(#r-pool)"/>
+          <ellipse class="r-pool r-pool--musicbox" cx="1141" cy="618" rx="36" ry="32" fill="url(#r-pool)"/>
+          <ellipse class="r-pool r-pool--cat" cx="1514" cy="725" rx="58" ry="42" fill="url(#r-pool)"/>
+          <ellipse class="r-pool r-pool--village" cx="186" cy="928" rx="196" ry="100" fill="url(#r-pool)"/>
+          <ellipse class="r-pool r-pool--maretak" cx="1414" cy="166" rx="46" ry="66" fill="url(#r-pool)"/>
+        </mask>
       </defs>
       <g class="r-back">
       <rect x="-2400" y="-2000" width="6400" height="2780" fill="url(#r-wall)"/>
@@ -811,7 +865,7 @@
       <rect x="3020" y="956" width="2.5" height="144" fill="#3d2615" opacity="0.35"/>
       <rect x="3380" y="956" width="2.5" height="144" fill="#3d2615" opacity="0.35"/>
       <rect x="3740" y="956" width="2.5" height="144" fill="#3d2615" opacity="0.35"/>
-      <ellipse cx="1300" cy="830" rx="430" ry="90" fill="url(#r-glow)"/>
+      <ellipse class="r-floor-glow" cx="1300" cy="830" rx="430" ry="90" fill="url(#r-glow)"/>
       <path d="M 560 832 L 1080 832 L 1200 992 L 440 992 Z" fill="#d2a979"/>
       <path d="M 574 842 L 1066 842 L 1178 982 L 462 982 Z" fill="#f3e6cf"/>
       <path d="M 586 850 L 1054 850 L 1160 974 L 480 974 Z" fill="url(#r-rug)"/>
@@ -836,38 +890,103 @@
       <circle cx="163.5" cy="174.9" r="1.4" fill="#ffffff" opacity="0.9"/>
       <circle cx="258.2" cy="276.2" r="1.1" fill="#ffffff" opacity="0.6"/>
       <circle cx="212.4" cy="277.8" r="0.9" fill="#ffffff" opacity="0.5"/>
+      <g class="r-snowbank">
       <path d="M 90 420 Q 150 380 220 410 Q 250 425 270 405 L 270 470 L 90 470 Z" fill="#c9d6e2"/>
       <path d="M 90 440 Q 150 420 196 438 Q 236 455 270 432 L 270 470 L 90 470 Z" fill="#e4ecf3"/>
+      </g>
       <path d="M 122 372 L 138.56 418 L 105.44 418 Z" fill="#12352a"/>
       <path d="M 142 392 L 154.24 426 L 129.76 426 Z" fill="#12352a"/>
       <path d="M 212 362 L 230.72 414 L 193.28 414 Z" fill="#12352a"/>
       <path d="M 248 382 L 261.68 420 L 234.32 420 Z" fill="#12352a"/>
-      <circle class="r-snow" cx="159.6" cy="150" r="2.2" fill="#ffffff" style="--d:9.1s;--delay:-5.0s"/>
-      <circle class="r-snow" cx="104.6" cy="150" r="2.7" fill="#ffffff" style="--d:7.2s;--delay:-5.2s"/>
-      <circle class="r-snow" cx="136.4" cy="150" r="2.1" fill="#ffffff" style="--d:6.9s;--delay:-7.7s"/>
-      <circle class="r-snow" cx="116.8" cy="150" r="2.3" fill="#ffffff" style="--d:5.9s;--delay:-7.0s"/>
-      <circle class="r-snow" cx="106" cy="150" r="1.8" fill="#ffffff" style="--d:6.7s;--delay:-6.4s"/>
-      <circle class="r-snow" cx="108.5" cy="150" r="2.1" fill="#ffffff" style="--d:6.0s;--delay:-2.8s"/>
-      <circle class="r-snow" cx="178.1" cy="150" r="2.9" fill="#ffffff" style="--d:7.4s;--delay:-9.6s"/>
-      <circle class="r-snow" cx="127.5" cy="150" r="2.9" fill="#ffffff" style="--d:6.8s;--delay:-1.9s"/>
-      <circle class="r-snow" cx="222.8" cy="150" r="2.9" fill="#ffffff" style="--d:5.0s;--delay:-2.7s"/>
-      <circle class="r-snow" cx="226.4" cy="150" r="1.9" fill="#ffffff" style="--d:6.2s;--delay:-0.1s"/>
-      <circle class="r-snow" cx="106.6" cy="150" r="2.4" fill="#ffffff" style="--d:9.9s;--delay:-10.0s"/>
-      <circle class="r-snow" cx="182.6" cy="150" r="1.4" fill="#ffffff" style="--d:6.6s;--delay:-7.9s"/>
-      <circle class="r-snow" cx="236.4" cy="150" r="2.4" fill="#ffffff" style="--d:6.1s;--delay:-5.3s"/>
-      <circle class="r-snow" cx="178.3" cy="150" r="2.4" fill="#ffffff" style="--d:6.3s;--delay:-9.5s"/>
-      <circle class="r-snow" cx="246.7" cy="150" r="1.7" fill="#ffffff" style="--d:6.5s;--delay:-8.7s"/>
-      <circle class="r-snow" cx="145.6" cy="150" r="2.9" fill="#ffffff" style="--d:7.6s;--delay:-7.0s"/>
-      <circle class="r-snow" cx="215.6" cy="150" r="1.7" fill="#ffffff" style="--d:6.4s;--delay:-2.5s"/>
-      <circle class="r-snow" cx="212.1" cy="150" r="2.5" fill="#ffffff" style="--d:5.7s;--delay:-8.9s"/>
-      <circle class="r-snow" cx="168.9" cy="150" r="1.8" fill="#ffffff" style="--d:7.2s;--delay:-9.8s"/>
-      <circle class="r-snow" cx="191.8" cy="150" r="2.4" fill="#ffffff" style="--d:9.6s;--delay:-9.6s"/>
-      <circle class="r-snow" cx="224.7" cy="150" r="2.1" fill="#ffffff" style="--d:7.9s;--delay:-9.0s"/>
-      <circle class="r-snow" cx="229.4" cy="150" r="2.3" fill="#ffffff" style="--d:6.7s;--delay:-3.7s"/>
-      <circle class="r-snow" cx="220.7" cy="150" r="2.3" fill="#ffffff" style="--d:5.1s;--delay:-7.1s"/>
-      <circle class="r-snow" cx="248.2" cy="150" r="2.7" fill="#ffffff" style="--d:9.5s;--delay:-9.1s"/>
-      <circle class="r-snow" cx="187.7" cy="150" r="2.7" fill="#ffffff" style="--d:6.9s;--delay:-1.0s"/>
-      <circle class="r-snow" cx="157.9" cy="150" r="1.9" fill="#ffffff" style="--d:9.7s;--delay:-6.9s"/>
+      <!-- snow on the trees, a snowman built bit by bit, deeper snow, frost on the glass (js/room-grows.js) -->
+      <g class="r-snowcaps">
+      <path d="M 122 372 L 128.6 390 Q 122 386.5 115.4 390 Z" fill="#f4f8fb"/>
+      <path d="M 142 392 L 146.9 405.6 Q 142 402.6 137.1 405.6 Z" fill="#f4f8fb"/>
+      <path d="M 212 362 L 219.5 382.8 Q 212 378.8 204.5 382.8 Z" fill="#f4f8fb"/>
+      <path d="M 248 382 L 253.5 397.2 Q 248 393.8 242.5 397.2 Z" fill="#f4f8fb"/>
+      </g>
+      <g class="r-snowman">
+      <g class="r-snowman__part" data-lvl="2"><circle cx="140" cy="421" r="10.5" fill="#f7fafc" stroke="#d5e0ea" stroke-width="1"/></g>
+      <g class="r-snowman__part" data-lvl="3"><circle cx="140" cy="404.5" r="7.8" fill="#f7fafc" stroke="#d5e0ea" stroke-width="1"/></g>
+      <g class="r-snowman__part" data-lvl="4"><circle cx="140" cy="392" r="5.8" fill="#f7fafc" stroke="#d5e0ea" stroke-width="1"/><circle cx="138" cy="391" r="0.9" fill="#22322c"/><circle cx="142" cy="391" r="0.9" fill="#22322c"/><path d="M 140 393 L 146 394.5 L 140 395 Z" fill="#f08a24"/></g>
+      <g class="r-snowman__part" data-lvl="5"><path d="M 133 404 L 124 397 M 126.5 399 L 124 401 M 147 404 L 156 398 M 153.5 400 L 156 402" stroke="#5a3a24" stroke-width="1.3" stroke-linecap="round"/><path d="M 134.5 397.5 Q 140 400 145.5 397.5 L 145.5 399.5 Q 140 402 134.5 399.5 Z" fill="#c8324a"/><path d="M 143 399 l 2 7 l 2.6 -0.6 l -1.6 -6.8 Z" fill="#c8324a"/></g>
+      <g class="r-snowman__part" data-lvl="6"><rect x="135" y="386" width="10" height="2" rx="0.8" fill="#22322c"/><rect x="136.6" y="378.5" width="6.8" height="8" rx="1" fill="#22322c"/><rect x="136.6" y="384" width="6.8" height="1.4" fill="#c8324a"/><circle cx="140" cy="403" r="0.9" fill="#22322c"/><circle cx="140" cy="407" r="0.9" fill="#22322c"/></g>
+      </g>
+      <path class="r-drift" d="M 90 456 Q 128 444 168 455 Q 220 469 270 449 L 270 470 L 90 470 Z" fill="#f4f8fb"/>
+      <circle class="r-snow" data-lvl="0" cx="159.6" cy="150" r="2.2" fill="#ffffff" style="--d:9.1s;--delay:-5.0s"/>
+      <circle class="r-snow" data-lvl="0" cx="104.6" cy="150" r="2.7" fill="#ffffff" style="--d:7.2s;--delay:-5.2s"/>
+      <circle class="r-snow" data-lvl="0" cx="136.4" cy="150" r="2.1" fill="#ffffff" style="--d:6.9s;--delay:-7.7s"/>
+      <circle class="r-snow" data-lvl="0" cx="116.8" cy="150" r="2.3" fill="#ffffff" style="--d:5.9s;--delay:-7.0s"/>
+      <circle class="r-snow" data-lvl="0" cx="106" cy="150" r="1.8" fill="#ffffff" style="--d:6.7s;--delay:-6.4s"/>
+      <circle class="r-snow" data-lvl="0" cx="108.5" cy="150" r="2.1" fill="#ffffff" style="--d:6.0s;--delay:-2.8s"/>
+      <circle class="r-snow" data-lvl="0" cx="178.1" cy="150" r="2.9" fill="#ffffff" style="--d:7.4s;--delay:-9.6s"/>
+      <circle class="r-snow" data-lvl="0" cx="127.5" cy="150" r="2.9" fill="#ffffff" style="--d:6.8s;--delay:-1.9s"/>
+      <circle class="r-snow" data-lvl="0" cx="222.8" cy="150" r="2.9" fill="#ffffff" style="--d:5.0s;--delay:-2.7s"/>
+      <circle class="r-snow" data-lvl="0" cx="226.4" cy="150" r="1.9" fill="#ffffff" style="--d:6.2s;--delay:-0.1s"/>
+      <circle class="r-snow" data-lvl="1" cx="106.6" cy="150" r="2.4" fill="#ffffff" style="--d:9.9s;--delay:-10.0s"/>
+      <circle class="r-snow" data-lvl="1" cx="182.6" cy="150" r="1.4" fill="#ffffff" style="--d:6.6s;--delay:-7.9s"/>
+      <circle class="r-snow" data-lvl="1" cx="236.4" cy="150" r="2.4" fill="#ffffff" style="--d:6.1s;--delay:-5.3s"/>
+      <circle class="r-snow" data-lvl="1" cx="178.3" cy="150" r="2.4" fill="#ffffff" style="--d:6.3s;--delay:-9.5s"/>
+      <circle class="r-snow" data-lvl="2" cx="246.7" cy="150" r="1.7" fill="#ffffff" style="--d:6.5s;--delay:-8.7s"/>
+      <circle class="r-snow" data-lvl="2" cx="145.6" cy="150" r="2.9" fill="#ffffff" style="--d:7.6s;--delay:-7.0s"/>
+      <circle class="r-snow" data-lvl="2" cx="215.6" cy="150" r="1.7" fill="#ffffff" style="--d:6.4s;--delay:-2.5s"/>
+      <circle class="r-snow" data-lvl="2" cx="212.1" cy="150" r="2.5" fill="#ffffff" style="--d:5.7s;--delay:-8.9s"/>
+      <circle class="r-snow" data-lvl="3" cx="168.9" cy="150" r="1.8" fill="#ffffff" style="--d:7.2s;--delay:-9.8s"/>
+      <circle class="r-snow" data-lvl="3" cx="191.8" cy="150" r="2.4" fill="#ffffff" style="--d:9.6s;--delay:-9.6s"/>
+      <circle class="r-snow" data-lvl="3" cx="224.7" cy="150" r="2.1" fill="#ffffff" style="--d:7.9s;--delay:-9.0s"/>
+      <circle class="r-snow" data-lvl="3" cx="229.4" cy="150" r="2.3" fill="#ffffff" style="--d:6.7s;--delay:-3.7s"/>
+      <circle class="r-snow" data-lvl="4" cx="220.7" cy="150" r="2.3" fill="#ffffff" style="--d:5.1s;--delay:-7.1s"/>
+      <circle class="r-snow" data-lvl="4" cx="248.2" cy="150" r="2.7" fill="#ffffff" style="--d:9.5s;--delay:-9.1s"/>
+      <circle class="r-snow" data-lvl="4" cx="187.7" cy="150" r="2.7" fill="#ffffff" style="--d:6.9s;--delay:-1.0s"/>
+      <circle class="r-snow" data-lvl="4" cx="157.9" cy="150" r="1.9" fill="#ffffff" style="--d:9.7s;--delay:-6.9s"/>
+      <circle class="r-snow r-snow--heavy" data-lvl="5" cx="221.1" cy="150" r="2.6" fill="#ffffff" style="--d:4.1s;--delay:-3.6s"/>
+      <circle class="r-snow r-snow--heavy" data-lvl="5" cx="109.2" cy="150" r="3.3" fill="#ffffff" style="--d:5.4s;--delay:-0.3s"/>
+      <circle class="r-snow r-snow--heavy" data-lvl="5" cx="210.7" cy="150" r="3.0" fill="#ffffff" style="--d:5.1s;--delay:-5.7s"/>
+      <circle class="r-snow r-snow--heavy" data-lvl="5" cx="259.9" cy="150" r="2.9" fill="#ffffff" style="--d:5.6s;--delay:-4.7s"/>
+      <circle class="r-snow r-snow--heavy" data-lvl="5" cx="257.4" cy="150" r="2.4" fill="#ffffff" style="--d:5.9s;--delay:-1.3s"/>
+      <circle class="r-snow r-snow--heavy" data-lvl="5" cx="121.0" cy="150" r="3.1" fill="#ffffff" style="--d:5.6s;--delay:-5.7s"/>
+      <circle class="r-snow r-snow--heavy" data-lvl="5" cx="159.0" cy="150" r="3.4" fill="#ffffff" style="--d:3.7s;--delay:-5.8s"/>
+      <circle class="r-snow r-snow--heavy" data-lvl="5" cx="147.5" cy="150" r="3.1" fill="#ffffff" style="--d:3.9s;--delay:-0.3s"/>
+      <circle class="r-snow r-snow--heavy" data-lvl="5" cx="101.2" cy="150" r="3.1" fill="#ffffff" style="--d:4.9s;--delay:-4.9s"/>
+      <circle class="r-snow r-snow--heavy" data-lvl="5" cx="237.9" cy="150" r="2.9" fill="#ffffff" style="--d:5.6s;--delay:-1.2s"/>
+      <circle class="r-snow r-snow--heavy" data-lvl="5" cx="242.7" cy="150" r="2.7" fill="#ffffff" style="--d:5.9s;--delay:-2.3s"/>
+      <circle class="r-snow r-snow--heavy" data-lvl="5" cx="169.3" cy="150" r="3.0" fill="#ffffff" style="--d:3.7s;--delay:-0.4s"/>
+      <circle class="r-snow r-snow--heavy" data-lvl="5" cx="188.3" cy="150" r="3.3" fill="#ffffff" style="--d:3.7s;--delay:-2.4s"/>
+      <circle class="r-snow r-snow--heavy" data-lvl="5" cx="159.9" cy="150" r="3.3" fill="#ffffff" style="--d:6.0s;--delay:-0.5s"/>
+      <circle class="r-snow r-snow--heavy" data-lvl="6" cx="188.1" cy="150" r="2.5" fill="#ffffff" style="--d:5.5s;--delay:-5.7s"/>
+      <circle class="r-snow r-snow--heavy" data-lvl="6" cx="214.4" cy="150" r="3.1" fill="#ffffff" style="--d:3.7s;--delay:-0.6s"/>
+      <circle class="r-snow r-snow--heavy" data-lvl="6" cx="138.8" cy="150" r="2.5" fill="#ffffff" style="--d:3.9s;--delay:-5.8s"/>
+      <circle class="r-snow r-snow--heavy" data-lvl="6" cx="156.4" cy="150" r="3.5" fill="#ffffff" style="--d:5.4s;--delay:-4.7s"/>
+      <circle class="r-snow r-snow--heavy" data-lvl="6" cx="247.9" cy="150" r="3.2" fill="#ffffff" style="--d:4.4s;--delay:-2.8s"/>
+      <circle class="r-snow r-snow--heavy" data-lvl="6" cx="163.2" cy="150" r="2.4" fill="#ffffff" style="--d:3.7s;--delay:-3.4s"/>
+      <circle class="r-snow r-snow--heavy" data-lvl="6" cx="184.7" cy="150" r="3.6" fill="#ffffff" style="--d:5.1s;--delay:-4.9s"/>
+      <circle class="r-snow r-snow--heavy" data-lvl="6" cx="177.2" cy="150" r="3.1" fill="#ffffff" style="--d:5.6s;--delay:-0.2s"/>
+      <circle class="r-snow r-snow--heavy" data-lvl="6" cx="103.1" cy="150" r="2.9" fill="#ffffff" style="--d:4.3s;--delay:-2.6s"/>
+      <circle class="r-snow r-snow--heavy" data-lvl="6" cx="110.4" cy="150" r="2.6" fill="#ffffff" style="--d:3.8s;--delay:-3.7s"/>
+      <circle class="r-snow r-snow--heavy" data-lvl="6" cx="105.4" cy="150" r="2.4" fill="#ffffff" style="--d:5.2s;--delay:-2.5s"/>
+      <circle class="r-snow r-snow--heavy" data-lvl="6" cx="103.7" cy="150" r="3.5" fill="#ffffff" style="--d:4.8s;--delay:-5.6s"/>
+      <circle class="r-snow r-snow--heavy" data-lvl="6" cx="205.1" cy="150" r="3.1" fill="#ffffff" style="--d:4.5s;--delay:-0.6s"/>
+      <circle class="r-snow r-snow--heavy" data-lvl="6" cx="256.5" cy="150" r="2.9" fill="#ffffff" style="--d:4.3s;--delay:-0.9s"/>
+      <circle class="r-snow r-snow--heavy" data-lvl="6" cx="196.5" cy="150" r="3.6" fill="#ffffff" style="--d:4.6s;--delay:-4.8s"/>
+      <circle class="r-snow r-snow--heavy" data-lvl="6" cx="213.4" cy="150" r="3.0" fill="#ffffff" style="--d:5.2s;--delay:-4.4s"/>
+      <g class="r-frost">
+      <circle cx="98" cy="164" r="26" fill="url(#r-frost)"/>
+      <circle cx="179" cy="164" r="26" fill="url(#r-frost)"/>
+      <circle cx="98" cy="312" r="26" fill="url(#r-frost)"/>
+      <path d="M 103 169 l 13 9 m -6 -4 l 1 6 m -1 -6 l -5 2 M 103 169 l 4 15 m -2 -7 l 5 2 m -5 -2 l -4 2" stroke="#ffffff" stroke-width="0.9" fill="none" stroke-linecap="round" opacity="0.85"/>
+      <circle cx="186" cy="164" r="26" fill="url(#r-frost)"/>
+      <circle cx="266" cy="164" r="26" fill="url(#r-frost)"/>
+      <circle cx="266" cy="312" r="26" fill="url(#r-frost)"/>
+      <path d="M 261 169 l -13 9 m 6 -4 l -1 6 m 1 -6 l 5 2 M 261 169 l -4 15 m 2 -7 l -5 2 m 5 -2 l 4 2" stroke="#ffffff" stroke-width="0.9" fill="none" stroke-linecap="round" opacity="0.85"/>
+      <circle cx="98" cy="319" r="26" fill="url(#r-frost)"/>
+      <circle cx="98" cy="466" r="26" fill="url(#r-frost)"/>
+      <circle cx="179" cy="466" r="26" fill="url(#r-frost)"/>
+      <path d="M 103 461 l 13 -9 m -6 4 l 1 -6 m -1 6 l -5 -2 M 103 461 l 4 -15 m -2 7 l 5 -2 m -5 2 l -4 -2" stroke="#ffffff" stroke-width="0.9" fill="none" stroke-linecap="round" opacity="0.85"/>
+      <circle cx="266" cy="319" r="26" fill="url(#r-frost)"/>
+      <circle cx="186" cy="466" r="26" fill="url(#r-frost)"/>
+      <circle cx="266" cy="466" r="26" fill="url(#r-frost)"/>
+      <path d="M 261 461 l -13 -9 m 6 4 l -1 -6 m 1 6 l 5 -2 M 261 461 l -4 -15 m 2 7 l -5 -2 m 5 2 l 4 -2" stroke="#ffffff" stroke-width="0.9" fill="none" stroke-linecap="round" opacity="0.85"/>
+      </g>
       <g id="sleigh" class="r-sleigh"><g fill="#f2c14e">
       <circle class="r-sleigh__spark" cx="-58" cy="4" r="2.2" style="--k:0"/>
       <circle class="r-sleigh__spark" cx="-66" cy="9" r="1.9" style="--k:1"/>
@@ -945,6 +1064,8 @@
       <g clip-path="url(#clip-wall)">
       <use href="#photo-placeholder" x="778" y="318" width="184" height="146"/>
       <image data-photo="wall" x="778" y="318" width="184" height="146" preserveAspectRatio="xMidYMid slice"/>
+      <!-- the photos come by in the frame by themselves (js/slideshow.js): two slides to fade between -->
+      <g class="r-slides" data-slides="wall" aria-hidden="true"><g class="r-slide"><rect x="778" y="318" width="184" height="146" fill="#2a1f16"/><image class="r-slide__back" x="778" y="318" width="184" height="146" preserveAspectRatio="xMidYMid slice"/><image class="r-slide__photo" x="778" y="318" width="184" height="146" preserveAspectRatio="xMidYMid meet"/></g><g class="r-slide"><rect x="778" y="318" width="184" height="146" fill="#2a1f16"/><image class="r-slide__back" x="778" y="318" width="184" height="146" preserveAspectRatio="xMidYMid slice"/><image class="r-slide__photo" x="778" y="318" width="184" height="146" preserveAspectRatio="xMidYMid meet"/></g></g>
       <rect class="r-glint" x="700" y="250" width="40" height="300" fill="#fff" opacity="0.18" transform="rotate(25 870 391)"/>
       </g>
       </g>
@@ -1124,6 +1245,8 @@
       <g class="r-ornament r-tappable" data-note="7" transform="translate(520 430)"><g class="r-ornament__swing"><circle r="20" fill="transparent" pointer-events="all"/><rect x="-3" y="-15" width="6" height="6" rx="1.5" fill="#c9a06c"/><circle r="10" fill="#c23048"/><circle cx="-3.5" cy="-3.5" r="2.8" fill="#ffffff" opacity="0.55"/></g></g>
       <g class="r-ornament r-tappable" data-note="9" transform="translate(468 330)"><g class="r-ornament__swing"><circle r="20" fill="transparent" pointer-events="all"/><rect x="-3" y="-14" width="6" height="6" rx="1.5" fill="#c9a06c"/><circle r="9" fill="#8fb6d8"/><circle cx="-3.1" cy="-3.1" r="2.5" fill="#ffffff" opacity="0.55"/></g></g>
       <g class="r-ornament r-tappable" data-note="10" transform="translate(446 262)"><g class="r-ornament__swing"><circle r="20" fill="transparent" pointer-events="all"/><rect x="-3" y="-13" width="6" height="6" rx="1.5" fill="#c9a06c"/><circle r="8" fill="#e2a73a"/><circle cx="-2.8" cy="-2.8" r="2.2" fill="#ffffff" opacity="0.55"/></g></g>
+      <!-- one ornament for every present she finds (js/room-grows.js) -->
+      <g id="tree-gifts"></g>
       <g id="runaway-tree" class="runaway" data-runaway="tree" transform="translate(436 618) rotate(0) scale(0.36)"><path d="M 0 -78 V -46" stroke="#c9a06c" stroke-width="5"/><g class="runaway__body"><g fill="#7a4318" stroke="#7a4318" stroke-width="7" stroke-linejoin="round"><circle cx="0" cy="-31" r="17"/><rect x="-17" y="-19" width="34" height="43" rx="13"/><rect x="-43" y="-15" width="86" height="19" rx="9.5"/><rect x="-19" y="8" width="16" height="40" rx="8" transform="rotate(14 -11 10)"/><rect x="3" y="8" width="16" height="40" rx="8" transform="rotate(-14 11 10)"/></g><g fill="#c47c3c"><circle cx="0" cy="-31" r="17"/><rect x="-17" y="-19" width="34" height="43" rx="13"/><rect x="-43" y="-15" width="86" height="19" rx="9.5"/><rect x="-19" y="8" width="16" height="40" rx="8" transform="rotate(14 -11 10)"/><rect x="3" y="8" width="16" height="40" rx="8" transform="rotate(-14 11 10)"/></g><path d="M -40 -12 q 3 5 6 0 q 3 5 6 0 M 28 -12 q 3 5 6 0 q 3 5 6 0" fill="none" stroke="#fffaf0" stroke-width="4" stroke-linecap="round"/><path d="M -7 -24 Q 0 -18 7 -24" fill="none" stroke="#fffaf0" stroke-width="4" stroke-linecap="round"/><circle cx="-6" cy="-34" r="3" fill="#3b2314"/><circle cx="6" cy="-34" r="3" fill="#3b2314"/><circle cy="-5" r="4" fill="#c23048"/><circle cy="8" r="4" fill="#2f7a55"/></g></g>
       <circle class="r-twinkle" cx="472.7" cy="382" r="3.4" fill="#ffe7a3" style="--delay:-1.58s"/>
       <circle class="r-twinkle" cx="498.7" cy="378.3" r="3.4" fill="#ffe7a3" style="--delay:-1.40s"/>
@@ -1151,9 +1274,12 @@
       <circle class="r-twinkle" cx="471.6" cy="443.5" r="3.4" fill="#ffe7a3" style="--delay:-0.85s"/>
       <circle class="r-twinkle" cx="442.6" cy="552.3" r="3.4" fill="#ffe7a3" style="--delay:-0.37s"/>
       <circle class="r-twinkle" cx="577" cy="591.6" r="3.4" fill="#ffe7a3" style="--delay:-1.38s"/>
+      <g class="r-star-rays" fill="#fff3c4"><path d="M 480 146 L 477 84 L 483 84 Z" transform="rotate(0 480 146)"/><path d="M 480 146 L 477 84 L 483 84 Z" transform="rotate(45 480 146)"/><path d="M 480 146 L 477 84 L 483 84 Z" transform="rotate(90 480 146)"/><path d="M 480 146 L 477 84 L 483 84 Z" transform="rotate(135 480 146)"/><path d="M 480 146 L 477 84 L 483 84 Z" transform="rotate(180 480 146)"/><path d="M 480 146 L 477 84 L 483 84 Z" transform="rotate(225 480 146)"/><path d="M 480 146 L 477 84 L 483 84 Z" transform="rotate(270 480 146)"/><path d="M 480 146 L 477 84 L 483 84 Z" transform="rotate(315 480 146)"/></g>
       <circle class="r-star-glow" cx="480" cy="146" r="46" fill="url(#r-bulb-glow)"/>
       <path d="M 480 112 L 488.8 133.9 L 512.3 135.5 L 494.3 150.6 L 500 173.5 L 480 161 L 460 173.5 L 465.7 150.6 L 447.7 135.5 L 471.2 133.9 Z" fill="#f2c14e" stroke="#e2a73a" stroke-width="3" stroke-linejoin="round"/>
       </g>
+      <!-- the gingerbread village the caught cookies build (drawn by js/village.js) -->
+      <g id="village-spot"></g>
       <g class="slot" id="slot-couch"></g>
       <g class="r-couch">
       <rect x="716" y="602" width="308" height="170" rx="40" fill="#2b5470"/>
@@ -1181,10 +1307,11 @@
       <rect x="1178" y="488" width="244" height="14" fill="#000" opacity="0.25"/>
       <path d="M 1238 782 V 640 Q 1238 588 1300 588 Q 1362 588 1362 640 V 782 Z" fill="#3a2019"/>
       <path d="M 1248 782 V 644 Q 1248 600 1300 600 Q 1352 600 1352 644 V 782 Z" fill="#160c09"/>
-      <ellipse cx="1300" cy="742" rx="50" ry="40" fill="url(#r-fire-glow)"/>
+      <ellipse class="r-fire-glow" cx="1300" cy="742" rx="50" ry="40" fill="url(#r-fire-glow)"/>
       <rect x="1254" y="758" width="92" height="16" rx="8" fill="#5a3a24" transform="rotate(-8 1300 766)"/>
       <rect x="1254" y="760" width="92" height="16" rx="8" fill="#6b4529" transform="rotate(9 1300 768)"/>
-      <g transform="translate(1300 764)"><g class="r-flames"><g transform="translate(-14 0)"><path class="r-flame r-flame--1" d="M 0 0 C -30 0 -28.5 -48 0 -96 C 28.5 -48 30 0 0 0 Z" fill="#e2682b"/></g><g transform="translate(12 0)"><path class="r-flame r-flame--2" d="M 0 0 C -28 0 -26.6 -55 0 -110 C 26.6 -55 28 0 0 0 Z" fill="#f4a13a"/></g><g transform="translate(0 2)"><path class="r-flame r-flame--3" d="M 0 0 C -18 0 -17.1 -35 0 -70 C 17.1 -35 18 0 0 0 Z" fill="#ffd166"/></g></g></g>
+      <g class="r-embers"><ellipse cx="1276" cy="769" rx="9" ry="3.2" fill="#ff6a2b"/><ellipse cx="1300" cy="772" rx="11" ry="3.6" fill="#ff8a3d"/><ellipse cx="1325" cy="768" rx="8" ry="3" fill="#ff6a2b"/><ellipse cx="1289" cy="775" rx="5" ry="1.8" fill="#ffd166"/><ellipse cx="1313" cy="775" rx="5" ry="1.8" fill="#ffd166"/></g>
+      <g transform="translate(1300 764)"><g class="r-flames"><g transform="translate(-28 3)"><path class="r-flame r-flame--4 r-flame--extra" d="M 0 0 C -15 0 -14 -30 0 -62 C 14 -30 15 0 0 0 Z" fill="#d9541f"/></g><g transform="translate(27 3)"><path class="r-flame r-flame--5 r-flame--extra" d="M 0 0 C -14 0 -13 -28 0 -56 C 13 -28 14 0 0 0 Z" fill="#e2682b"/></g><g transform="translate(-14 0)"><path class="r-flame r-flame--1" d="M 0 0 C -30 0 -28.5 -48 0 -96 C 28.5 -48 30 0 0 0 Z" fill="#e2682b"/></g><g transform="translate(12 0)"><path class="r-flame r-flame--2" d="M 0 0 C -28 0 -26.6 -55 0 -110 C 26.6 -55 28 0 0 0 Z" fill="#f4a13a"/></g><g transform="translate(0 2)"><path class="r-flame r-flame--3" d="M 0 0 C -18 0 -17.1 -35 0 -70 C 17.1 -35 18 0 0 0 Z" fill="#ffd166"/></g></g></g>
       <g id="sparks"></g>
       <rect id="firebox" class="r-tappable" x="1248" y="600" width="104" height="182" fill="transparent" pointer-events="all" role="button" tabindex="0" aria-label="Het haardvuur. Tik om het op te poken"/>
       <rect x="1150" y="780" width="300" height="22" rx="3" fill="#5c5650"/>
@@ -1204,6 +1331,8 @@
       <g clip-path="url(#clip-mantel)">
       <use href="#photo-placeholder" x="1203" y="410" width="42" height="40"/>
       <image data-photo="mantel" x="1203" y="410" width="42" height="40" preserveAspectRatio="xMidYMid slice"/>
+      <!-- the photos come by in the frame by themselves (js/slideshow.js): two slides to fade between -->
+      <g class="r-slides" data-slides="mantel" aria-hidden="true"><g class="r-slide"><rect x="1203" y="410" width="42" height="40" fill="#2a1f16"/><image class="r-slide__back" x="1203" y="410" width="42" height="40" preserveAspectRatio="xMidYMid slice"/><image class="r-slide__photo" x="1203" y="410" width="42" height="40" preserveAspectRatio="xMidYMid meet"/></g><g class="r-slide"><rect x="1203" y="410" width="42" height="40" fill="#2a1f16"/><image class="r-slide__back" x="1203" y="410" width="42" height="40" preserveAspectRatio="xMidYMid slice"/><image class="r-slide__photo" x="1203" y="410" width="42" height="40" preserveAspectRatio="xMidYMid meet"/></g></g>
       </g>
       <rect x="1194" y="457" width="60" height="7" rx="2" fill="#4a3020"/>
       </g>
@@ -1273,12 +1402,24 @@
       <rect x="1355" y="512" width="54" height="6" rx="3" fill="#000" opacity="0.08"/>
       <text class="r-stocking__name" data-stocking="2" x="1382" y="511" text-anchor="middle"></text>
       </g>
-      <g id="cookie-lineup" class="r-lineup">
-      <g transform="translate(1270 452) scale(0.25)"><g class="r-lineup__cookie" style="--i:0"><g fill="#7a4318" stroke="#7a4318" stroke-width="7" stroke-linejoin="round"><circle cx="0" cy="-31" r="17"/><rect x="-17" y="-19" width="34" height="43" rx="13"/><rect x="-43" y="-15" width="86" height="19" rx="9.5"/><rect x="-19" y="8" width="16" height="40" rx="8" transform="rotate(14 -11 10)"/><rect x="3" y="8" width="16" height="40" rx="8" transform="rotate(-14 11 10)"/></g><g fill="#c47c3c"><circle cx="0" cy="-31" r="17"/><rect x="-17" y="-19" width="34" height="43" rx="13"/><rect x="-43" y="-15" width="86" height="19" rx="9.5"/><rect x="-19" y="8" width="16" height="40" rx="8" transform="rotate(14 -11 10)"/><rect x="3" y="8" width="16" height="40" rx="8" transform="rotate(-14 11 10)"/></g><path d="M -40 -12 q 3 5 6 0 q 3 5 6 0 M 28 -12 q 3 5 6 0 q 3 5 6 0" fill="none" stroke="#fffaf0" stroke-width="4" stroke-linecap="round"/><path d="M -7 -24 Q 0 -18 7 -24" fill="none" stroke="#fffaf0" stroke-width="4" stroke-linecap="round"/><circle cx="-6" cy="-34" r="3" fill="#3b2314"/><circle cx="6" cy="-34" r="3" fill="#3b2314"/><circle cy="-5" r="4" fill="#c23048"/><circle cy="8" r="4" fill="#2f7a55"/></g></g>
-      <g transform="translate(1299 452) scale(0.25)"><g class="r-lineup__cookie" style="--i:1"><g fill="#7a4318" stroke="#7a4318" stroke-width="7" stroke-linejoin="round"><circle cx="0" cy="-31" r="17"/><rect x="-17" y="-19" width="34" height="43" rx="13"/><rect x="-43" y="-15" width="86" height="19" rx="9.5"/><rect x="-19" y="8" width="16" height="40" rx="8" transform="rotate(14 -11 10)"/><rect x="3" y="8" width="16" height="40" rx="8" transform="rotate(-14 11 10)"/></g><g fill="#c47c3c"><circle cx="0" cy="-31" r="17"/><rect x="-17" y="-19" width="34" height="43" rx="13"/><rect x="-43" y="-15" width="86" height="19" rx="9.5"/><rect x="-19" y="8" width="16" height="40" rx="8" transform="rotate(14 -11 10)"/><rect x="3" y="8" width="16" height="40" rx="8" transform="rotate(-14 11 10)"/></g><path d="M -40 -12 q 3 5 6 0 q 3 5 6 0 M 28 -12 q 3 5 6 0 q 3 5 6 0" fill="none" stroke="#fffaf0" stroke-width="4" stroke-linecap="round"/><path d="M -7 -24 Q 0 -18 7 -24" fill="none" stroke="#fffaf0" stroke-width="4" stroke-linecap="round"/><circle cx="-6" cy="-34" r="3" fill="#3b2314"/><circle cx="6" cy="-34" r="3" fill="#3b2314"/><circle cy="-5" r="4" fill="#c23048"/><circle cy="8" r="4" fill="#2f7a55"/></g></g>
-      <g transform="translate(1328 452) scale(0.25)"><g class="r-lineup__cookie" style="--i:2"><g fill="#7a4318" stroke="#7a4318" stroke-width="7" stroke-linejoin="round"><circle cx="0" cy="-31" r="17"/><rect x="-17" y="-19" width="34" height="43" rx="13"/><rect x="-43" y="-15" width="86" height="19" rx="9.5"/><rect x="-19" y="8" width="16" height="40" rx="8" transform="rotate(14 -11 10)"/><rect x="3" y="8" width="16" height="40" rx="8" transform="rotate(-14 11 10)"/></g><g fill="#c47c3c"><circle cx="0" cy="-31" r="17"/><rect x="-17" y="-19" width="34" height="43" rx="13"/><rect x="-43" y="-15" width="86" height="19" rx="9.5"/><rect x="-19" y="8" width="16" height="40" rx="8" transform="rotate(14 -11 10)"/><rect x="3" y="8" width="16" height="40" rx="8" transform="rotate(-14 11 10)"/></g><path d="M -40 -12 q 3 5 6 0 q 3 5 6 0 M 28 -12 q 3 5 6 0 q 3 5 6 0" fill="none" stroke="#fffaf0" stroke-width="4" stroke-linecap="round"/><path d="M -7 -24 Q 0 -18 7 -24" fill="none" stroke="#fffaf0" stroke-width="4" stroke-linecap="round"/><circle cx="-6" cy="-34" r="3" fill="#3b2314"/><circle cx="6" cy="-34" r="3" fill="#3b2314"/><circle cy="-5" r="4" fill="#c23048"/><circle cy="8" r="4" fill="#2f7a55"/></g></g>
-      <g transform="translate(1357 452) scale(0.25)"><g class="r-lineup__cookie" style="--i:3"><g fill="#7a4318" stroke="#7a4318" stroke-width="7" stroke-linejoin="round"><circle cx="0" cy="-31" r="17"/><rect x="-17" y="-19" width="34" height="43" rx="13"/><rect x="-43" y="-15" width="86" height="19" rx="9.5"/><rect x="-19" y="8" width="16" height="40" rx="8" transform="rotate(14 -11 10)"/><rect x="3" y="8" width="16" height="40" rx="8" transform="rotate(-14 11 10)"/></g><g fill="#c47c3c"><circle cx="0" cy="-31" r="17"/><rect x="-17" y="-19" width="34" height="43" rx="13"/><rect x="-43" y="-15" width="86" height="19" rx="9.5"/><rect x="-19" y="8" width="16" height="40" rx="8" transform="rotate(14 -11 10)"/><rect x="3" y="8" width="16" height="40" rx="8" transform="rotate(-14 11 10)"/></g><path d="M -40 -12 q 3 5 6 0 q 3 5 6 0 M 28 -12 q 3 5 6 0 q 3 5 6 0" fill="none" stroke="#fffaf0" stroke-width="4" stroke-linecap="round"/><path d="M -7 -24 Q 0 -18 7 -24" fill="none" stroke="#fffaf0" stroke-width="4" stroke-linecap="round"/><circle cx="-6" cy="-34" r="3" fill="#3b2314"/><circle cx="6" cy="-34" r="3" fill="#3b2314"/><circle cy="-5" r="4" fill="#c23048"/><circle cy="8" r="4" fill="#2f7a55"/></g></g>
-      <g transform="translate(1386 452) scale(0.25)"><g class="r-lineup__cookie" style="--i:4"><g fill="#7a4318" stroke="#7a4318" stroke-width="7" stroke-linejoin="round"><circle cx="0" cy="-31" r="17"/><rect x="-17" y="-19" width="34" height="43" rx="13"/><rect x="-43" y="-15" width="86" height="19" rx="9.5"/><rect x="-19" y="8" width="16" height="40" rx="8" transform="rotate(14 -11 10)"/><rect x="3" y="8" width="16" height="40" rx="8" transform="rotate(-14 11 10)"/></g><g fill="#c47c3c"><circle cx="0" cy="-31" r="17"/><rect x="-17" y="-19" width="34" height="43" rx="13"/><rect x="-43" y="-15" width="86" height="19" rx="9.5"/><rect x="-19" y="8" width="16" height="40" rx="8" transform="rotate(14 -11 10)"/><rect x="3" y="8" width="16" height="40" rx="8" transform="rotate(-14 11 10)"/></g><path d="M -40 -12 q 3 5 6 0 q 3 5 6 0 M 28 -12 q 3 5 6 0 q 3 5 6 0" fill="none" stroke="#fffaf0" stroke-width="4" stroke-linecap="round"/><path d="M -7 -24 Q 0 -18 7 -24" fill="none" stroke="#fffaf0" stroke-width="4" stroke-linecap="round"/><circle cx="-6" cy="-34" r="3" fill="#3b2314"/><circle cx="6" cy="-34" r="3" fill="#3b2314"/><circle cy="-5" r="4" fill="#c23048"/><circle cy="8" r="4" fill="#2f7a55"/></g></g>
+      <!-- a Christmas card for every game she has played (js/room-grows.js) -->
+      <g id="mantel-cards"></g>
+      <!-- after the big reveal: a sprig of mistletoe, maretak in Dutch (Mare-tak!) -->
+      <g id="maretak" class="r-maretak">
+      <g class="r-maretak__drop">
+      <path d="M 1414 0 V 150" stroke="#b8283f" stroke-width="2.2"/>
+      <ellipse cx="1402" cy="170" rx="15" ry="6" fill="#4f8a3c" transform="rotate(38 1402 170)"/>
+      <ellipse cx="1426" cy="170" rx="15" ry="6" fill="#5e9a48" transform="rotate(-38 1426 170)"/>
+      <ellipse cx="1408" cy="178" rx="14" ry="5.6" fill="#6aa653" transform="rotate(72 1408 178)"/>
+      <ellipse cx="1421" cy="179" rx="14" ry="5.6" fill="#4f8a3c" transform="rotate(-72 1421 179)"/>
+      <circle cx="1411" cy="163" r="3.4" fill="#f6f3e8" stroke="#d8d2bf" stroke-width="0.8"/>
+      <circle cx="1418" cy="165" r="3.2" fill="#f6f3e8" stroke="#d8d2bf" stroke-width="0.8"/>
+      <circle cx="1414" cy="170" r="3.2" fill="#f6f3e8" stroke="#d8d2bf" stroke-width="0.8"/>
+      <path d="M 1414 153 q -16 -10 -18 2 q 2 10 18 -2 z M 1414 153 q 16 -10 18 2 q -2 10 -18 -2 z" fill="#c8324a"/>
+      <circle cx="1414" cy="153" r="3" fill="#a3203a"/>
+      <path d="M 1416 156 L 1428 188" stroke="#c9a06c" stroke-width="0.9"/>
+      <g transform="translate(1430 188) rotate(-8)"><rect x="-19" y="0" width="40" height="15" rx="2" fill="#f6efe1" stroke="#c9a06c" stroke-width="1"/><text x="1" y="10.8" text-anchor="middle" class="r-maretak__tag">Mare-tak</text></g>
+      </g>
       </g>
       <g class="slot" id="slot-armchair"></g>
       <g class="r-armchair">
@@ -1291,7 +1432,7 @@
       <rect x="1552" y="694" width="32" height="10" rx="5" fill="#ffffff" opacity="0.1"/>
       <rect x="1442" y="764" width="140" height="40" rx="10" fill="#9d6a1d"/>
       <rect x="1454" y="804" width="12" height="14" rx="3" fill="#3e2816"/><rect x="1558" y="804" width="12" height="14" rx="3" fill="#3e2816"/>
-      <!-- Kaneel's notebook, tucked under her chin while she sleeps: she writes the whole evening down
+      <!-- Mistletoe's notebook, tucked under his chin while he sleeps: he writes the whole evening down
            in it (js/storybook.js). At the end it becomes Mare's book, on the armrest (#storybook, below). -->
       <g id="notebook" class="r-notebook" transform="translate(1474 744) rotate(-6)" aria-hidden="true">
         <rect x="-17" y="-1.5" width="34" height="3" rx="1" fill="#6b4220"/>
@@ -1301,8 +1442,8 @@
         <path d="M 11 -5 L 14 -11" stroke="#3b2a1f" stroke-width="1.6"/>
         <g transform="translate(-14 -12) rotate(-14)"><rect x="-10" y="-1.2" width="18" height="2.4" fill="#f2c14e"/><rect x="-13" y="-1.2" width="3" height="2.4" fill="#e3879a"/><path d="M 8 -1.2 L 12 0 L 8 1.2 Z" fill="#e8c9a0"/></g>
       </g>
-      <g id="cat" class="r-cat r-tappable" role="button" tabindex="0" aria-label="Een slapende kat" transform="translate(1512 732)"><ellipse cx="0" cy="0" rx="34" ry="18" fill="#4b4f57"/><path class="r-cat__tail" d="M 28 6 Q 46 2 40 -14 Q 36 -22 30 -16" fill="none" stroke="#4b4f57" stroke-width="9" stroke-linecap="round"/><g class="r-cat__head" data-bubble-anchor=""><circle cx="-24" cy="-8" r="14" fill="#555a63"/><path d="M -34 -16 L -36 -30 L -26 -20 Z M -20 -21 L -14 -32 L -12 -18 Z" fill="#555a63"/></g><path class="r-cat__asleep" d="M -31 -8 q 3 2 6 0 M -21 -8 q 3 2 6 0" stroke="#2a2d33" stroke-width="1.8" fill="none" stroke-linecap="round"/><g class="r-cat__awake"><circle cx="-28" cy="-9" r="3.6" fill="#c9e86b"/><circle cx="-18" cy="-9" r="3.6" fill="#c9e86b"/><ellipse cx="-28" cy="-9" rx="1.2" ry="3" fill="#1d2024"/><ellipse cx="-18" cy="-9" rx="1.2" ry="3" fill="#1d2024"/></g><path d="M -25 -2 l 2 2 l 2 -2" fill="none" stroke="#e3879a" stroke-width="1.6" stroke-linecap="round"/></g>
-      <!-- her Christmas book on the armrest, once Kaneel has given it to her (js/storybook.js, boek/) -->
+      <g id="cat" class="r-cat r-tappable" role="button" tabindex="0" aria-label="Een slapende kat" transform="translate(1512 732)"><ellipse cx="0" cy="0" rx="34" ry="18" fill="#4b4f57"/><path class="r-cat__tail" d="M 28 6 Q 46 2 40 -14 Q 36 -22 30 -16" fill="none" stroke="#4b4f57" stroke-width="9" stroke-linecap="round"/><g class="r-cat__head" data-bubble-anchor=""><circle cx="-24" cy="-8" r="14" fill="#555a63"/><path d="M -34 -16 L -36 -30 L -26 -20 Z M -20 -21 L -14 -32 L -12 -18 Z" fill="#555a63"/><g class="r-cat__hat"><path d="M -37 -18 Q -31 -37 -15 -36 Q -4 -36 2 -27 Q -6 -30 -12 -24 Z" fill="#c8324a"/><path d="M -38 -17.5 Q -26 -24 -12 -22.5" stroke="#fffaf0" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="2" cy="-27" r="3.2" fill="#fffaf0"/></g></g><path class="r-cat__asleep" d="M -31 -8 q 3 2 6 0 M -21 -8 q 3 2 6 0" stroke="#2a2d33" stroke-width="1.8" fill="none" stroke-linecap="round"/><g class="r-cat__awake"><circle cx="-28" cy="-9" r="3.6" fill="#c9e86b"/><circle cx="-18" cy="-9" r="3.6" fill="#c9e86b"/><ellipse cx="-28" cy="-9" rx="1.2" ry="3" fill="#1d2024"/><ellipse cx="-18" cy="-9" rx="1.2" ry="3" fill="#1d2024"/></g><path d="M -25 -2 l 2 2 l 2 -2" fill="none" stroke="#e3879a" stroke-width="1.6" stroke-linecap="round"/></g>
+      <!-- her Christmas book on the armrest, once Mistletoe has given it to her (js/storybook.js, boek/) -->
       <g id="storybook" class="r-storybook r-tappable" role="button" tabindex="-1" aria-label="Je kerstboek. Tik om het te openen" transform="translate(1452 690) scale(1.3)">
         <ellipse class="r-storybook__glow" cx="2" cy="-10" rx="56" ry="36" fill="url(#r-glow)"/>
         <ellipse cx="2" cy="1" rx="33" ry="4.5" fill="#000" opacity="0.22"/>
@@ -1318,11 +1459,17 @@
         </g>
       </g>
       </g>
+      <rect class="r-warmth" x="0" y="0" width="1600" height="1000" fill="url(#r-warmth)" pointer-events="none"/>
       <g id="night" class="r-night" pointer-events="none">
-      <rect x="-2400" y="-2000" width="6400" height="4400" fill="#0a1430" opacity="0.6"/>
+      <rect class="r-night__dark" x="-2400" y="-2000" width="6400" height="4400" fill="#0a1430" opacity="0.6" mask="url(#r-night-mask)"/>
+      <ellipse class="r-halo r-halo--frame" cx="870" cy="391" rx="213" ry="186" fill="url(#r-halo)"/>
+      <ellipse class="r-halo r-halo--wishlist" cx="1078" cy="350" rx="130" ry="213" fill="url(#r-halo)"/>
+      <ellipse class="r-halo r-halo--certificate" cx="1520" cy="350" rx="99" ry="141" fill="url(#r-halo)"/>
+      <ellipse class="r-halo r-halo--book" cx="1455" cy="683" rx="90" ry="60" fill="url(#r-halo)"/>
       <rect x="98" y="164" width="168" height="302" fill="#a8c8ec" opacity="0.16"/>
-      <ellipse cx="1300" cy="700" rx="300" ry="230" fill="url(#r-night-fire)"/>
-      <g transform="translate(1300 764)"><g class="r-flames"><g transform="translate(-14 0)"><path class="r-flame r-flame--1" d="M 0 0 C -30 0 -28.5 -48 0 -96 C 28.5 -48 30 0 0 0 Z" fill="#e2682b"/></g><g transform="translate(12 0)"><path class="r-flame r-flame--2" d="M 0 0 C -28 0 -26.6 -55 0 -110 C 26.6 -55 28 0 0 0 Z" fill="#f4a13a"/></g><g transform="translate(0 2)"><path class="r-flame r-flame--3" d="M 0 0 C -18 0 -17.1 -35 0 -70 C 17.1 -35 18 0 0 0 Z" fill="#ffd166"/></g></g></g>
+      <ellipse class="r-night-fireglow" cx="1300" cy="700" rx="300" ry="230" fill="url(#r-night-fire)"/>
+      <g class="r-embers"><ellipse cx="1276" cy="769" rx="9" ry="3.2" fill="#ff6a2b"/><ellipse cx="1300" cy="772" rx="11" ry="3.6" fill="#ff8a3d"/><ellipse cx="1325" cy="768" rx="8" ry="3" fill="#ff6a2b"/><ellipse cx="1289" cy="775" rx="5" ry="1.8" fill="#ffd166"/><ellipse cx="1313" cy="775" rx="5" ry="1.8" fill="#ffd166"/></g>
+      <g transform="translate(1300 764)"><g class="r-flames"><g transform="translate(-28 3)"><path class="r-flame r-flame--4 r-flame--extra" d="M 0 0 C -15 0 -14 -30 0 -62 C 14 -30 15 0 0 0 Z" fill="#d9541f"/></g><g transform="translate(27 3)"><path class="r-flame r-flame--5 r-flame--extra" d="M 0 0 C -14 0 -13 -28 0 -56 C 13 -28 14 0 0 0 Z" fill="#e2682b"/></g><g transform="translate(-14 0)"><path class="r-flame r-flame--1" d="M 0 0 C -30 0 -28.5 -48 0 -96 C 28.5 -48 30 0 0 0 Z" fill="#e2682b"/></g><g transform="translate(12 0)"><path class="r-flame r-flame--2" d="M 0 0 C -28 0 -26.6 -55 0 -110 C 26.6 -55 28 0 0 0 Z" fill="#f4a13a"/></g><g transform="translate(0 2)"><path class="r-flame r-flame--3" d="M 0 0 C -18 0 -17.1 -35 0 -70 C 17.1 -35 18 0 0 0 Z" fill="#ffd166"/></g></g></g>
       <ellipse cx="1172" cy="414" rx="26" ry="32" fill="url(#r-night-bulb)" opacity="0.7"/>
       <g transform="translate(1172 422)"><path class="r-candle" d="M 0 0 C -5 0 -4.8 -8 0 -16 C 4.8 -8 5 0 0 0 Z" fill="#ffd166"/></g>
       <ellipse cx="1428" cy="414" rx="26" ry="32" fill="url(#r-night-bulb)" opacity="0.7"/>
@@ -1449,7 +1596,7 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
   </p>
 
-  <!-- Kaneel, the cat from the armchair, talks here instead of popups (js/companion.js) -->
+  <!-- Mistletoe, the cat from the armchair, talks here instead of popups (js/companion.js) -->
   <div class="companion" id="companion" hidden></div>
 
   <!-- While the camera is close to something in the room (js/camera.js) -->
@@ -1484,7 +1631,8 @@
     <video class="note__video" id="letter-video" controls playsinline preload="metadata" hidden></video>
   </article>
 
-  <!-- The big question at the end: what does she really get? (js/question.js) -->
+  <!-- The big question at the end: what does she really get? (js/question.js)
+       Her first real present, after two games, and the pause after it happen in here too (js/first-gift.js). -->
   <dialog class="question" id="question" aria-labelledby="question-heading" data-stage="intro">
     <div class="question__stage">
       <button class="question__present" id="question-present" type="button" aria-label="Het grote cadeau">
@@ -1559,6 +1707,9 @@
         </svg>
       </button>
 
+      <!-- during the pause: Mistletoe holding up a sign (js/first-gift.js) -->
+      <div class="pause-cat" id="pause-cat" aria-hidden="true"></div>
+
       <div class="question__panel">
         <section class="question__step" data-for="intro">
           <p class="question__kicker">Alle spelletjes gespeeld!</p>
@@ -1568,7 +1719,7 @@
 
         <section class="question__step" data-for="guess">
           <h2 class="question__heading">Wat denk jij?</h2>
-          <p class="question__sub">Tik aan wat je denkt dat je écht krijgt. Meer mag ook.</p>
+          <p class="question__sub" id="guess-sub">Tik aan wat je denkt dat je écht krijgt. Meer mag ook.</p>
           <ul class="guess-list" id="guess-list"></ul>
           <button class="btn" id="question-guess" type="button">Ik heb geen idee!</button>
         </section>
@@ -1603,6 +1754,52 @@
           <p class="unwrap__badge" id="unwrap-badge" hidden>goed gegokt!</p>
           <p class="question__sub" id="unwrap-sub"></p>
           <img class="question__photo unwrap__photo" id="unwrap-photo" alt="" hidden>
+        </section>
+
+        <!-- her first real present, after two games (js/first-gift.js) -->
+        <section class="question__step" data-for="gift-wait">
+          <p class="question__kicker" id="gift-kicker">Twee spelletjes gespeeld!</p>
+          <h2 class="question__heading" id="gift-heading">Een écht cadeau voor jou!</h2>
+          <p class="question__sub gift-tease" id="gift-tease"></p>
+          <p class="question__sub" id="gift-wait-text"></p>
+          <button class="btn" id="gift-open" type="button" hidden>Maak het open</button>
+        </section>
+
+        <section class="question__step question__reveal" data-for="gift-open">
+          <p class="question__kicker">Je eerste cadeau!</p>
+          <h2 class="question__heading gift-name" id="gift-name"></h2>
+          <p class="gift-from" id="gift-from"></p>
+          <img class="question__photo" id="gift-photo" alt="" hidden>
+          <p class="question__message" id="gift-message"></p>
+          <div class="question__actions">
+            <button class="btn btn--quiet hug-btn" type="button" data-hug hidden>Stuur de familie een knuffel</button>
+            <button class="btn" id="gift-done" type="button">Verder</button>
+          </div>
+        </section>
+
+        <!-- the pause: everyone at home opens their presents -->
+        <section class="question__step pause" data-for="pause">
+          <p class="question__kicker">Even pauze</p>
+          <h2 class="question__heading" id="pause-heading">Nu is de familie aan de beurt!</h2>
+          <p class="question__sub">Iedereen pakt nu zijn eigen cadeaus uit. Daarna speel jij weer verder.</p>
+          <p class="pause__label">Stuur ze iets terwijl ze uitpakken:</p>
+          <div class="pause__reacts" id="pause-reacts">
+            <button type="button" data-send="❤️" aria-label="Stuur een hartje">❤️</button>
+            <button type="button" data-send="😍" aria-label="Stuur: wat mooi!">😍</button>
+            <button type="button" data-send="😂" aria-label="Stuur een lach">😂</button>
+            <button type="button" data-send="👏" aria-label="Stuur applaus">👏</button>
+            <button type="button" data-send="🎉" aria-label="Stuur een feesttoeter">🎉</button>
+            <button type="button" data-send="😮" aria-label="Stuur een wauw">😮</button>
+          </div>
+          <p class="question__sub pause__wait" id="pause-wait"></p>
+          <button class="btn" id="pause-go" type="button" hidden>Verder spelen</button>
+        </section>
+
+        <section class="question__step" data-for="pause-over">
+          <p class="question__kicker">De pauze is voorbij!</p>
+          <h2 class="question__heading">Je mag weer verder!</h2>
+          <p class="question__sub" id="pause-over-text"></p>
+          <button class="btn" id="pause-over-go" type="button">Verder spelen</button>
         </section>
 
         <section class="question__step question__reveal" data-for="revealed">

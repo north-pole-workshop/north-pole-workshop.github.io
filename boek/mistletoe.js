@@ -1,14 +1,14 @@
 // ==========================================================================
-//  Kaneel, drawn for the book: the same grey cat with the pink cheeks who
+//  Mistletoe, drawn for the book: the same grey cat with the pink cheeks who
 //  talks to her all evening (js/companion.js), now in all sorts of poses.
 //
-//    kaneel({ pose: "sit", hat: "santa", mood: "happy", say: "Miauw!" })
+//    mistletoe({ pose: "sit", hat: "santa", mood: "happy", say: "Miauw!" })
 //
 //  pose  sit | write | peek | sleep | wave | sign
 //  hat   santa | chef | pilot | scarf | glasses | none (scarf and glasses
 //        can go together with a hat: { hat: "santa", scarf: true })
 //  mood  open | happy | wink | sleepy | wow
-//  say   lines she says when tapped (several: "a|b|c")
+//  say   lines he says when tapped (several: "a|b|c")
 //  label what a screen reader says
 // ==========================================================================
 
@@ -171,7 +171,7 @@ const POSES = {
       <ellipse cx="62" cy="224" rx="22" ry="17" fill="${GREY_DARK}"/><ellipse cx="138" cy="224" rx="22" ry="17" fill="${GREY_DARK}"/>
       <path d="M 84 130 Q 100 124 116 130 Q 120 158 100 182 Q 80 158 84 130 Z" fill="${MUZZLE}"/>
       <ellipse cx="82" cy="236" rx="15" ry="10" fill="${MUZZLE}"/>
-      <g class="kn-wave"><path d="M 132 150 Q 160 130 168 96" fill="none" stroke="${GREY}" stroke-width="22" stroke-linecap="round"/>
+      <g class="bk-cat-wave"><path d="M 132 150 Q 160 130 168 96" fill="none" stroke="${GREY}" stroke-width="22" stroke-linecap="round"/>
       <ellipse cx="170" cy="90" rx="14" ry="12" fill="${MUZZLE}"/><path d="M 164 82 l -2 -5 M 170 80 l 0 -6 M 176 82 l 2 -5" stroke="#c9ccd1" stroke-width="1.6" stroke-linecap="round"/></g>
       ${scarf ? scarfMarkup(100, 124) : ""}
       <g transform="translate(40 8)">${head({ mood, hat, glasses })}</g>`,
@@ -192,19 +192,19 @@ const POSES = {
 };
 
 /**
- * Kaneel as an <svg>. className: extra classes (for placing her on the page).
+ * Mistletoe as an <svg>. className: extra classes (for placing him on the page).
  * Tapping him says the `say` lines (boek/viewer.js), if any.
  */
-export function kaneel({ pose = "sit", mood = "open", hat = "santa", glasses = false, scarf = false, say = "", sign = "", label = "", className = "", style = "" } = {}) {
+export function mistletoe({ pose = "sit", mood = "open", hat = "santa", glasses = false, scarf = false, say = "", sign = "", label = "", className = "", style = "" } = {}) {
   const drawn = (POSES[pose] ?? POSES.sit)({ mood, hat, glasses, scarf, sign: escapeText(sign) });
   const tap = say ? ` data-say="${escapeAttr(say)}" role="button" tabindex="0"` : ` aria-hidden="true"`;
-  const name = label || (say ? "Kaneel" : "");
-  return `<svg class="kn kn--${pose} ${className}" viewBox="${drawn.box}"${tap}${name && say ? ` aria-label="${escapeAttr(name)}"` : ""}${style ? ` style="${style}"` : ""}>${drawn.art}</svg>`;
+  const name = label || (say ? "Mistletoe" : "");
+  return `<svg class="bk-cat bk-cat--${pose} ${className}" viewBox="${drawn.box}"${tap}${name && say ? ` aria-label="${escapeAttr(name)}"` : ""}${style ? ` style="${style}"` : ""}>${drawn.art}</svg>`;
 }
 
-/** A little Kaneel head for next to his notes in the margins. */
-export function kaneelHead({ mood = "happy", hat = "santa", className = "" } = {}) {
-  return `<svg class="kn-head ${className}" viewBox="0 0 120 124" aria-hidden="true">${head({ mood, hat })}</svg>`;
+/** A little Mistletoe head for next to his notes in the margins. */
+export function mistletoeHead({ mood = "happy", hat = "santa", className = "" } = {}) {
+  return `<svg class="bk-cat-head ${className}" viewBox="0 0 120 124" aria-hidden="true">${head({ mood, hat })}</svg>`;
 }
 
 /** His paw print, for signing. */

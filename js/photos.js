@@ -76,7 +76,11 @@ export function loads(src) {
 export function savedPrints() {
   try {
     const list = JSON.parse(localStorage.getItem(PRINTS_KEY));
-    return Array.isArray(list) ? list.map((p) => photoFor({ src: p.src, caption: p.caption })).filter(Boolean) : [];
+    if (!Array.isArray(list)) return [];
+    return list
+      .map((p) => photoFor({ src: p?.src, caption: p?.caption }))
+      .filter(Boolean)
+      .map((photo) => ({ ...photo, print: true }));
   } catch {
     return [];
   }
@@ -125,6 +129,8 @@ export function keepFamilyPhoto({ src, caption = "" }) {
   while (list.length) {
     try {
       localStorage.setItem(FAMILY_KEY, JSON.stringify(list));
+      // (the frames in the living room show it next: js/slideshow.js)
+      dispatchEvent(new CustomEvent("photos-changed", { detail: { family: list[0] } }));
       return true;
     } catch {
       list.pop(); // full: let the oldest go
@@ -133,10 +139,16 @@ export function keepFamilyPhoto({ src, caption = "" }) {
   return false;
 }
 
-/** The photos that actually load, in album order (the family's after the room's, her own prints last). */
-export async function albumPhotos() {
+/** Every photo for the frames, in album order (the family's after the room's, her own prints
+ *  last), before checking which ones load. */
+export function albumCandidates() {
   const extras = (config.photos?.album ?? []).map((entry) => photoFor(entry));
-  const list = [...ROOM_SLOTS.map((s) => photoFor(s)), ...familyPhotos(), ...extras, ...GAME_SLOTS.map((s) => photoFor(s)), ...savedPrints()].filter(Boolean);
+  return [...ROOM_SLOTS.map((s) => photoFor(s)), ...familyPhotos(), ...extras, ...GAME_SLOTS.map((s) => photoFor(s)), ...savedPrints()].filter(Boolean);
+}
+
+/** The photos that actually load, in album order. */
+export async function albumPhotos() {
+  const list = albumCandidates();
   const checked = await Promise.all(list.map(async (photo) => ((await loads(photo.src)) ? photo : null)));
   return checked.filter(Boolean);
 }
@@ -177,7 +189,9 @@ function labelSpot(el, text) {
   label.innerHTML = `
     <rect x="${x}" y="${y + h - size * 1.9}" width="${w}" height="${size * 1.9}" fill="#000" opacity="0.6"/>
     <text x="${x + w / 2}" y="${y + h - size * 0.6}" text-anchor="middle" font-size="${size}" fill="#fff" font-family="system-ui, sans-serif">${text}</text>`;
-  el.after(label);
+  // (above the photos that come by in a living-room frame, so it stays readable)
+  const slides = el.nextElementSibling?.classList.contains("r-slides") ? el.nextElementSibling : null;
+  (slides ?? el).after(label);
 }
 
 // The painted winter scene shown until a photo is added (the living room has it built in)

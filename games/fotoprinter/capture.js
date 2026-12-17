@@ -90,7 +90,7 @@ function sprinkleSnow(ctx, count = 34) {
 }
 
 // ==========================================================================
-//  Kaneel's face (for the test print and his own selfie)
+//  Mistletoe's face (for the test print and his own selfie)
 // ==========================================================================
 
 const KANEEL = `<svg xmlns="${NS}" viewBox="0 0 120 124" width="480" height="496">
@@ -116,7 +116,7 @@ async function fontsReady() {
   }
 }
 
-/** The printer's test page: "Hallo Mare!" with a winking Kaneel. */
+/** The printer's test page: "Hallo Mare!" with a winking Mistletoe. */
 export async function testCard(name) {
   await fontsReady();
   const { canvas, ctx } = makeCanvas();
@@ -147,8 +147,8 @@ export async function testCard(name) {
   return canvas.toDataURL("image/jpeg", 0.88);
 }
 
-/** No selfie? Then Kaneel takes one of himself, in front of the Christmas tree. */
-export async function kaneelSelfie(villageSvgText) {
+/** No selfie? Then Mistletoe takes one of himself, in front of the Christmas tree. */
+export async function catSelfie(villageSvgText) {
   await fontsReady();
   const { canvas, ctx } = makeCanvas();
   try {

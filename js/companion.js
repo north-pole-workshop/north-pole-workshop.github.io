@@ -1,12 +1,12 @@
 // ==========================================================================
-//  Kaneel, the cat from the armchair, talks to her: instead of notes that
+//  Mistletoe, the cat from the armchair, talks to her: instead of notes that
 //  pop up with a close button, little speech bubbles at the top of the
 //  screen that go away by themselves (or sooner with a tap). Nothing has to
-//  be closed, and the room stays playable while Kaneel talks.
+//  be closed, and the room stays playable while Mistletoe talks.
 //
 //    companion.say("Hoi!")                         one line
 //    companion.say(["Hoi!", "Kijk eens..."])       a few lines, one after another
-//    await companion.say(lines)                    wait until she's done talking
+//    await companion.say(lines)                    wait until he's done talking
 // ==========================================================================
 
 import { config } from "./config.js";
@@ -52,7 +52,7 @@ export function setupCompanion({ cat = null } = {}) {
   const face = root.querySelector(".companion__face");
   const bubble = root.querySelector(".companion__bubble");
   const text = root.querySelector(".companion__text");
-  root.querySelector(".companion__name").textContent = config.catName ?? "Kaneel";
+  root.querySelector(".companion__name").textContent = config.catName ?? "Mistletoe";
 
   let queue = [];
   let timer = null;
@@ -119,7 +119,7 @@ export function setupCompanion({ cat = null } = {}) {
   }
 
   return {
-    /** Say one line or several. Resolves when she's finished talking. */
+    /** Say one line or several. Resolves when he's finished talking. */
     say(lines, { mood = "neutral", hold = 0, interrupt = false } = {}) {
       const list = (Array.isArray(lines) ? lines : [lines]).filter(Boolean).map((line) =>
         typeof line === "string" ? { text: line, mood, hold } : { mood, hold, ...line });
@@ -140,7 +140,7 @@ export function setupCompanion({ cat = null } = {}) {
       next();
     },
     isTalking: () => !root.hidden && !root.classList.contains("is-leaving"),
-    /** Find her place again (after the camera moves, for instance). */
+    /** Find his place again (after the camera moves, for instance). */
     reposition: () => !root.hidden && placeBelowTopBar(),
   };
 }

@@ -2,15 +2,16 @@
 //  Her wish list ("Verlanglijstje"): a handwritten paper taped to the wall,
 //  between the photo frame and the fireplace. Every game she plays writes
 //  its line onto it, with a question mark: does she really get it?
-//  "? ? ?" stands for the games still to come. After the big reveal the
-//  real ones get "Echt!" and her guesses are marked.
+//  "? ? ?" stands for the games still to come. Her first real present gets
+//  "Echt!" as soon as she has unwrapped it; after the big reveal the other
+//  real ones get it too, and her guesses are marked.
 //
 //  Tap the paper (or the list button in the top bar) and the camera zooms in
 //  to read it. Tap a line to hear its hint again.
 // ==========================================================================
 
 import { config } from "./config.js";
-import { isUnwrapped, presentState, starsOf, revealedYear, savedGuess } from "./progress.js";
+import { isUnwrapped, presentState, starsOf, revealedYear, savedGuess, knownReal, firstGift } from "./progress.js";
 import { liveEvent } from "./live.js";
 import { sfx } from "./audio.js";
 import { camera } from "./camera.js";
@@ -51,7 +52,7 @@ export function setupWishlist({ companion, onBigQuestion = () => {}, onRevealAga
       const ink = svg("g", { class: "r-wish__ink" });
       const last = y + extra;
       if (played) {
-        const real = revealed && p.real;
+        const real = knownReal(p.id);
         parts.forEach((part, j) => {
           const text = svg("text", { class: `r-wish__text${parts.length > 1 ? " is-wrapped" : ""}`, x: TEXT_X, y: y + j * SUB_LINE }, part);
           ink.append(fitText(text, real ? MAX_REAL : MAX_TEXT));
@@ -137,7 +138,9 @@ export function setupWishlist({ companion, onBigQuestion = () => {}, onRevealAga
         ? ["Rood omcirkeld: dat krijg je écht!"]
         : !played
           ? ["Je verlanglijstje! Elk spelletje schrijft er iets op."]
-          : [`${played} van de ${total} staan erop. Tik op een regel voor de hint.`, "Maar wat krijg je écht? Dat blijft nog even geheim..."];
+          : firstGift()?.opened
+            ? [`${played} van de ${total} staan erop. Rood omcirkeld: je eerste cadeau!`, "En wat krijg je nog meer? Dat blijft nog even geheim..."]
+            : [`${played} van de ${total} staan erop. Tik op een regel voor de hint.`, "Maar wat krijg je écht? Dat blijft nog even geheim..."];
       companion.say(lines, { interrupt: true });
     }
   }
@@ -158,7 +161,9 @@ export function setupWishlist({ companion, onBigQuestion = () => {}, onRevealAga
     const stars = starsOf(present.id);
     companion.say([
       `${present.title}${stars ? ` (${"★".repeat(stars)}${"☆".repeat(3 - stars)})` : ""}:`,
-      present.hint?.message?.replace(/\n/g, " ") || "Hmm... wat zou het zijn?",
+      knownReal(present.id)
+        ? firstGift()?.present?.id === present.id ? "Echt! Dat was je eerste cadeau." : "Echt! Die krijg je."
+        : present.hint?.message?.replace(/\n/g, " ") || "Hmm... wat zou het zijn?",
     ], { interrupt: true });
   });
 
