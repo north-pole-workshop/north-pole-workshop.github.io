@@ -16,6 +16,7 @@
 
 import { WRAPS } from "./room.js";
 import { liveEvent } from "./live.js";
+import { sfx } from "./audio.js";
 
 const KEY = "secret-santa-wrap";
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -35,6 +36,7 @@ export function leaveTo(url, { color = "cranberry", from = null, to = "" } = {})
   } catch {
     // no paper on the other side, that's all
   }
+  sfx("wrap");
   if (reducedMotion) {
     location.href = url;
     return;

@@ -9,7 +9,7 @@
 // ==========================================================================
 
 import { config } from "./config.js";
-import { sfx, buzz, setMusic, setSound, soundSettings, onSoundChange, musicPlaying } from "./audio.js";
+import { sfx, sfxAt, buzz, setMusic, setSound, soundSettings, onSoundChange, musicPlaying } from "./audio.js";
 import { liveEvent } from "./live.js";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -44,7 +44,7 @@ export function setupRoomLife({ scene, bubbleAt }) {
       // fine
     }
     if (!quiet) {
-      sfx("click");
+      sfxAt(lamp, "click");
       liveEvent("lamp", { on: !on });
     }
   }
@@ -69,8 +69,9 @@ export function setupRoomLife({ scene, bubbleAt }) {
     void sleigh.getBoundingClientRect();
     sleigh.classList.add("is-flying");
     if (loud) {
-      sfx("bells");
-      setTimeout(() => sfx("bells"), 1500);
+      // the sleigh's bells pass by the window
+      sfxAt(glass, "bells");
+      setTimeout(() => sfxAt(glass, "bells"), 1500);
     }
     setTimeout(() => {
       flying = false;
@@ -118,7 +119,7 @@ export function setupRoomLife({ scene, bubbleAt }) {
         setTimeout(() => spark.remove(), 1500);
       }
     }
-    sfx("crackle");
+    sfxAt(fireplace, "crackle");
     buzz(12);
   });
 
@@ -130,7 +131,7 @@ export function setupRoomLife({ scene, bubbleAt }) {
       ornament.classList.remove("is-ringing");
       void ornament.getBoundingClientRect();
       ornament.classList.add("is-ringing");
-      sfx("note", Number(ornament.dataset.note));
+      sfxAt(ornament, "note", Number(ornament.dataset.note));
     });
   }
 
@@ -146,7 +147,8 @@ export function setupRoomLife({ scene, bubbleAt }) {
       setMusic(!settings.music);
     }
     const now = soundSettings();
-    sfx("click");
+    // switched on: the key is wound and it starts to play; switched off: just the lid
+    sfxAt(box, now.sound && now.music ? "windup" : "click");
     bubbleAt(box, now.sound && now.music ? "Muziek aan" : "Muziek uit");
   });
   onSoundChange(() => scene.classList.toggle("is-music-on", musicPlaying()));

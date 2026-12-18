@@ -593,11 +593,55 @@
 }
 
 .feed li.is-new {
-  animation: feed-in 400ms ease;
+  animation: feed-in 520ms cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.feed li.is-new.is-big {
+  animation: feed-in 520ms cubic-bezier(0.34, 1.4, 0.64, 1), feed-glow 1.6s ease-out;
 }
 
 @keyframes feed-in {
-  from { opacity: 0; transform: translateY(-6px); }
+  from { opacity: 0; transform: translateY(-10px) scale(0.96); }
+}
+
+@keyframes feed-glow {
+  0% { text-shadow: 0 0 0 transparent; }
+  25% { text-shadow: 0 0 14px rgb(255 205 110 / 0.9); }
+  100% { text-shadow: 0 0 0 transparent; }
+}
+
+/* Opening the page: the header, her phone and the cards on the right come
+   in one after another */
+.watch-head > * {
+  animation: watch-in 620ms var(--ease-out) backwards;
+}
+
+.watch-head > :nth-child(2) { animation-delay: 80ms; }
+.watch-head > :nth-child(3) { animation-delay: 160ms; }
+.watch-head > :nth-child(n + 4) { animation-delay: 220ms; }
+
+.device {
+  animation: device-in 900ms cubic-bezier(0.34, 1.25, 0.64, 1) 120ms backwards;
+}
+
+/* (not the two gold "unveil" cards: they have their own entrance, later on) */
+.panel > :not(.unveil) {
+  animation: watch-in 620ms var(--ease-out) backwards;
+}
+
+.panel > :not(.unveil):nth-child(3) { animation-delay: 240ms; }
+.panel > :not(.unveil):nth-child(4) { animation-delay: 310ms; }
+.panel > :not(.unveil):nth-child(5) { animation-delay: 380ms; }
+.panel > :not(.unveil):nth-child(6) { animation-delay: 450ms; }
+.panel > :not(.unveil):nth-child(7) { animation-delay: 520ms; }
+.panel > :not(.unveil):nth-child(n + 8) { animation-delay: 590ms; }
+
+@keyframes watch-in {
+  from { opacity: 0; translate: 0 14px; }
+}
+
+@keyframes device-in {
+  from { opacity: 0; translate: 0 30px; scale: 0.94; }
 }
 
 .feed .feed__empty {
@@ -710,11 +754,42 @@
 }
 
 .cheer__sent {
-  animation: cheer-sent 500ms ease;
+  animation: cheer-sent 520ms var(--ease-spring);
 }
 
 @keyframes cheer-sent {
-  40% { transform: scale(1.15); }
+  35% { transform: scale(1.18) rotate(-4deg); }
+  70% { transform: scale(0.96) rotate(2deg); }
+}
+
+/* a sent reaction flies over to her screen: across with one easing, up and
+   down with another, so it travels in an arc, and it pops when it lands */
+.react-fly {
+  position: fixed;
+  z-index: 60;
+  pointer-events: none;
+  animation: fly-across 1050ms cubic-bezier(0.4, 0, 0.6, 1) forwards;
+}
+
+.react-fly span {
+  display: block;
+  font-size: 30px;
+  line-height: 1;
+  translate: -50% -50%;
+  filter: drop-shadow(0 4px 8px rgb(0 0 0 / 0.35));
+  animation: fly-arc 1050ms cubic-bezier(0.3, 0, 0.7, 1) forwards;
+}
+
+@keyframes fly-across {
+  to { transform: translateX(var(--dx)); }
+}
+
+@keyframes fly-arc {
+  0% { transform: translateY(0) scale(0.6); opacity: 0; }
+  12% { opacity: 1; transform: translateY(-30px) scale(1.15); }
+  45% { transform: translateY(calc(var(--dy) * 0.35 - 90px)) scale(1.25) rotate(-12deg); }
+  86% { transform: translateY(var(--dy)) scale(0.9) rotate(6deg); opacity: 1; }
+  100% { transform: translateY(var(--dy)) scale(1.8); opacity: 0; }
 }
 
 /* hearts across the laptop when she sends a hug */

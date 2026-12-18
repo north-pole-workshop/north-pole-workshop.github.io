@@ -94,10 +94,8 @@ export function parseTranslate(value) {
 
 const CHEF_FACE = `
 <svg class="chef__face" viewBox="0 0 120 124" aria-hidden="true" data-mood="neutral">
-  <path d="M 20 58 L 24 24 L 50 44 Z" fill="#6b707a"/>
-  <path d="M 26 50 L 29 33 L 43 44 Z" fill="#f2b3bf"/>
-  <path d="M 100 58 L 96 24 L 70 44 Z" fill="#6b707a"/>
-  <path d="M 94 50 L 91 33 L 77 44 Z" fill="#f2b3bf"/>
+  <g class="chef__ear chef__ear--left"><path d="M 20 58 L 24 24 L 50 44 Z" fill="#6b707a"/><path d="M 26 50 L 29 33 L 43 44 Z" fill="#f2b3bf"/></g>
+  <g class="chef__ear chef__ear--right"><path d="M 100 58 L 96 24 L 70 44 Z" fill="#6b707a"/><path d="M 94 50 L 91 33 L 77 44 Z" fill="#f2b3bf"/></g>
   <ellipse cx="60" cy="76" rx="46" ry="40" fill="#7c828c"/>
   <ellipse cx="60" cy="92" rx="21" ry="14" fill="#eef0f2"/>
   <circle cx="34" cy="88" r="7" fill="#f2b3bf" opacity="0.65"/>
@@ -124,7 +122,7 @@ const CHEF_FACE = `
     <path d="M 52 98 Q 56 94 60 98 Q 64 102 68 98"/>
   </g>
   <path class="chef__sweat" d="M 98 52 Q 104 62 98 66 Q 92 62 98 52 Z" fill="#8fd0f5"/>
-  <g stroke="#e9ecef" stroke-width="1.8" stroke-linecap="round">
+  <g class="chef__whiskers" stroke="#e9ecef" stroke-width="1.8" stroke-linecap="round">
     <path d="M 38 92 L 14 88"/><path d="M 38 96 L 15 99"/><path d="M 82 92 L 106 88"/><path d="M 82 96 L 105 99"/>
   </g>
   <g class="chef__hat">
@@ -153,9 +151,18 @@ export class Chef {
     this.root.classList.remove("is-talking");
     void this.root.offsetWidth; // restart the little bob
     this.root.classList.add("is-talking");
-    // a little chef voice: a chirp when excited, a low boop when something's off
-    if (mood === "wow") sfx("mrrp");
-    else if (mood === "oops") sfx("tug");
+    // a little chef voice: his trill when he's excited (and now and then when happy),
+    // a boing when something's off, and otherwise just the soft pop of the bubble
+    const now = performance.now();
+    if (mood === "wow" || (mood === "happy" && now - (this.lastTrill ?? -1e9) > 9000)) {
+      this.lastTrill = now;
+      sfx("mrrp");
+    } else if (mood === "oops") {
+      sfx("tug");
+    } else if (now - (this.lastBubble ?? -1e9) > 700) {
+      sfx("bubble");
+    }
+    this.lastBubble = now;
   }
 }
 

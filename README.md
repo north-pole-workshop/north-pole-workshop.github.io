@@ -488,6 +488,72 @@ It's all synthesised in the browser by `js/audio.js`, so there are no audio file
   iPhones it follows the switch, so tell her to flip it if she hears nothing.
 - Android phones also give a little buzz for big moments.
 
+### How it's mixed
+
+- **Made for a phone speaker.** A phone speaker plays almost nothing below about 250 Hz, so
+  every sound has its own level (`LEVELS` in `js/audio.js`), measured to be heard there.
+  Thuds and knocks (the presents, the stamp, the door, the landing) have a little wooden
+  "knock" on top of the deep part (the `thud` helper), so they aren't only felt on a laptop.
+- **Never twice the same.** Sounds she makes over and over (taps, rips, dice, paper, the
+  marker...) come out slightly different each time: up to 3.5% higher or lower and about a
+  decibel louder or softer.
+- **Room for the moment.** The music dips for a moment under each sound effect, except for
+  little ones like ticks and speech bubbles (`NO_DIP`). A gentle compressor on the whole mix
+  keeps the big moments from being much louder than the small ones.
+- **From where it happens.** In the living room the lamp, the sleigh bells, the fire, the
+  ornaments, the music box and the presents sound a little to the left or right, depending
+  on where they are on the screen (`sfxAt`). You hear it on the laptop and with headphones.
+- **No clicks.** Every sound fades in from silence.
+
+### What you hear, and where
+
+New sounds:
+
+| Sound | When |
+| --- | --- |
+| `wrap` | The wrapping-paper wipe between pages: paper crinkling, a fold, a ribbon zipping, a bow |
+| `ribbon` | The win tag on its ribbon: the ribbon unrolls, a ting for each star as it lands, then a warm chord |
+| `step` | The counter in a game's top bar changes: a card sliding onto the table, two little notes |
+| `bubble` | A speech bubble from the chef or Mistletoe. For happy and "wow" moments, and when Mistletoe first pops up, she gives a little trill instead |
+| `hammer`, `poof` | The gingerbread builders at work (tok-tok), and a puff of flour as a new builder lands |
+| `slide` | The secret letter sliding out of its envelope on the couch |
+| `seal` | The certificate getting its stamp in the finale |
+| `windup` | Turning the music box on: the key clicking round, then the first note |
+| `fly` | On the family's laptop: a reaction flying across to her phone |
+| the fire | A soft crackle in the living room (below) |
+
+And better ones: Mistletoe purrs for real (a rumble that breathes in and out) and trills
+instead of beeping; the sparkle is a run of music-box notes; the door creaks; the presents
+knock and thud like wooden boxes and the paper rips like paper; the plane's wheels chirp as
+it touches down; the snow globe sloshes and tinkles; the ornaments ring like music-box
+teeth. Before, the quietest sounds (the marker, the scribble, the squeeze, the dice) could
+hardly be heard on a phone. Now they all can.
+
+### The fire
+
+In the living room the fireplace crackles softly: a low roar, with snaps, knots popping and
+the logs settling now and then. It gets a bit livelier with each present she opens. It stays
+well under the music, and it stops when sound is off or she switches to another app. It
+plays on her phone only (not on the family's laptop).
+
+### The music box
+
+The carols are arranged for a real music box. Each note is a tuned metal tooth, with the
+little pluck and overtones of a comb. The first beat of every bar is a touch stronger, and
+the notes sit a few milliseconds off the grid, like pins on a cylinder. Each bar has a bass
+note and soft off-beat chords, and Jingle Bells has sleigh bells. It plays about as loud as
+the old music box did (`MUSIC_LEVEL`).
+
+### Changing a sound
+
+- Each sound is a function in `SFX` in `js/audio.js`, and `LEVELS` sets how loud it plays.
+  To try one: tap the page once, then type `(await import("/js/audio.js")).sfx("mrrp")` in
+  the browser console.
+- Add a sound's name to `VARY` for the little variations, or to `NO_DIP` if it shouldn't dip
+  the music.
+- `sfxNames()`, `renderSfx()`, `renderMusic()` and `renderFire()` render sounds offline, for
+  measuring them. The game itself doesn't use them.
+
 ## Her photos and the surprise
 
 Photo spots, each showing a painted winter scene until you add a photo:
@@ -805,6 +871,33 @@ games themselves aren't touched:
   hot chocolate and cookies on one side, a candle and the score pad on the other.
 - Any other game: a hallway with green wallpaper and a garland.
 
+**What moves.** Everything that moves is CSS, started by a class or by the
+page loading, so it plays on the family's laptop too and costs the live view
+nothing:
+
+- Arriving anywhere, things come in one after another: the game bar's
+  buttons, name and step tag, then Mistletoe; the room's greeting and buttons;
+  on the watch page the header, her phone and the cards. Dialogs spring open.
+- Mistletoe is never quite still: he blinks, an ear twitches, and when he
+  talks his words rise into the bubble, his hat flops after him, and he bobs,
+  hops (happy), jumps (amazed) or shakes his head (oops). In the room he sleeps
+  in the armchair with his tummy rising and falling and z's floating up, and
+  his head comes up with a start when he's woken.
+- The rooms breathe: specks of dust drift up through the lamplight in every
+  game, the fairy lights twinkle, snow falls past the kitchen window, the candle
+  on the dice table flickers and steam curls up from the hot chocolate. In the
+  living room the stockings sway, the sign swings on its string, the baubles
+  turn on their hooks and the firelight flickers.
+- Wins: the tag springs open and its kicker, heading, stars (each catching
+  the light), dots and button arrive in turn; a glint runs over the button.
+  The step tag hops when the step changes, the candy cane rolls, a dragged
+  ingredient leans the way it's carried and the bowl bounces when it lands.
+- On the watch page, a heart or a cheer you send flies from its button to her
+  phone.
+
+If her phone asks for less motion, all of it stops (the last block of
+"Confetti canvas and motion preferences" in `css/style.css`).
+
 The fairy lights twinkle (two layers on `.game-bar::before` and `::after`).
 The pictures are SVG files in `assets/scenes/`, hosted with the site. To make
 a room for a new game, give its `<body>` its own class and paint
@@ -855,7 +948,7 @@ far" list next to it. Connect the laptop to a TV if you can.
 
 - The same page, with the same CSS files and her phone's own notch and home-bar margins.
 - Her sounds: every sound effect on her phone plays on the laptop too (switch sound on with
-  "Geluid uit"). Her music box stays on her phone.
+  "Geluid uit"). Her music box and the crackling fire stay on her phone.
 - Her confetti, at the same spot on her screen.
 - Between pages, the present's wrapping paper stays over her screen until the next page
   arrives, then tears open, just as it did for her.

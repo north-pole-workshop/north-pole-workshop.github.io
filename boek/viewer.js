@@ -219,6 +219,7 @@ export function createViewer(book, {
     const target = commit ? (turn.dir > 0 ? 180 : 0) : turn.from;
     const left = Math.abs(target - turn.angle) / 180;
     await animateTo(turn, target, reducedMotion ? 0 : Math.max(160, ms * left));
+    if (commit) onSound("settle"); // the page lying down on the other side
     if (commit) pos += turn.dir;
     busy = null;
     render();

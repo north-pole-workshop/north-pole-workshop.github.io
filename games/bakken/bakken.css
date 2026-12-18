@@ -32,16 +32,103 @@
   }
 }
 
+/* Snow falling past the kitchen window (wide screens, where the window is
+   drawn). Two layers of flakes at different speeds, cut out where the
+   window's cross bars are. The window sits at max(12px, 50% - 660px),
+   beam + 70px; its glass starts 40px in and 62px down. */
+@media (min-width: 1280px) and (min-height: 640px) {
+  .bakken-page .room-fx span:nth-child(1) {
+    display: block;
+    left: calc(max(12px, 50% - 660px) + 40px);
+    top: calc(var(--beam) + 132px);
+    width: 220px;
+    height: 250px;
+    overflow: hidden;
+    -webkit-mask:
+      linear-gradient(90deg, #000 104px, transparent 104px 116px, #000 116px),
+      linear-gradient(180deg, #000 119px, transparent 119px 131px, #000 131px);
+    -webkit-mask-composite: source-in;
+    mask:
+      linear-gradient(90deg, #000 104px, transparent 104px 116px, #000 116px),
+      linear-gradient(180deg, #000 119px, transparent 119px 131px, #000 131px);
+    mask-composite: intersect;
+  }
+
+  .bakken-page .room-fx span:nth-child(1)::before,
+  .bakken-page .room-fx span:nth-child(1)::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -120px;
+    height: calc(100% + 120px);
+    background:
+      radial-gradient(circle, #fff 0 1.6px, transparent 2.2px) 14px 20px / 110px 120px,
+      radial-gradient(circle, #fff 0 1.2px, transparent 1.8px) 70px 64px / 110px 120px,
+      radial-gradient(circle, rgb(255 255 255 / 0.85) 0 2px, transparent 2.6px) 40px 100px / 110px 120px;
+    animation: window-snow 7s linear infinite;
+  }
+
+  .bakken-page .room-fx span:nth-child(1)::after {
+    opacity: 0.6;
+    background:
+      radial-gradient(circle, #fff 0 1px, transparent 1.6px) 30px 10px / 80px 120px,
+      radial-gradient(circle, #fff 0 0.9px, transparent 1.5px) 64px 76px / 80px 120px;
+    animation: window-snow 12s linear infinite, window-drift 4s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes window-snow {
+  from { transform: translateY(0); }
+  to { transform: translateY(120px); }
+}
+
+@keyframes window-drift {
+  from { translate: -6px 0; }
+  to { translate: 6px 0; }
+}
+
+/* Carrying an ingredient: it lifts off the table (a longer shadow), and the
+   bowl bounces a little each time something lands in it */
+.ingredient {
+  transition: filter 160ms ease;
+}
+
+.ingredient.is-held,
+.bake-cookie.is-held {
+  filter: drop-shadow(0 14px 10px rgb(40 18 4 / 0.38));
+}
+
+.bowl-body {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.bowl-body.is-plop-a { animation: bowl-plop-a 460ms var(--ease-spring); }
+.bowl-body.is-plop-b { animation: bowl-plop-b 460ms var(--ease-spring); }
+
+@keyframes bowl-plop-a {
+  30% { transform: scale(1.035, 0.965); }
+  60% { transform: scale(0.985, 1.015); }
+}
+
+@keyframes bowl-plop-b {
+  30% { transform: scale(1.035, 0.965); }
+  60% { transform: scale(0.985, 1.015); }
+}
+
 /* Steps with buttons under the stage leave room for them */
 .kitchen-page[data-scene="roll"] { --chrome: 300px; }
 
 /* A new step's drawing fades in */
 .kitchen-stage.is-entering {
-  animation: stage-in 450ms ease both;
+  animation: stage-in 520ms var(--ease-out) both;
 }
 
+/* like the next card of the recipe sliding onto the table */
 @keyframes stage-in {
-  from { opacity: 0; transform: scale(0.97); }
+  from { opacity: 0; transform: translateX(16px) rotate(0.8deg) scale(0.97); }
+  60% { opacity: 1; }
 }
 
 /* ---------- Step 1: deeg maken ---------- */

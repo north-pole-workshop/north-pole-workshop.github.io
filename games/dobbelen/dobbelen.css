@@ -59,6 +59,84 @@
     radial-gradient(ellipse 95% 85% at 50% 46%, transparent 50%, rgb(10 4 2 / 0.6) 100%);
 }
 
+/* The candle on the table flickers and its light breathes, and steam curls up
+   from the hot chocolate (wide screens, where they're drawn). The candle's
+   picture sits at min(100% - 312px, 50% + 350px), (100% - 420px) * 0.42,
+   its flame 176px in and 96px down; the mug's at max(12px, 50% - 650px),
+   (100% - 420px) * 0.58, 118px in and 112px down. */
+@media (min-width: 1280px) and (min-height: 640px) {
+  .dice-page .room-fx span:nth-child(1) {
+    display: block;
+    left: calc(min(100% - 312px, 50% + 350px) + 176px - 110px);
+    top: calc((100% - 420px) * 0.42 + 96px - 110px);
+    width: 220px;
+    height: 220px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(255 226 160 / 0.55) 0 6%, rgb(255 176 90 / 0.2) 30%, transparent 68%);
+    animation: candle-breathe 3.1s ease-in-out infinite alternate;
+  }
+
+  .dice-page .room-fx span:nth-child(2) {
+    display: block;
+    left: calc(min(100% - 312px, 50% + 350px) + 176px - 5px);
+    top: calc((100% - 420px) * 0.42 + 96px - 16px);
+    width: 10px;
+    height: 20px;
+    border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+    background: radial-gradient(ellipse at 50% 70%, #fffbe6 0 25%, #ffd27a 50%, rgb(255 150 60 / 0.8) 80%);
+    box-shadow: 0 0 10px 2px rgb(255 200 110 / 0.6);
+    transform-origin: 50% 90%;
+    animation: candle-flame 1.3s ease-in-out infinite;
+  }
+
+  .dice-page .room-fx span:nth-child(3) {
+    display: block;
+    left: calc(max(12px, 50% - 650px) + 118px - 40px);
+    top: calc((100% - 420px) * 0.58 + 112px - 110px);
+    width: 80px;
+    height: 110px;
+  }
+
+  .dice-page .room-fx span:nth-child(3)::before,
+  .dice-page .room-fx span:nth-child(3)::after {
+    content: "";
+    position: absolute;
+    left: 18px;
+    bottom: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(255 255 255 / 0.4), transparent 68%);
+    opacity: 0;
+    animation: cocoa-steam 3.8s ease-out infinite;
+  }
+
+  .dice-page .room-fx span:nth-child(3)::after {
+    left: 26px;
+    animation-delay: -1.9s;
+  }
+}
+
+@keyframes candle-breathe {
+  0% { opacity: 0.75; scale: 0.96; }
+  40% { opacity: 1; scale: 1.03; }
+  70% { opacity: 0.85; scale: 0.99; }
+  100% { opacity: 1; scale: 1.04; }
+}
+
+@keyframes candle-flame {
+  0%, 100% { transform: scale(1, 1) rotate(0); }
+  20% { transform: scale(0.92, 1.12) rotate(-3deg); }
+  45% { transform: scale(1.05, 0.94) rotate(2deg); }
+  70% { transform: scale(0.96, 1.08) rotate(-1deg); }
+}
+
+@keyframes cocoa-steam {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.5); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate(10px, -70px) scale(1.5); }
+}
+
 /* colours: --kc the colour, --kd a dark version (text), --kl a light one (backgrounds) */
 .dice-page [data-k="g"] { --kc: #4ea95b; --kd: #23602d; --kl: #dcf0de; }
 .dice-page [data-k="y"] { --kc: #f2c23a; --kd: #7d5f05; --kl: #fcf1cf; }

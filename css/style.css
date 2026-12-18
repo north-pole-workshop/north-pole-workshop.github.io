@@ -184,13 +184,15 @@ canvas {
   user-select: none;
   -webkit-user-select: none;
   transition:
-    transform var(--dur-fast) var(--ease-out),
+    transform 320ms var(--ease-spring),
+    scale 320ms var(--ease-spring),
     box-shadow var(--dur-fast) var(--ease-out),
     filter var(--dur-fast) ease;
 }
 
 .btn:active {
   transform: translateY(3px);
+  scale: 0.97 0.95;
   box-shadow:
     inset 0 1.5px 0 rgb(255 255 255 / 0.22),
     inset 0 -1px 0 rgb(0 0 0 / 0.1),
@@ -674,11 +676,20 @@ dialog::backdrop {
 }
 
 dialog[open] {
-  animation: dialog-in var(--dur-med) var(--ease-out);
+  animation: dialog-in 420ms cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+
+dialog[open]::backdrop {
+  animation: backdrop-in 320ms ease;
 }
 
 @keyframes dialog-in {
-  from { opacity: 0; transform: translateY(16px) scale(0.96); }
+  from { opacity: 0; transform: translateY(18px) scale(0.94); }
+  40% { opacity: 1; }
+}
+
+@keyframes backdrop-in {
+  from { opacity: 0; }
 }
 
 /* ==========================================================================
@@ -931,6 +942,91 @@ dialog[open] {
 
 @keyframes ribbon-star {
   from { opacity: 0; transform: scale(0.2) rotate(-40deg); }
+  60% { opacity: 1; transform: scale(1.3) rotate(8deg); }
+}
+
+/* then each gold star catches the light once */
+.ribbon__stars .is-on {
+  position: relative;
+}
+
+.ribbon__stars .is-on::after {
+  content: "";
+  position: absolute;
+  inset: -30% -20%;
+  background: radial-gradient(circle, rgb(255 250 220 / 0.95) 0 6%, transparent 30%),
+    conic-gradient(from 0deg, transparent 0 20deg, rgb(255 244 200 / 0.8) 22deg 26deg, transparent 28deg 110deg, rgb(255 244 200 / 0.8) 112deg 116deg, transparent 118deg 200deg, rgb(255 244 200 / 0.8) 202deg 206deg, transparent 208deg 290deg, rgb(255 244 200 / 0.8) 292deg 296deg, transparent 298deg);
+  -webkit-mask: radial-gradient(circle, #000 20%, transparent 60%);
+  mask: radial-gradient(circle, #000 20%, transparent 60%);
+  opacity: 0;
+  pointer-events: none;
+  animation: star-glint 900ms ease-out both;
+  animation-delay: inherit;
+}
+
+@keyframes star-glint {
+  0%, 45% { opacity: 0; scale: 0.3; rotate: 0deg; }
+  65% { opacity: 1; scale: 1; }
+  100% { opacity: 0; scale: 1.25; rotate: 40deg; }
+}
+
+.ribbon__kicker,
+.ribbon__heading,
+.ribbon__message,
+.ribbon__dots {
+  animation: ribbon-item 560ms var(--ease-out) backwards;
+}
+
+.ribbon__kicker { animation-delay: 300ms; }
+.ribbon__heading { animation-delay: 380ms; }
+.ribbon__message { animation-delay: 560ms; }
+.ribbon__dots { animation-delay: 660ms; }
+
+@keyframes ribbon-item {
+  from { opacity: 0; translate: 0 12px; }
+}
+
+/* the done dots fill up one after the other */
+.ribbon__dots li.is-done {
+  animation: dot-fill 420ms var(--ease-spring) backwards;
+}
+
+.ribbon__dots li.is-done:nth-child(1) { animation-delay: 760ms; }
+.ribbon__dots li.is-done:nth-child(2) { animation-delay: 840ms; }
+.ribbon__dots li.is-done:nth-child(3) { animation-delay: 920ms; }
+.ribbon__dots li.is-done:nth-child(4) { animation-delay: 1000ms; }
+.ribbon__dots li.is-done:nth-child(5) { animation-delay: 1080ms; }
+.ribbon__dots li.is-done:nth-child(n + 6) { animation-delay: 1160ms; }
+
+@keyframes dot-fill {
+  from { scale: 0; }
+}
+
+/* the button springs up last, and a glint runs over it now and then */
+.ribbon__go {
+  animation: ribbon-go-in 620ms var(--ease-spring) 780ms backwards;
+}
+
+.ribbon__go::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -40%;
+  width: 30%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.45), transparent);
+  transform: skewX(-18deg) translateX(0);
+  pointer-events: none;
+  animation: go-glint 3.2s ease-in-out 1.6s infinite;
+}
+
+@keyframes ribbon-go-in {
+  from { opacity: 0; scale: 0.7; translate: 0 10px; }
+}
+
+@keyframes go-glint {
+  0% { transform: skewX(-18deg) translateX(0); }
+  35%, 100% { transform: skewX(-18deg) translateX(560%); }
 }
 
 .ribbon__message {
@@ -1424,6 +1520,108 @@ html.is-arriving::after {
   to { opacity: 1; }
 }
 
+/* Specks of dust drifting up through the warm light (js/game-kit.js adds
+   the element). Two layers at different speeds, each a tile of specks that
+   moves up exactly one tile and starts again, so it never jumps. */
+.room-motes {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.room-motes::before,
+.room-motes::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(100% + 360px);
+  background:
+    radial-gradient(circle, rgb(255 226 170 / 0.55) 0 1.4px, rgb(255 226 170 / 0.18) 2.4px, transparent 4px) 40px 60px / 360px 360px,
+    radial-gradient(circle, rgb(255 236 200 / 0.45) 0 1px, transparent 3px) 210px 150px / 360px 360px,
+    radial-gradient(circle, rgb(255 220 160 / 0.5) 0 1.6px, rgb(255 220 160 / 0.14) 2.6px, transparent 4.5px) 300px 290px / 360px 360px,
+    radial-gradient(circle, rgb(255 240 210 / 0.4) 0 1px, transparent 2.6px) 120px 250px / 360px 360px;
+  animation: motes-rise 46s linear infinite;
+}
+
+.room-motes::after {
+  height: calc(100% + 520px);
+  background:
+    radial-gradient(circle, rgb(255 230 180 / 0.4) 0 1.1px, transparent 3px) 90px 380px / 520px 520px,
+    radial-gradient(circle, rgb(255 214 150 / 0.45) 0 1.8px, rgb(255 214 150 / 0.12) 3px, transparent 5px) 400px 120px / 520px 520px,
+    radial-gradient(circle, rgb(255 240 210 / 0.35) 0 1px, transparent 2.6px) 280px 460px / 520px 520px;
+  animation: motes-rise-far 74s linear infinite, motes-sway 11s ease-in-out infinite alternate;
+}
+
+@keyframes motes-rise {
+  from { transform: translateY(0); }
+  to { transform: translateY(-360px); }
+}
+
+@keyframes motes-rise-far {
+  from { translate: 0 0; }
+  to { translate: 0 -520px; }
+}
+
+@keyframes motes-sway {
+  from { transform: translateX(-14px); }
+  to { transform: translateX(14px); }
+}
+
+/* Spare bits for a room's own motion (each room's CSS shows the ones it uses) */
+.room-fx {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.room-fx span {
+  display: none;
+  position: absolute;
+}
+
+/* the step tag hops when the step changes (two names, so it plays every time) */
+.game-stat.is-bump-a {
+  animation: stat-bump-a 560ms var(--ease-spring);
+}
+
+.game-stat.is-bump-b {
+  animation: stat-bump-b 560ms var(--ease-spring);
+}
+
+@keyframes stat-bump-a {
+  0% { scale: 1; }
+  30% { scale: 1.18; box-shadow: inset 0 0 0 1.5px rgb(246 210 122 / 0.9), 0 0 16px rgb(255 200 100 / 0.5); }
+  100% { scale: 1; }
+}
+
+@keyframes stat-bump-b {
+  0% { scale: 1; }
+  30% { scale: 1.18; box-shadow: inset 0 0 0 1.5px rgb(246 210 122 / 0.9), 0 0 16px rgb(255 200 100 / 0.5); }
+  100% { scale: 1; }
+}
+
+/* Arriving on a game: the bar's buttons, name and step tag come down from
+   the beam one after the other as the paper parts. (Not the bar itself: a
+   moving bar would carry the twinkling lights along with it.) */
+.game-bar__left,
+.game-title,
+.game-stat {
+  animation: bar-in 620ms var(--ease-out) 240ms backwards;
+}
+
+.game-title { animation-delay: 320ms; }
+.game-stat { animation-delay: 400ms; }
+
+@keyframes bar-in {
+  from { opacity: 0; translate: 0 -14px; }
+}
+
 
 /* ==========================================================================
    Dev tools (only visible with ?dev in the URL)
@@ -1771,6 +1969,16 @@ html.is-arriving::after {
   opacity: 0.32;
   rotate: -8deg;
   pointer-events: none;
+}
+
+/* the postcard drops onto the mat, turning as it lands */
+.gate__card {
+  animation: postcard-in 820ms cubic-bezier(0.34, 1.3, 0.64, 1) 120ms backwards;
+}
+
+@keyframes postcard-in {
+  from { opacity: 0; transform: translateY(-46px) rotate(-9deg) scale(0.92); }
+  55% { opacity: 1; }
 }
 
 .gate.is-open .gate__card {

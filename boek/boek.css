@@ -1077,6 +1077,53 @@ html:has(> body.book-page) {
   filter: drop-shadow(0 2px 0 rgb(80 10 20 / 0.55));
 }
 
+/* now and then a glint runs over the gold letters */
+.bk-cover__title {
+  background:
+    linear-gradient(100deg, transparent 35%, rgb(255 255 255 / 0.85) 50%, transparent 65%) -100% 0 / 50% 100% no-repeat,
+    linear-gradient(175deg, #fff1bf 10%, #e7b552 45%, #c38a2a 62%, #f5d98a 90%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: foil-glint 7s ease-in-out 1.5s infinite;
+}
+
+@keyframes foil-glint {
+  0% { background-position: -100% 0, 0 0; }
+  28%, 100% { background-position: 200% 0, 0 0; }
+}
+
+/* Mistletoe blinks and flicks his tail, all through the book */
+.bk-eyes {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: bk-blink 5.6s ease-in-out infinite;
+}
+
+.bk-tail {
+  transform-box: fill-box;
+  transform-origin: 0% 100%;
+  animation: bk-tail 7.5s ease-in-out infinite;
+}
+
+@keyframes bk-blink {
+  0%, 93%, 100% { transform: scaleY(1); }
+  95.5% { transform: scaleY(0.12); }
+}
+
+@keyframes bk-tail {
+  0%, 78%, 100% { transform: rotate(0); }
+  84% { transform: rotate(-10deg); }
+  90% { transform: rotate(5deg); }
+}
+
+@media print {
+  .bk-eyes,
+  .bk-tail,
+  .bk-cover__title {
+    animation: none;
+  }
+}
+
 .bk-cover__title span {
   display: block;
 }

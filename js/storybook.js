@@ -46,7 +46,6 @@ export function setupStorybook({ companion, scrollToSceneX, hasSecret }) {
 
   function open(from) {
     if (!bookGiven()) return;
-    sfx("paper");
     leaveTo(BOOK_URL.href, { color: "cranberry", from, to: "haar kerstboek" });
   }
 

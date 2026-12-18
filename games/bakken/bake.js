@@ -238,6 +238,7 @@ export function play({ chef, meter, full = false }) {
         const free = SLOTS.map((s, i) => ({ s, i })).filter(({ i }) => !used.has(i));
         const best = free.sort((a, b) => Math.hypot(a.s[0] - from.x, a.s[1] - from.y) - Math.hypot(b.s[0] - from.x, b.s[1] - from.y))[0];
         used.add(best.i);
+        el.classList.remove("is-held");
         el.classList.add("is-done");
         spatula.setAttribute("opacity", "0");
         await glide(el, { ...from, s: 1.06 }, { x: best.s[0], y: best.s[1] }, 250);
@@ -257,12 +258,14 @@ export function play({ chef, meter, full = false }) {
           offset = { x: p.x - home.x, y: p.y - home.y };
           spatula.setAttribute("opacity", "1");
           sfx("scrape");
+          el.classList.add("is-held");
           carry(home.x, home.y);
         },
         onMove(p) {
           carry(p.x - offset.x, p.y - offset.y);
         },
         async onEnd(p) {
+          el.classList.remove("is-held");
           const spot = { x: p.x - offset.x, y: p.y - offset.y };
           if (spot.x > 305) {
             dropOnRack(spot);

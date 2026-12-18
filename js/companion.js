@@ -14,10 +14,8 @@ import { sfx } from "./audio.js";
 
 const FACE = `
 <svg class="companion__face" viewBox="0 0 120 124" aria-hidden="true" data-mood="neutral">
-  <path d="M 18 60 L 22 22 L 50 44 Z" fill="#6b707a"/>
-  <path d="M 25 51 L 27 32 L 43 44 Z" fill="#f2b3bf"/>
-  <path d="M 102 60 L 98 22 L 70 44 Z" fill="#6b707a"/>
-  <path d="M 95 51 L 93 32 L 77 44 Z" fill="#f2b3bf"/>
+  <g class="kat-ear kat-ear--left"><path d="M 18 60 L 22 22 L 50 44 Z" fill="#6b707a"/><path d="M 25 51 L 27 32 L 43 44 Z" fill="#f2b3bf"/></g>
+  <g class="kat-ear kat-ear--right"><path d="M 102 60 L 98 22 L 70 44 Z" fill="#6b707a"/><path d="M 95 51 L 93 32 L 77 44 Z" fill="#f2b3bf"/></g>
   <ellipse cx="60" cy="78" rx="46" ry="40" fill="#7c828c"/>
   <ellipse cx="60" cy="94" rx="21" ry="14" fill="#eef0f2"/>
   <circle cx="34" cy="90" r="7" fill="#f2b3bf" opacity="0.65"/>
@@ -40,10 +38,12 @@ const FACE = `
     <path d="M 38 94 L 14 90"/><path d="M 38 98 L 15 101"/><path d="M 82 94 L 106 90"/><path d="M 82 98 L 105 101"/>
   </g>
   <!-- a Christmas hat -->
+  <g class="kat-hat">
   <path d="M 30 44 Q 38 10 74 8 Q 98 8 110 34 Q 102 30 96 32 Q 88 22 74 24 Q 56 26 52 44 Z" fill="#c23048"/>
   <path d="M 30 44 Q 38 10 74 8 Q 84 8 92 12 Q 70 14 58 30 Q 52 38 50 44 Z" fill="#d8404f" opacity="0.7"/>
   <rect x="24" y="38" width="64" height="13" rx="6.5" fill="#f6efe1"/>
-  <circle cx="108" cy="36" r="8" fill="#f6efe1"/>
+  <circle class="kat-hat__bobble" cx="108" cy="36" r="8" fill="#f6efe1"/>
+  </g>
 </svg>`;
 
 export function setupCompanion({ cat = null } = {}) {
@@ -59,7 +59,10 @@ export function setupCompanion({ cat = null } = {}) {
   let talkTimer = null;
   let waiters = [];
 
+  let lastTrill = -1e9;
+
   function show(line) {
+    const fresh = root.hidden || root.classList.contains("is-leaving");
     root.hidden = false;
     root.classList.remove("is-leaving");
     text.textContent = line.text;
@@ -69,7 +72,14 @@ export function setupCompanion({ cat = null } = {}) {
     void root.offsetWidth;
     root.classList.add("is-new", "is-talking");
     cat?.classList.add("is-awake");
-    sfx("mrrp");
+    // his "mrrp?" when he starts talking (or gets excited), then just the soft pop of each new bubble
+    const excited = (line.mood === "happy" || line.mood === "wow") && performance.now() - lastTrill > 8000;
+    if (fresh || excited) {
+      lastTrill = performance.now();
+      sfx("mrrp");
+    } else {
+      sfx("bubble");
+    }
     placeBelowTopBar();
     clearTimeout(talkTimer);
     talkTimer = setTimeout(() => root.classList.remove("is-talking"), Math.min(1800, 300 + line.text.length * 35));

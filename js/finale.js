@@ -66,6 +66,7 @@ export function setupFinale({ scene, scrollToSceneX, roomLife, runawayTotal, com
     await wait(reducedMotion ? 0 : 600);
     scene.classList.add("is-certified", "is-certifying");
     sfx("chime");
+    setTimeout(() => sfx("seal"), reducedMotion ? 0 : 420);
     await wait(reducedMotion ? 0 : 1100);
     companion.say([
       { text: "Kijk! Je diploma hangt aan de muur.", mood: "happy" },

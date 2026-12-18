@@ -80,6 +80,21 @@
   text-wrap: balance;
 }
 
+/* coming into the room: the greeting and the little buttons drop in, one by one */
+.room-hud h1,
+.room-hud__tools > * {
+  animation: hud-in 640ms var(--ease-out) 300ms backwards;
+}
+
+.room-hud__tools > :nth-child(2) { animation-delay: 380ms; }
+.room-hud__tools > :nth-child(3) { animation-delay: 460ms; }
+.room-hud__tools > :nth-child(4) { animation-delay: 540ms; }
+.room-hud__tools > :nth-child(n + 5) { animation-delay: 620ms; }
+
+@keyframes hud-in {
+  from { opacity: 0; translate: 0 -12px; }
+}
+
 .room-hud .progress {
   flex: none;
   margin: 0;
@@ -566,6 +581,112 @@
 
 .r-cat.is-awake .r-cat__tail {
   animation: r-tail 700ms ease-in-out 3;
+}
+
+/* asleep, his tummy rises and falls, and little z's float up */
+.r-cat__body {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: cat-breathe 3.8s ease-in-out infinite;
+}
+
+@keyframes cat-breathe {
+  0%, 100% { transform: scale(1, 1); }
+  45% { transform: scale(1.025, 1.09); }
+}
+
+.r-cat__zzz text {
+  font: 800 13px var(--font-display);
+  fill: #dbe9f5;
+  opacity: 0;
+  animation: cat-zzz 4.2s ease-out infinite;
+}
+
+.r-cat__zzz text:nth-child(2) { font-size: 16px; animation-delay: 1.4s; }
+.r-cat__zzz text:nth-child(3) { font-size: 19px; animation-delay: 2.8s; }
+
+@keyframes cat-zzz {
+  0% { opacity: 0; transform: translate(0, 0) rotate(-10deg); }
+  20% { opacity: 0.9; }
+  70% { opacity: 0.6; }
+  100% { opacity: 0; transform: translate(16px, -34px) rotate(10deg); }
+}
+
+.r-cat.is-awake .r-cat__zzz {
+  display: none;
+}
+
+/* woken up: his head comes up with a start */
+.r-cat__head {
+  transform-box: fill-box;
+  transform-origin: 70% 100%;
+}
+
+.r-cat.is-awake .r-cat__head {
+  animation: cat-perk 520ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes cat-perk {
+  0% { transform: none; }
+  40% { transform: translateY(-4px) rotate(-6deg); }
+  100% { transform: none; }
+}
+
+/* the stockings sway a little in the warm air from the fire */
+.r-stocking {
+  transform-origin: var(--hook);
+  animation: stocking-sway 5.4s ease-in-out infinite alternate;
+}
+
+.r-stocking:nth-of-type(2) { animation-duration: 6.3s; animation-delay: -2s; }
+.r-stocking:nth-of-type(3) { animation-duration: 5.8s; animation-delay: -4s; }
+
+@keyframes stocking-sway {
+  from { transform: rotate(-1.6deg); }
+  to { transform: rotate(1.6deg); }
+}
+
+/* the sign on the wall swings gently on its string */
+.r-sign {
+  transform-origin: 870px 170px;
+  animation: sign-swing 7s ease-in-out infinite;
+}
+
+@keyframes sign-swing {
+  0%, 100% { transform: rotate(-0.8deg); }
+  50% { transform: rotate(0.8deg); }
+}
+
+/* the baubles turn a little on their hooks */
+.r-ornament__swing {
+  animation: ornament-idle 4.6s ease-in-out infinite alternate;
+}
+
+.r-ornament:nth-of-type(3n + 1) .r-ornament__swing { animation-duration: 5.3s; animation-delay: -1.3s; }
+.r-ornament:nth-of-type(3n + 2) .r-ornament__swing { animation-duration: 3.9s; animation-delay: -2.6s; }
+
+@keyframes ornament-idle {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(4deg); }
+}
+
+/* the firelight on the hearth flickers with the flames */
+.r-fire-glow,
+.r-night-fireglow {
+  animation: fire-light 2.6s ease-in-out infinite;
+}
+
+.r-night-fireglow {
+  animation-duration: 3.4s;
+}
+
+@keyframes fire-light {
+  0%, 100% { opacity: 1; }
+  18% { opacity: 0.82; }
+  31% { opacity: 0.95; }
+  52% { opacity: 0.78; }
+  70% { opacity: 1; }
+  84% { opacity: 0.88; }
 }
 
 /* dev mode: which file a photo spot is waiting for */
@@ -3147,11 +3268,74 @@
 }
 
 .companion.is-new .companion__bubble {
-  animation: say-in 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: say-in 440ms cubic-bezier(0.34, 1.4, 0.64, 1);
+  transform-origin: 0 20px;
 }
 
 @keyframes say-in {
-  from { opacity: 0.3; transform: translateX(-8px) scale(0.96); }
+  from { opacity: 0.3; transform: translateX(-10px) scale(0.92); }
+}
+
+/* the words rise into place a moment after the bubble */
+.companion.is-new .companion__text {
+  animation: say-text-in 380ms var(--ease-out) 60ms backwards;
+}
+
+@keyframes say-text-in {
+  from { opacity: 0; translate: 0 5px; }
+}
+
+/* his hat flops after him, and while he waits he blinks and twitches an ear */
+.kat-hat {
+  transform-box: fill-box;
+  transform-origin: 20% 100%;
+}
+
+.companion.is-new .kat-hat {
+  animation: kat-hat-flop 820ms var(--ease-out) 80ms;
+}
+
+@keyframes kat-hat-flop {
+  25% { transform: rotate(-8deg); }
+  55% { transform: rotate(5deg); }
+  80% { transform: rotate(-2deg); }
+}
+
+.kat-eyes--open {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: chef-blink 4.8s ease-in-out infinite;
+}
+
+@keyframes chef-blink {
+  0%, 93%, 100% { transform: scaleY(1); }
+  95.5% { transform: scaleY(0.12); }
+}
+
+.kat-ear {
+  transform-box: fill-box;
+  transform-origin: 50% 82%;
+}
+
+.kat-ear--left {
+  animation: kat-ear-left 6.8s ease-in-out infinite;
+}
+
+.kat-ear--right {
+  animation: kat-ear-right 9.2s ease-in-out 1.7s infinite;
+}
+
+@keyframes kat-ear-left {
+  0%, 90%, 100% { transform: rotate(0); }
+  92% { transform: rotate(-16deg); }
+  94.5% { transform: rotate(5deg); }
+  96.5% { transform: rotate(-5deg); }
+}
+
+@keyframes kat-ear-right {
+  0%, 87%, 100% { transform: rotate(0); }
+  89.5% { transform: rotate(15deg); }
+  92% { transform: rotate(-4deg); }
 }
 
 /* the little tail, pointing at Mistletoe */

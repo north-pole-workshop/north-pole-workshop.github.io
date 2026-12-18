@@ -37,8 +37,32 @@
   filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.3));
 }
 
+/* He arrives with a little hop as the paper parts */
+.chef {
+  animation: chef-arrive 760ms var(--ease-spring) 420ms backwards;
+}
+
+@keyframes chef-arrive {
+  from { opacity: 0; translate: -18px 6px; scale: 0.9; }
+}
+
+/* When he speaks he reacts with his whole body: a bob for news, a hop with
+   a squash when he's happy, a big jump when something's amazing, a little
+   shake of the head when it went wrong. His hat follows a moment later. */
 .chef.is-talking .chef__face {
-  animation: chef-bob 450ms ease-out;
+  animation: chef-bob 520ms var(--ease-out);
+}
+
+.chef.is-talking .chef__face[data-mood="happy"] {
+  animation: chef-hop 680ms var(--ease-out);
+}
+
+.chef.is-talking .chef__face[data-mood="wow"] {
+  animation: chef-jump 760ms var(--ease-out);
+}
+
+.chef.is-talking .chef__face[data-mood="oops"] {
+  animation: chef-shake 600ms ease-in-out;
 }
 
 @keyframes chef-bob {
@@ -46,7 +70,61 @@
   60% { transform: translateY(0) rotate(2deg); }
 }
 
-/* every few seconds he blinks */
+@keyframes chef-hop {
+  0% { transform: none; }
+  16% { transform: scale(1.07, 0.9); }
+  42% { transform: translateY(-11px) scale(0.95, 1.06) rotate(-4deg); }
+  64% { transform: translateY(0) scale(1.06, 0.93); }
+  82% { transform: translateY(-3px) rotate(1.5deg); }
+  100% { transform: none; }
+}
+
+@keyframes chef-jump {
+  0% { transform: none; }
+  14% { transform: scale(1.1, 0.86); }
+  40% { transform: translateY(-18px) scale(0.92, 1.1); }
+  62% { transform: translateY(0) scale(1.1, 0.88); }
+  80% { transform: translateY(-5px) scale(0.98, 1.02); }
+  100% { transform: none; }
+}
+
+@keyframes chef-shake {
+  18% { transform: rotate(-8deg); }
+  38% { transform: rotate(7deg); }
+  58% { transform: rotate(-4deg); }
+  78% { transform: rotate(2deg); }
+}
+
+.chef__hat {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.chef.is-talking .chef__hat {
+  animation: chef-hat 760ms var(--ease-out) 70ms;
+}
+
+@keyframes chef-hat {
+  25% { transform: rotate(6deg) translateY(-3px); }
+  55% { transform: rotate(-4deg); }
+  80% { transform: rotate(1.5deg); }
+}
+
+/* his whiskers twitch while he talks */
+.chef__whiskers {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+
+.chef.is-talking .chef__whiskers {
+  animation: chef-whiskers 260ms ease-in-out 2;
+}
+
+@keyframes chef-whiskers {
+  50% { transform: scale(1.05, 0.9) translateY(-1px); }
+}
+
+/* every few seconds he blinks, and now and then an ear twitches */
 .chef__eyes--open {
   transform-box: fill-box;
   transform-origin: 50% 50%;
@@ -56,6 +134,32 @@
 @keyframes chef-blink {
   0%, 93%, 100% { transform: scaleY(1); }
   95.5% { transform: scaleY(0.12); }
+}
+
+.chef__ear {
+  transform-box: fill-box;
+  transform-origin: 50% 82%;
+}
+
+.chef__ear--left {
+  animation: ear-twitch-left 7.3s ease-in-out infinite;
+}
+
+.chef__ear--right {
+  animation: ear-twitch-right 9.7s ease-in-out 2.1s infinite;
+}
+
+@keyframes ear-twitch-left {
+  0%, 90%, 100% { transform: rotate(0); }
+  92% { transform: rotate(-16deg); }
+  94.5% { transform: rotate(5deg); }
+  96.5% { transform: rotate(-5deg); }
+}
+
+@keyframes ear-twitch-right {
+  0%, 87%, 100% { transform: rotate(0); }
+  89.5% { transform: rotate(15deg); }
+  92% { transform: rotate(-4deg); }
 }
 
 /* his words on a little card of warm paper */
@@ -77,12 +181,22 @@
     var(--shadow-lift);
 }
 
+/* every new line: the card pops, and the words rise into place */
 .chef.is-talking .chef__bubble {
-  animation: bubble-pop var(--dur-med) var(--ease-spring);
+  animation: bubble-pop 420ms var(--ease-spring);
 }
 
 @keyframes bubble-pop {
-  from { transform: scale(0.97); }
+  0% { transform: scale(0.95); }
+  45% { transform: scale(1.02); }
+}
+
+.chef.is-talking .chef__text {
+  animation: chef-text-in 380ms var(--ease-out) 40ms backwards;
+}
+
+@keyframes chef-text-in {
+  from { opacity: 0; translate: 0 6px; }
 }
 
 .chef__bubble::before {
@@ -174,6 +288,14 @@
     repeating-linear-gradient(-55deg, #fff7ec 0 7px, var(--cranberry) 7px 14px);
   box-shadow: 0 0 10px rgb(255 120 120 / 0.25);
   transition: width 150ms linear;
+  /* the stripes roll slowly along, like a barber's pole
+     (17.09px: one stripe of the -55deg pattern, measured sideways) */
+  animation: cane-roll 2.4s linear infinite;
+}
+
+@keyframes cane-roll {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 0 0, 17.09px 0; }
 }
 
 .kitchen-meter span::after {

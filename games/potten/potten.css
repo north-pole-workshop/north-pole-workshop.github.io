@@ -75,11 +75,13 @@ svg [hidden],
 }
 
 .kitchen-stage.is-entering {
-  animation: stage-in 450ms ease both;
+  animation: stage-in 520ms var(--ease-out) both;
 }
 
+/* like the next card of the recipe sliding onto the table */
 @keyframes stage-in {
-  from { opacity: 0; transform: scale(0.97); }
+  from { opacity: 0; transform: translateX(16px) rotate(0.8deg) scale(0.97); }
+  60% { opacity: 1; }
 }
 
 /* handwriting on the jars' labels */

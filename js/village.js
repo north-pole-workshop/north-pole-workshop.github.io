@@ -128,7 +128,7 @@ export function setupVillage({ companion }) {
         liveEvent("village", { built: n, total: BUILDINGS.length, name: BUILDINGS[n - 1].name });
       }
     } else if (inView()) {
-      sfx("plop");
+      sfx("hammer");
     }
   }
 
@@ -192,6 +192,7 @@ export function setupVillage({ companion }) {
       void el.getBoundingClientRect();
       el.classList.add("is-arriving");
       setTimeout(() => el.classList.remove("is-arriving"), 900);
+      if (inView()) sfx("poof"); // a puff of flour as the new builder lands
     }
     if (!complete()) work = Math.min(TOTAL, work + ARRIVAL_WORK);
     save();

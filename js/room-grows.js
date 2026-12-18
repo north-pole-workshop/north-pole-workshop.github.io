@@ -19,7 +19,7 @@
 
 import { config } from "./config.js";
 import { loadProgress } from "./progress.js";
-import { sfx } from "./audio.js";
+import { sfx, ambience } from "./audio.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const ORNAMENT_SPOTS = [[372, 612], [556, 606], [512, 492], [470, 392], [506, 716], [424, 506]];
@@ -81,6 +81,7 @@ export function setupRoomGrows({ scene }) {
     for (const [id, c] of cards) show(c, "is-up", Boolean(p.unwrapped[id]), animate);
     if (animate && shown !== null && n > shown) sfx("crackle"); // the fire flares up
     shown = n;
+    ambience("fire", 0.35 + n * 0.1); // and it crackles a little livelier from now on
     if (!animate) requestAnimationFrame(() => requestAnimationFrame(() => scene.classList.remove("is-growing-quiet")));
     sparkTimer(n);
   }

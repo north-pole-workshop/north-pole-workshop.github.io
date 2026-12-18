@@ -45,6 +45,8 @@ export function play({ chef, meter }) {
     for (const item of stage.querySelectorAll(".ingredient")) {
       const home = parseTranslate(item.getAttribute("transform"));
       let grabOffset = { x: 0, y: 0 };
+      let lastX = 0;
+      let tilt = 0; // it leans into the way it's carried, like something held by one corner
 
       track(stage, item, {
         onStart(p) {
@@ -52,16 +54,22 @@ export function play({ chef, meter }) {
           startedAt ??= performance.now();
           stage.append(item); // on top of the bowl while dragged
           grabOffset = { x: p.x - home.x, y: p.y - home.y };
+          lastX = p.x;
+          tilt = 0;
+          item.classList.add("is-held");
         },
         onMove(p) {
-          item.setAttribute("transform", `translate(${(p.x - grabOffset.x).toFixed(1)} ${(p.y - grabOffset.y).toFixed(1)}) scale(1.1)`);
+          tilt += (clamp((p.x - lastX) * 1.8, -16, 16) - tilt) * 0.3;
+          lastX = p.x;
+          item.setAttribute("transform", `translate(${(p.x - grabOffset.x).toFixed(1)} ${(p.y - grabOffset.y).toFixed(1)}) rotate(${tilt.toFixed(1)}) scale(1.1)`);
         },
         async onEnd(p) {
+          item.classList.remove("is-held");
           const at = { x: p.x - grabOffset.x, y: p.y - grabOffset.y };
           if (Math.hypot(at.x - BOWL.x, at.y - BOWL.y) < BOWL.r) {
             addToBowl(item);
           } else {
-            await glide(item, { ...at, s: 1.1 }, home, 300);
+            await glide(item, { ...at, r: tilt, s: 1.1 }, home, 300);
             chef.say("Laat het in de kom vallen!", "neutral");
             sfx("tug");
           }
@@ -69,6 +77,7 @@ export function play({ chef, meter }) {
         async onTap() {
           // a tap sends it flying into the bowl
           await glide(item, home, { x: BOWL.x, y: BOWL.y - 20, s: 0.8 }, 420, 80);
+          item.classList.remove("is-held");
           addToBowl(item);
         },
       });
@@ -88,6 +97,11 @@ export function play({ chef, meter }) {
 
       sfx(kind === "flour" ? "poof" : "plop");
       buzz(10);
+      // the bowl gives a little bounce as it lands (two classes, so it plays every time)
+      const body = stage.querySelector(".bowl-body");
+      const odd = added % 2 === 0;
+      body?.classList.toggle("is-plop-a", odd);
+      body?.classList.toggle("is-plop-b", !odd);
       added += 1;
       meter(added / 6 * 0.3);
       if (added < 6) {

@@ -78,6 +78,8 @@ export function setupGame(id, { photo: winPhoto = id } = {}) {
     left.append(back, soundButton());
   }
 
+  addRoomLife();
+
   startLive({ page: present?.title ?? document.title, kind: "game" });
   // opened straight from a link, before the family was watching: wait for them (js/gate.js)
   if (gateNeeded()) showGate();
@@ -96,7 +98,7 @@ export function setupGame(id, { photo: winPhoto = id } = {}) {
     liveEvent("win", { id, title: present?.title ?? document.title, heading, message, stars });
     showWin({ id, kicker, heading, stars, message, replay, photo });
     burst();
-    sfx("fanfare");
+    sfx("fanfare", stars); // with stars on the tag, they do the twinkling (audio.js)
     buzz([40, 60, 40]);
   }
 
@@ -124,6 +126,42 @@ function showWin({ id, kicker, heading, stars, message, replay, photo }) {
   }).then(({ from }) => leaveTo(hubLink.href, { color: present?.color, from, to: "de woonkamer" }));
 }
 
+/**
+ * A little life in the room around the game (css/style.css, "The room
+ * around each game"): specks of dust drifting up through the lamplight,
+ * a few spare bits each room can use for its own motion (snow past the
+ * kitchen window, the candle on the dice table), and a hop of the step tag
+ * whenever it changes. All of it is CSS once it's on the page, so none of
+ * it costs anything to the family's live view.
+ */
+function addRoomLife() {
+  const motes = document.createElement("div");
+  motes.className = "room-motes";
+  motes.setAttribute("aria-hidden", "true");
+  const fx = document.createElement("div");
+  fx.className = "room-fx";
+  fx.setAttribute("aria-hidden", "true");
+  fx.innerHTML = "<span></span><span></span><span></span><span></span>";
+  document.body.append(motes, fx);
+
+  // two classes taking turns, so the hop also plays again on the family's laptop
+  const stat = document.querySelector(".game-bar .game-stat");
+  if (!stat) return;
+  let turn = false;
+  let last = stat.textContent.trim();
+  new MutationObserver(() => {
+    const now = stat.textContent.trim();
+    const first = !last; // filled in as the game starts: it arrives with the bar instead
+    if (!now || now === last) return;
+    last = now;
+    if (first) return;
+    sfx("step");
+    turn = !turn;
+    stat.classList.toggle("is-bump-a", turn);
+    stat.classList.toggle("is-bump-b", !turn);
+  }).observe(stat, { childList: true, characterData: true, subtree: true });
+}
+
 /** Time to read a few words, give or take. */
 function readTime(text) {
   return Math.min(9000, Math.max(5000, 2600 + text.length * 40));
@@ -141,6 +179,7 @@ function readTime(text) {
  * caller does the going (so it can wrap the page up first).
  */
 export function showRibbon({ kicker = "", heading = "", stars = 0, message = "", photo = null, dots = null, action, auto = 5000 }) {
+  sfx("ribbon", stars);
   return new Promise((resolve) => {
     const layer = document.createElement("div");
     layer.className = "ribbon";

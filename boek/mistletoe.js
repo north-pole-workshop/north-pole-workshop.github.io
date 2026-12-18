@@ -41,8 +41,9 @@ function eyes(mood) {
       <circle cx="43" cy="74" r="5.5" fill="${EYE}"/><circle cx="77" cy="74" r="5.5" fill="${EYE}"/>
       <circle cx="45" cy="72" r="1.8" fill="#fff"/><circle cx="79" cy="72" r="1.8" fill="#fff"/>`;
   }
-  return `<circle cx="43" cy="74" r="6" fill="${EYE}"/><circle cx="77" cy="74" r="6" fill="${EYE}"/>
-    <circle cx="45" cy="72" r="2" fill="#fff"/><circle cx="79" cy="72" r="2" fill="#fff"/>`;
+  // (open eyes blink now and then: .bk-eyes in boek.css)
+  return `<g class="bk-eyes"><circle cx="43" cy="74" r="6" fill="${EYE}"/><circle cx="77" cy="74" r="6" fill="${EYE}"/>
+    <circle cx="45" cy="72" r="2" fill="#fff"/><circle cx="79" cy="72" r="2" fill="#fff"/></g>`;
 }
 
 function mouth(mood) {
@@ -110,7 +111,7 @@ const POSES = {
   sit: ({ mood, hat, glasses, scarf }) => ({
     box: "0 0 200 250",
     art: `
-      <path d="M 150 222 Q 196 214 186 170 Q 180 146 160 150" fill="none" stroke="${GREY_DARK}" stroke-width="17" stroke-linecap="round"/>
+      <path class="bk-tail" d="M 150 222 Q 196 214 186 170 Q 180 146 160 150" fill="none" stroke="${GREY_DARK}" stroke-width="17" stroke-linecap="round"/>
       <path d="M 52 236 Q 40 160 74 120 L 126 120 Q 160 160 148 236 Z" fill="${GREY}"/>
       <ellipse cx="62" cy="224" rx="22" ry="17" fill="${GREY_DARK}"/><ellipse cx="138" cy="224" rx="22" ry="17" fill="${GREY_DARK}"/>
       <path d="M 84 130 Q 100 124 116 130 Q 120 158 100 182 Q 80 158 84 130 Z" fill="${MUZZLE}"/>
@@ -166,7 +167,7 @@ const POSES = {
   wave: ({ mood, hat, glasses, scarf }) => ({
     box: "0 0 210 250",
     art: `
-      <path d="M 150 222 Q 196 214 186 170 Q 180 146 160 150" fill="none" stroke="${GREY_DARK}" stroke-width="17" stroke-linecap="round"/>
+      <path class="bk-tail" d="M 150 222 Q 196 214 186 170 Q 180 146 160 150" fill="none" stroke="${GREY_DARK}" stroke-width="17" stroke-linecap="round"/>
       <path d="M 52 236 Q 40 160 74 120 L 126 120 Q 160 160 148 236 Z" fill="${GREY}"/>
       <ellipse cx="62" cy="224" rx="22" ry="17" fill="${GREY_DARK}"/><ellipse cx="138" cy="224" rx="22" ry="17" fill="${GREY_DARK}"/>
       <path d="M 84 130 Q 100 124 116 130 Q 120 158 100 182 Q 80 158 84 130 Z" fill="${MUZZLE}"/>
@@ -181,7 +182,7 @@ const POSES = {
   sign: ({ mood, hat, sign = "" }) => ({
     box: "0 0 220 260",
     art: `
-      <path d="M 160 236 Q 206 228 196 184 Q 190 160 170 164" fill="none" stroke="${GREY_DARK}" stroke-width="17" stroke-linecap="round"/>
+      <path class="bk-tail" d="M 160 236 Q 206 228 196 184 Q 190 160 170 164" fill="none" stroke="${GREY_DARK}" stroke-width="17" stroke-linecap="round"/>
       <path d="M 62 250 Q 50 174 84 134 L 136 134 Q 170 174 158 250 Z" fill="${GREY}"/>
       <ellipse cx="72" cy="238" rx="22" ry="17" fill="${GREY_DARK}"/><ellipse cx="148" cy="238" rx="22" ry="17" fill="${GREY_DARK}"/>
       <g transform="translate(50 22)">${head({ mood, hat })}</g>

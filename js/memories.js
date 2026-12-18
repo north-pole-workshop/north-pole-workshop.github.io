@@ -300,6 +300,7 @@ export function setupMemories({ bubbleAt, scrollToSceneX, companion, onLetterClo
     if (!letterOpen) return;
     letter.hidden = false;
     placeLetter();
+    sfx("slide");
     requestAnimationFrame(() => letter.classList.add("is-open"));
   }
 

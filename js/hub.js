@@ -49,7 +49,7 @@ import { startLive, liveReady, liveEvent } from "./live.js";
 import { SPOTS, assignSpots, giftMarkup } from "./room.js";
 import { fillPhotos } from "./photos.js";
 import { setupMemories } from "./memories.js";
-import { sfx, buzz, soundButton } from "./audio.js";
+import { sfx, sfxAt, buzz, soundButton } from "./audio.js";
 import { setupRoomLife } from "./room-life.js";
 import { setupRoomGrows } from "./room-grows.js";
 import { setupVillage } from "./village.js";
@@ -254,7 +254,7 @@ scene.addEventListener("pointerdown", (event) => {
   drag = { gift, pointerId: event.pointerId, x0: event.clientX, y0: event.clientY, moved: 0 };
   gift.el.classList.add("is-held");
   hideBubble();
-  sfx("tick");
+  sfxAt(gift.el, "tick");
 });
 
 scene.addEventListener("pointermove", (event) => {
@@ -296,15 +296,15 @@ function endDrag(event, cancelled) {
   if (gift.state === "stuck") {
     jiggle(gift, "is-stuck");
     bubble(gift, stuckText(gift));
-    sfx("stuck");
+    sfxAt(gift.el, "stuck");
     buzz([25, 40, 25]);
   } else if (moved < 8) {
     jiggle(gift, "is-tug");
     bubble(gift, "Pak hem vast en trek hem eruit!");
-    sfx("tug");
+    sfxAt(gift.el, "tug");
   } else {
     bubble(gift, "Nog iets verder trekken!");
-    sfx("tug");
+    sfxAt(gift.el, "tug");
   }
 }
 
@@ -337,7 +337,7 @@ scene.addEventListener("keydown", (event) => {
   else if (gift.state === "stuck") {
     jiggle(gift, "is-stuck");
     bubble(gift, stuckText(gift));
-    sfx("stuck");
+    sfxAt(gift.el, "stuck");
   } else activate(gift);
 });
 
@@ -351,7 +351,7 @@ function activate(gift) {
     } else {
       jiggle(gift, "is-stuck");
       bubble(gift, state === "wrapping" ? "Wordt nog ingepakt!" : "Nog niet! Eerst een ander cadeau.");
-      sfx("stuck");
+      sfxAt(gift.el, "stuck");
     }
   }
 }
@@ -361,7 +361,6 @@ function play(gift) {
   if (!gift.present.game) return;
   hints.hide();
   companion.hush();
-  sfx("whoosh");
   leaveTo(new URL(gift.present.game, location.href).href, { color: gift.present.color, from: gift.box, to: gift.present.title });
 }
 
@@ -375,13 +374,13 @@ async function popOut(gift) {
   gift.zone.remove();
   gift.el.dataset.state = "popping";
   heldLayer.append(gift.el); // in front of the furniture while it hops out
-  sfx("pop");
+  sfxAt(gift.el, "pop");
   buzz(18);
   await animateTo(gift, { ...gift.spot.out, r: 0, s: 1 }, reducedMotion ? 0 : 760, 170);
 
   setState(gift, "found");
   jiggle(gift, "is-landing");
-  sfx("land");
+  sfxAt(gift.el, "land");
   burstFrom(gift.box, 45);
   keepInView(gift);
   markIntroSeen();
@@ -745,7 +744,7 @@ async function playUnwrap(id) {
 
   if (!reducedMotion) {
     gift.el.classList.add("is-unwrapping");
-    sfx("rip");
+    sfxAt(gift.el, "rip");
     buzz([20, 30, 20]);
     setTimeout(() => {
       burstFrom(gift.box);

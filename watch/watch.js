@@ -1605,7 +1605,34 @@ function sendToHer(text, button) {
     button.classList.remove("cheer__sent");
     void button.offsetWidth;
     button.classList.add("cheer__sent");
+    flyToPhone(button);
   }
+}
+
+/**
+ * What you send flies from the button to her screen in an arc: a heart for
+ * a heart, a little paper note for the words.
+ */
+function flyToPhone(button) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const from = button.getBoundingClientRect();
+  const to = $("device").getBoundingClientRect();
+  if (!to.width || !from.width) return;
+  const x = from.left + from.width / 2;
+  const y = from.top + from.height / 2;
+  const fly = document.createElement("span");
+  fly.className = "react-fly";
+  fly.setAttribute("aria-hidden", "true");
+  const inner = document.createElement("span");
+  inner.textContent = button.dataset.react ?? "✉️";
+  fly.append(inner);
+  fly.style.left = `${x}px`;
+  fly.style.top = `${y}px`;
+  fly.style.setProperty("--dx", `${to.left + to.width / 2 - x}px`);
+  fly.style.setProperty("--dy", `${to.top + to.height * 0.42 - y}px`);
+  document.body.append(fly);
+  sfx("fly");
+  setTimeout(() => fly.remove(), 1400);
 }
 
 for (const button of cheer.querySelectorAll("[data-react]")) {
