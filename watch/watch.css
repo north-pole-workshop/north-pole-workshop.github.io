@@ -62,9 +62,11 @@
   white-space: nowrap;
   background: rgb(8 26 21 / 0.5);
   box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.14), 0 4px 12px rgb(0 0 0 / 0.2);
+  isolation: isolate; /* (keeps the dot's pulsing ring above this background) */
 }
 
 .status__dot {
+  position: relative;
   width: 10px;
   height: 10px;
   border-radius: 50%;
@@ -77,6 +79,16 @@
 
 .status[data-state="live"] .status__dot {
   background: #ff4d5e;
+}
+
+/* the ring pulsing out of the dot (css/style.css: grows and fades, no repainting) */
+.status[data-state="live"] .status__dot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: rgb(255 77 94 / 0.6);
   animation: live-pulse 2s ease-out infinite;
 }
 
@@ -915,19 +927,44 @@
 }
 
 .unveil__btn {
+  position: relative;
+  isolation: isolate;
   width: 100%;
   min-height: 60px;
   font-size: 1.25rem;
   animation: unveil-pulse 1.6s ease-in-out infinite;
 }
 
-.unveil__btn:disabled {
+/* its warm glow breathes with it: a glow behind it that fades in and out,
+   rather than an animated shadow (which this laptop would repaint on every
+   frame, on top of copying her screen) */
+.unveil__btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: 0 0 28px rgb(255 214 120 / 0.55);
+  opacity: 0;
+  pointer-events: none;
+  animation: unveil-glow 1.6s ease-in-out infinite;
+}
+
+.unveil__btn:disabled,
+.unveil__btn:disabled::before {
   animation: none;
+}
+
+.unveil__btn:disabled {
   opacity: 0.7;
 }
 
 @keyframes unveil-pulse {
-  50% { transform: scale(1.04); box-shadow: 0 4px 0 var(--cranberry-dark), 0 0 28px rgb(255 214 120 / 0.55); }
+  50% { transform: scale(1.04); }
+}
+
+@keyframes unveil-glow {
+  50% { opacity: 1; }
 }
 
 .unveil__hint {
@@ -1219,13 +1256,27 @@ body[data-state="live"] .code-box__details {
   background: var(--gold);
 }
 
-/* after the big reveal: a good moment for a photo of everyone */
-.cheer__phrases .cheer__photo.is-glowing {
+/* after the big reveal: a good moment for a photo of everyone (a glow that
+   fades in and out around the button: see .unveil__btn) */
+.cheer__phrases .cheer__photo {
+  position: relative;
+  isolation: isolate;
+}
+
+.cheer__phrases .cheer__photo.is-glowing::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: 0 0 0 4px rgb(226 167 58 / 0.35), 0 0 22px rgb(226 167 58 / 0.7);
+  opacity: 0;
+  pointer-events: none;
   animation: photo-glow 1.6s ease-in-out infinite;
 }
 
 @keyframes photo-glow {
-  50% { box-shadow: 0 0 0 4px rgb(226 167 58 / 0.35), 0 0 22px rgb(226 167 58 / 0.7); }
+  50% { opacity: 1; }
 }
 
 .snap {

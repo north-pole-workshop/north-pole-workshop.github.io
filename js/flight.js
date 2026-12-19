@@ -50,9 +50,11 @@ export function showFlight(onLanded) {
   const name = config.recipientName;
 
   // her details on the pass, the map and the terminal
+  // (only when it changes: the clock below asks six times a second, and each
+  // change is copied to the family's laptop)
   const fill = (id, text) => {
     const el = $(id);
-    if (el && text != null) el.textContent = text;
+    if (el && text != null && el.textContent !== String(text)) el.textContent = text;
   };
   fill("pass-name", name);
   fill("pass-from", trip.from);

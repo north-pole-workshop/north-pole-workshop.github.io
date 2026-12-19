@@ -320,10 +320,38 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
-  filter: drop-shadow(0 14px 22px rgb(30 20 10 / 0.3));
-  transform: translateX(-50%) rotate(-2deg);
+  /* centred with "translate", so the float below needs no percentages: then the
+     phone's graphics chip can float it by itself, without redrawing the pass */
+  translate: -50% 0;
+  transform: rotate(-2deg);
   animation: pass-float 2.8s ease-in-out infinite;
   transition: transform 750ms cubic-bezier(0.55, 0, 0.7, 0.2), opacity 450ms ease 300ms;
+}
+
+/* the paper, and its shadow: painted once with the pass and floated along
+   with it (a shadow filter would be worked out again on every frame) */
+.pass__paper {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  isolation: isolate;
+}
+
+.pass__paper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: 0 14px 22px rgb(30 20 10 / 0.3);
+  pointer-events: none;
+  transition: bottom 300ms ease;
+}
+
+/* the stub torn off: the shadow stays with the rest of the pass */
+.pass.is-torn .pass__paper::before {
+  bottom: 66px;
 }
 
 .pass:focus-visible {
@@ -336,7 +364,7 @@
 }
 
 @keyframes pass-float {
-  50% { transform: translate(-50%, -5px) rotate(-1deg); }
+  50% { transform: translateY(-5px) rotate(-1deg); }
 }
 
 .pass__main {
@@ -487,7 +515,7 @@
 }
 
 .pass.is-gone {
-  transform: translate(-50%, 140%) rotate(-7deg);
+  transform: translateY(140%) rotate(-7deg);
   opacity: 0;
   pointer-events: none;
 }
@@ -896,6 +924,7 @@
     right: max(20px, var(--safe-right, env(safe-area-inset-right)));
     bottom: 50%;
     width: min(46vw, 360px);
+    translate: none;
     transform: translateY(50%) rotate(-2deg);
     animation: none;
   }

@@ -34,6 +34,13 @@
   display: none;
 }
 
+/* the flight and the front door cover the living room completely: it has
+   nothing to draw (and its looping animations rest, js/quiet.js) until she
+   walks in */
+.is-outdoors .room {
+  visibility: hidden;
+}
+
 .scene {
   display: block;
   height: 100cqh;
@@ -2490,14 +2497,33 @@
   to { transform: rotate(5deg); }
 }
 
-/* waiting for the family: a warm glow, and a wiggle if she taps it */
+/* waiting for the family: a warm glow, and a wiggle if she taps it. The glow
+   is a soft light behind the present that breathes in and out (its opacity and
+   size), rather than an animated shadow on the present itself, which would
+   be repainted on every frame for as long as she waits. */
+.question:is([data-stage="waiting"], [data-stage="gift-wait"]) .question__present {
+  position: relative;
+  isolation: isolate;
+}
+
 .question:is([data-stage="waiting"], [data-stage="gift-wait"]) .question__present svg {
+  filter: drop-shadow(0 0 6px rgb(255 214 120 / 0.3));
+}
+
+.question:is([data-stage="waiting"], [data-stage="gift-wait"]) .question__present::before {
+  content: "";
+  position: absolute;
+  inset: -4% -6% -10%;
+  z-index: -1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 214 120 / 0.62), rgb(255 214 120 / 0.3) 55%, rgb(255 214 120 / 0) 100%);
+  pointer-events: none;
   animation: mystery-glow 1.8s ease-in-out infinite alternate;
 }
 
 @keyframes mystery-glow {
-  from { filter: drop-shadow(0 0 6px rgb(255 214 120 / 0.25)); }
-  to { filter: drop-shadow(0 0 26px rgb(255 214 120 / 0.65)); }
+  from { opacity: 0.25; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1.04); }
 }
 
 .question:is([data-stage="waiting"], [data-stage="gift-wait"]) .question__present.is-nudged .mystery__body {

@@ -1507,17 +1507,25 @@ html.is-arriving::after {
   pointer-events: none;
   opacity: 0.6;
   background: url("../assets/scenes/garland-twinkle-a.svg") 0 calc(var(--beam) - 12px) / auto 100px repeat-x;
-  animation: twinkle 2.8s ease-in-out infinite alternate;
+  animation: twinkle 3s steps(6) infinite alternate;
 }
 
 .game-bar::after {
   background-image: url("../assets/scenes/garland-twinkle-b.svg");
-  animation-delay: -1.4s;
+  animation-delay: -1.5s;
 }
 
+/* (Slow background motion like this changes in small steps, eight a second,
+   instead of on every frame: it looks the same, and the phone only redraws the
+   screen when something has changed. The in-between keyframes keep the ease
+   in and out, and the motes below step at the same moments, so together they
+   still only need eight redraws a second.) */
 @keyframes twinkle {
-  from { opacity: 0.12; }
-  to { opacity: 1; }
+  0% { opacity: 0.12; }
+  25% { opacity: 0.23; }
+  50% { opacity: 0.56; }
+  75% { opacity: 0.89; }
+  100% { opacity: 1; }
 }
 
 /* Specks of dust drifting up through the warm light (js/game-kit.js adds
@@ -1544,7 +1552,7 @@ html.is-arriving::after {
     radial-gradient(circle, rgb(255 236 200 / 0.45) 0 1px, transparent 3px) 210px 150px / 360px 360px,
     radial-gradient(circle, rgb(255 220 160 / 0.5) 0 1.6px, rgb(255 220 160 / 0.14) 2.6px, transparent 4.5px) 300px 290px / 360px 360px,
     radial-gradient(circle, rgb(255 240 210 / 0.4) 0 1px, transparent 2.6px) 120px 250px / 360px 360px;
-  animation: motes-rise 46s linear infinite;
+  animation: motes-rise 46s steps(368) infinite;
 }
 
 .room-motes::after {
@@ -1553,7 +1561,7 @@ html.is-arriving::after {
     radial-gradient(circle, rgb(255 230 180 / 0.4) 0 1.1px, transparent 3px) 90px 380px / 520px 520px,
     radial-gradient(circle, rgb(255 214 150 / 0.45) 0 1.8px, rgb(255 214 150 / 0.12) 3px, transparent 5px) 400px 120px / 520px 520px,
     radial-gradient(circle, rgb(255 240 210 / 0.35) 0 1px, transparent 2.6px) 280px 460px / 520px 520px;
-  animation: motes-rise-far 74s linear infinite, motes-sway 11s ease-in-out infinite alternate;
+  animation: motes-rise-far 74s steps(592) infinite, motes-sway 11s steps(22) infinite alternate;
 }
 
 @keyframes motes-rise {
@@ -1567,8 +1575,11 @@ html.is-arriving::after {
 }
 
 @keyframes motes-sway {
-  from { transform: translateX(-14px); }
-  to { transform: translateX(14px); }
+  0% { transform: translateX(-14px); }
+  25% { transform: translateX(-10.4px); }
+  50% { transform: translateX(0); }
+  75% { transform: translateX(10.4px); }
+  100% { transform: translateX(14px); }
 }
 
 /* Spare bits for a room's own motion (each room's CSS shows the ones it uses) */
@@ -1723,16 +1734,32 @@ html.is-arriving::after {
 }
 
 .live-badge__dot {
+  position: relative;
   width: 8px;
   height: 8px;
   border-radius: 50%;
   background: #ff4d5e;
-  animation: live-pulse 2s ease-out infinite;
 }
 
+/* the ring pulsing out of the dot. It grows and fades (transform and opacity)
+   rather than animating a shadow: a shadow would make the phone repaint, and
+   so redo the whole page, on every frame for the whole evening */
+.live-badge__dot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background: rgb(255 77 94 / 0.6);
+  animation: live-pulse 2s steps(4) infinite;
+}
+
+/* (in steps, about ten a second, easing out: see the twinkle above) */
 @keyframes live-pulse {
-  0% { box-shadow: 0 0 0 0 rgb(255 77 94 / 0.6); }
-  70%, 100% { box-shadow: 0 0 0 8px rgb(255 77 94 / 0); }
+  0% { transform: scale(1); opacity: 1; }
+  20% { transform: scale(2); opacity: 0.55; }
+  45% { transform: scale(2.7); opacity: 0.2; }
+  70%, 100% { transform: scale(3); opacity: 0; }
 }
 
 /* ==========================================================================
@@ -1746,6 +1773,15 @@ html.is-arriving::after {
   height: 100%;
   pointer-events: none;
   z-index: 100;
+}
+
+/* js/quiet.js: a looping animation nobody can see right now (off the screen,
+   behind something, or on something that isn't there yet) is switched off
+   until it can be seen again */
+.is-resting,
+.is-resting::before,
+.is-resting::after {
+  animation-name: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

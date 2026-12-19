@@ -10,6 +10,7 @@
 import { config } from "./config.js";
 import { sfx, buzz, holdMusic } from "./audio.js";
 import { liveEvent, setLivePage } from "./live.js";
+import { checkSoon } from "./quiet.js";
 
 const ENTERED_KEY = "secret-santa-entered";
 
@@ -88,6 +89,9 @@ export function showDoor(onEntered) {
     const doorway = $("door-inside").getBoundingClientRect();
     screen.style.setProperty("--ox", `${doorway.left + doorway.width / 2}px`);
     screen.style.setProperty("--oy", `${doorway.top + doorway.height / 2}px`);
+    // the living room comes out from behind the door (js/hub.js kept it hidden)
+    document.body.classList.remove("is-outdoors");
+    checkSoon();
     screen.classList.add("is-entering");
     try {
       sessionStorage.setItem(ENTERED_KEY, "1");

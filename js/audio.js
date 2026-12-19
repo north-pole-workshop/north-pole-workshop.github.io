@@ -154,10 +154,18 @@ function init() {
   glue.connect(ac.destination);
 
   // a soft room reverb shared by everything
+  // the room's echo: in mono, which is half the work of stereo (and sounds the
+  // same on a phone's speakers); a touch lower, as a mono echo adds up louder
   verb = ac.createConvolver();
-  verb.buffer = makeImpulse(2.4, 3);
+  try {
+    verb.channelCount = 1;
+    verb.channelCountMode = "explicit";
+  } catch {
+    // an older browser: a stereo echo then
+  }
+  verb.buffer = makeImpulse(2.4, 3, verb.channelCount === 1 ? 1 : 2);
   const wet = ac.createGain();
-  wet.gain.value = 0.32;
+  wet.gain.value = verb.channelCount === 1 ? 0.27 : 0.32;
   verb.connect(wet);
   wet.connect(out);
 
@@ -229,10 +237,10 @@ function makeNoise(seconds) {
   return buffer;
 }
 
-function makeImpulse(seconds, decay) {
+function makeImpulse(seconds, decay, channels = 2) {
   const length = Math.floor(ac.sampleRate * seconds);
-  const buffer = ac.createBuffer(2, length, ac.sampleRate);
-  for (let channel = 0; channel < 2; channel++) {
+  const buffer = ac.createBuffer(channels, length, ac.sampleRate);
+  for (let channel = 0; channel < channels; channel++) {
     const data = buffer.getChannelData(channel);
     for (let i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / length) ** decay;
   }
@@ -308,11 +316,15 @@ function bell(freq, { t = 0, at = null, decay = 1.2, gain = 0.18, dest = here() 
  * soft octave for warmth, the comb's bright slightly-off overtones that die
  * away quickly, and the tiny click of the pin.
  */
-function tine(freq, { t = 0, at = null, decay = 1.6, gain = 0.2, dest = here() } = {}) {
+// (simple: for the soft notes under the tune, which don't need the highest
+// overtone and the click of the pin: nobody hears those there, and fewer parts
+// are less work for the phone)
+function tine(freq, { t = 0, at = null, decay = 1.6, gain = 0.2, dest = here(), simple = false } = {}) {
   const start = at ?? ac.currentTime + t;
   tone(freq, { at: start, decay, gain, dest });
   tone(freq * 2.003, { at: start, decay: decay * 0.4, gain: gain * 0.12, dest });
   tone(freq * 2.756, { at: start, decay: decay * 0.2, gain: gain * 0.14, dest });
+  if (simple) return;
   if (freq < 1800) tone(freq * 5.404, { at: start, decay: decay * 0.07, gain: gain * 0.05, dest });
   noise({ at: start, type: "highpass", freq: 5200, decay: 0.008, gain: gain * 0.16, dest });
 }
@@ -1061,8 +1073,12 @@ const fire = {
     const { amp, nodes } = this.roar(2.5);
     this.bed = amp;
     this.nodes = nodes;
-    // and the crackles: little snaps now and then, more of them when it burns brighter
-    this.timer = setInterval(() => this.tick(), 110);
+    // and the crackles: little snaps now and then, more of them when it burns
+    // brighter (worked out for two moments per wake-up: as lively, half the wake-ups)
+    this.timer = setInterval(() => {
+      this.tick(0);
+      this.tick(0.11);
+    }, 220);
   },
 
   /** the soft roar of the flames: noise, low and breathing */
@@ -1114,13 +1130,13 @@ const fire = {
     }, 1500);
   },
 
-  tick() {
+  tick(t = 0) {
     const k = this.level;
     if (Math.random() < 0.16 + k * 0.3) {
       const snaps = 1 + Math.floor(Math.random() * (1 + k * 2.5));
       for (let i = 0; i < snaps; i++) {
         noise({
-          t: Math.random() * 0.1,
+          t: t + Math.random() * 0.1,
           type: "highpass",
           freq: 1600 + Math.random() * 4200,
           decay: 0.005 + Math.random() * 0.018,
@@ -1131,13 +1147,13 @@ const fire = {
     }
     if (Math.random() < 0.012 + k * 0.012) {
       // a louder pop from a knot in the wood
-      noise({ freq: 900 + Math.random() * 900, q: 2, decay: 0.03, gain: 0.05 + k * 0.03, dest: ambBus });
-      noise({ type: "highpass", freq: 3000, decay: 0.012, gain: 0.05, dest: ambBus });
+      noise({ t, freq: 900 + Math.random() * 900, q: 2, decay: 0.03, gain: 0.05 + k * 0.03, dest: ambBus });
+      noise({ t, type: "highpass", freq: 3000, decay: 0.012, gain: 0.05, dest: ambBus });
     }
     if (Math.random() < 0.003) {
       // a log settling
-      noise({ type: "lowpass", freq: 380, attack: 0.02, decay: 0.3, gain: 0.05, dest: ambBus });
-      noise({ freq: 700, q: 1, attack: 0.02, decay: 0.2, gain: 0.02, dest: ambBus });
+      noise({ t, type: "lowpass", freq: 380, attack: 0.02, decay: 0.3, gain: 0.05, dest: ambBus });
+      noise({ t, freq: 700, q: 1, attack: 0.02, decay: 0.2, gain: 0.02, dest: ambBus });
     }
   },
 };
@@ -1235,9 +1251,9 @@ function playEvent(event, at) {
     tine(event.freq, { at: at + (Math.random() - 0.5) * 0.01, decay: 1.7, gain: 0.3 * velocity, dest });
   } else if (event.kind === "bass") {
     tone(event.freq, { at, decay: 1.4, gain: 0.12, dest });
-    tine(event.freq * 2, { at, decay: 1.2, gain: 0.07, dest });
+    tine(event.freq * 2, { at, decay: 1.2, gain: 0.07, dest, simple: true });
   } else if (event.kind === "chord") {
-    event.freqs.forEach((f, i) => tine(f, { at: at + 0.012 * i, decay: 0.9, gain: 0.055, dest }));
+    event.freqs.forEach((f, i) => tine(f, { at: at + 0.012 * i, decay: 0.9, gain: 0.055, dest, simple: true }));
   } else if (event.kind === "jingle") {
     const g = event.strong ? 0.016 : 0.009;
     for (const f of [2637, 3520, 4699, 5274]) tone(f * (0.98 + Math.random() * 0.04), { at: at + Math.random() * 0.012, decay: 0.07 + Math.random() * 0.06, gain: g, dest });
@@ -1268,7 +1284,8 @@ const music = {
     musicBus.gain.cancelScheduledValues(ac.currentTime);
     musicBus.gain.setValueAtTime(0.0001, ac.currentTime);
     musicBus.gain.exponentialRampToValueAtTime(musicLevel(), ac.currentTime + 1.5);
-    this.timer = setInterval(() => this.schedule(), 60);
+    // (notes are queued up to half a second ahead, so a few wake-ups a second do)
+    this.timer = setInterval(() => this.schedule(), 120);
     this.schedule();
   },
 
@@ -1283,7 +1300,7 @@ const music = {
   },
 
   schedule() {
-    const horizon = ac.currentTime + 0.3;
+    const horizon = ac.currentTime + 0.45;
     for (;;) {
       const song = COMPILED[this.song];
       const event = song.events[this.index];

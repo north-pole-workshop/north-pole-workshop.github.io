@@ -1157,11 +1157,27 @@
 
 .bak.is-ready .bak__felt {
   cursor: pointer;
+}
+
+/* ready to throw: a gold edge glows on and off. (A ring that fades in and
+   out, rather than an animated shadow, so the phone doesn't repaint the felt
+   on every frame.) */
+.bak__felt::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px rgb(247 210 122 / 0.6);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bak.is-ready .bak__felt::before {
   animation: felt-ready 1.4s ease-in-out infinite;
 }
 
 @keyframes felt-ready {
-  50% { box-shadow: inset 0 5px 14px rgb(0 0 0 / 0.55), inset 0 0 0 2px rgb(247 210 122 / 0.6); }
+  50% { opacity: 1; }
 }
 
 .bak__side {

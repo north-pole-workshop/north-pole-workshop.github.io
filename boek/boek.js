@@ -12,6 +12,7 @@ import { sfx, soundButton } from "../js/audio.js";
 import { leaveTo } from "../js/transition.js";
 import { HUB_URL, markBookOpened, bookOpened } from "../js/progress.js";
 import { remember } from "../js/journal.js";
+import { restUnseen } from "../js/quiet.js";
 import { drawCertificate } from "../js/certificate.js";
 import "../js/cheers.js"; // the family's cheers pop up here too
 import { injectPotDefs } from "../games/potten/art.js";
@@ -197,3 +198,23 @@ async function certificatePicture() {
 
 // for tests: a look inside
 if (window.__BOOK_TEST) window.__book = { viewer, story, pages, chapters };
+
+// looping animations rest while nobody can see them (js/quiet.js)
+restUnseen();
+
+// Now and then a glint runs over the gold letters of the title: every seven
+// seconds, while the cover can be seen (boek.css)
+function glintTitle() {
+  const title = document.querySelector(".bk-cover__title");
+  if (!title || document.hidden) return;
+  const box = title.getBoundingClientRect();
+  if (!box.width || box.right < 0 || box.left > innerWidth || box.bottom < 0 || box.top > innerHeight) return;
+  if (title.checkVisibility && !title.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return;
+  title.classList.remove("is-glinting");
+  void title.offsetWidth; // (so it runs again)
+  title.classList.add("is-glinting");
+}
+setTimeout(() => {
+  glintTitle();
+  setInterval(glintTitle, 7000);
+}, 1500);

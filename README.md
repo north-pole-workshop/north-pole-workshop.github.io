@@ -75,6 +75,7 @@ js/audio.js            all music and sound effects, made in the browser
 js/cheers.js           the family's cheers popping up on her screen, and her hugs back
 js/progress.js         saves progress in the browser (localStorage)
 js/warmup.js           loads a found present's game in the background, so it opens quickly
+js/quiet.js            switches off looping animations nobody can see (keeps her phone cool)
 js/game-kit.js         what every game imports: setupGame(), win(), showRibbon(), shuffle()
 js/confetti.js         the confetti burst
 js/live.js             sends her screen to the watch page (live view)
@@ -553,6 +554,68 @@ the old music box did (`MUSIC_LEVEL`).
   the music.
 - `sfxNames()`, `renderSfx()`, `renderMusic()` and `renderFire()` render sounds offline, for
   measuring them. The game itself doesn't use them.
+
+## Keeping her phone cool
+
+Her phone was working hard all evening: measured like her phone (Chrome's engine at
+390×844 with 3× pixels, the family's watch page connected), the flight and the ending kept
+a whole processor core busy, the living room two thirds of one and each game half. Now it
+does a fraction of that, and nothing she sees or does has changed:
+
+| Part of the evening | Before | After | The page's own thread, before → after |
+| --- | --- | --- | --- |
+| The flight | 95% | 15% | 99% → 2% |
+| The front door | 78% | 19% | 74% → 2% |
+| Living room, early | 67% | 40% | 56% → 6% |
+| Living room, late | 73% | 37% | 62% → 4% |
+| Kerstbakkerij | 54% | 21% | 13% → 1% |
+| Klik & Print | 49% | 26% | 10% → 1% |
+| Dobbelavond | 50% | 22% | 11% → 1% |
+| Kerst in een pot | 49% | 19% | 11% → 1% |
+| Her Christmas book | 25% | 17% | 5% → 2% |
+| The ending, lights down | 98% | 45% | 97% → 8% |
+
+(CPU of the whole browser, in % of one core. The page's own thread runs the scripts,
+styles, layout and painting: when it's busy, taps wait and the phone gets warm. What's
+left is mostly the graphics chip moving the animations you can see, which is what it's
+built for, and the music.)
+
+What made the difference:
+
+- **The live badge.** The red dot in "Live met de familie" pulsed with an animated
+  shadow. A shadow has to be repainted on every frame, and with it the phone redid the
+  whole living room drawing: all evening, as long as the family watched. Its ring now
+  grows and fades (transform and opacity), which the graphics chip does by itself.
+- **No looping shadows or filters.** The kitchen meter's stripes slide instead of being
+  redrawn; the dice felt's glow, the mystery present's glow and the watch page's glowing
+  buttons fade a ready-made glow in and out; the boarding pass's shadow is painted once
+  and floats along with it; the book title's glint runs once every seven seconds.
+- **Animations nobody can see rest** (`js/quiet.js`). The living room has about 290 little
+  looping animations, and most of them are off the screen, behind the flight or the front
+  door, or on something that isn't there yet (the sleigh's sparkles, the builders before
+  she catches a cookie, the bigger flames). They're switched off (the `is-resting` class)
+  until they can be seen: checked once a second and right after a swipe or a camera move,
+  with a quarter screen of margin so what she swipes to is already moving. The games and
+  her book do the same (the chef when he's out of sight, say).
+- **The living room hides behind the flight and the front door** (`is-outdoors` on the page).
+- **Slow background motion steps.** The dust motes and the fairy lights in the games and
+  the live badge's ring change eight to ten times a second, in step, instead of on every
+  frame: the same look, far fewer redraws.
+- **Sound.** The room's echo is mono (half the work, and a phone's speakers can't tell),
+  the soft notes under the tune have fewer parts, and the music box and the fire wake up
+  half as often.
+- **The flight's clock** only changes the page when the minutes or kilometres change (every
+  change is also copied to the family's laptop).
+
+If you change things, three rules keep it this way:
+
+- In anything that loops, animate only `transform` and `opacity`. A looping shadow, filter,
+  background position or clip path makes the phone repaint on every frame.
+- To stop a looping animation, switch it off (`animation: none`, or the `is-resting`
+  class); don't pause it (`animation-play-state: paused`, or `.pause()` on it): in Chrome a
+  paused animation makes the phone redo the page's styles on every frame.
+- Only change the page when something actually changed: the live view copies every change
+  to the laptop.
 
 ## Her photos and the surprise
 
