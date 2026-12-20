@@ -124,10 +124,15 @@
   50% { transform: scale(1.05, 0.9) translateY(-1px); }
 }
 
-/* every few seconds he blinks, and now and then an ear twitches */
+/* every few seconds he blinks, and now and then an ear twitches. Only the eyes
+   that show can blink: a blink on hidden eyes (when he looks happy or amazed)
+   can't run on the graphics chip, so it would wake the page every frame */
 .chef__eyes--open {
   transform-box: fill-box;
   transform-origin: 50% 50%;
+}
+
+.chef__face:is([data-mood="neutral"], [data-mood="oops"]) .chef__eyes--open {
   animation: chef-blink 5.2s ease-in-out infinite;
 }
 

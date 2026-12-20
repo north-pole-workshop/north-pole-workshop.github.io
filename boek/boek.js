@@ -12,7 +12,6 @@ import { sfx, soundButton } from "../js/audio.js";
 import { leaveTo } from "../js/transition.js";
 import { HUB_URL, markBookOpened, bookOpened } from "../js/progress.js";
 import { remember } from "../js/journal.js";
-import { restUnseen } from "../js/quiet.js";
 import { drawCertificate } from "../js/certificate.js";
 import "../js/cheers.js"; // the family's cheers pop up here too
 import { injectPotDefs } from "../games/potten/art.js";
@@ -198,9 +197,6 @@ async function certificatePicture() {
 
 // for tests: a look inside
 if (window.__BOOK_TEST) window.__book = { viewer, story, pages, chapters };
-
-// looping animations rest while nobody can see them (js/quiet.js)
-restUnseen();
 
 // Now and then a glint runs over the gold letters of the title: every seven
 // seconds, while the cover can be seen (boek.css)

@@ -154,18 +154,10 @@ function init() {
   glue.connect(ac.destination);
 
   // a soft room reverb shared by everything
-  // the room's echo: in mono, which is half the work of stereo (and sounds the
-  // same on a phone's speakers); a touch lower, as a mono echo adds up louder
   verb = ac.createConvolver();
-  try {
-    verb.channelCount = 1;
-    verb.channelCountMode = "explicit";
-  } catch {
-    // an older browser: a stereo echo then
-  }
-  verb.buffer = makeImpulse(2.4, 3, verb.channelCount === 1 ? 1 : 2);
+  verb.buffer = makeImpulse(2.4, 3);
   const wet = ac.createGain();
-  wet.gain.value = verb.channelCount === 1 ? 0.27 : 0.32;
+  wet.gain.value = 0.32;
   verb.connect(wet);
   wet.connect(out);
 

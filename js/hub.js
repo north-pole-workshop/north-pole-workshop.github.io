@@ -67,7 +67,6 @@ import { camera } from "./camera.js";
 import { leaveTo } from "./transition.js";
 import { warmUp } from "./warmup.js";
 import { setupStorybook } from "./storybook.js";
-import { restUnseen, checkSoon } from "./quiet.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const PULL_MAX = 90;   // how far a present stretches while pulled (room units)
@@ -916,9 +915,6 @@ startLive({ page: "de woonkamer", kind: "hub" });
 // back from a close look at something: the family's watch page says she's looking around again
 camera.onChange((focused) => {
   if (!focused) liveEvent("look", { at: "room" });
-  // what's on screen changes as the camera moves: wake up what comes into view
-  checkSoon();
-  setTimeout(checkSoon, 700);
 });
 
 function settleIn() {
@@ -960,8 +956,6 @@ if (justUnwrapped) {
 // she only starts once the family is watching (js/gate.js; ?start skips it)
 if (gateNeeded()) showGate();
 
-// looping animations rest while nobody can see them (js/quiet.js)
-restUnseen();
 
 // presents she has found but not played yet: get their games ready in the background
 for (const gift of gifts.values()) {

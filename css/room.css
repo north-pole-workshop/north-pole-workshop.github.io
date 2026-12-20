@@ -35,8 +35,7 @@
 }
 
 /* the flight and the front door cover the living room completely: it has
-   nothing to draw (and its looping animations rest, js/quiet.js) until she
-   walks in */
+   nothing to draw until she walks in (js/door.js uncovers it, once) */
 .is-outdoors .room {
   visibility: hidden;
 }
@@ -3258,6 +3257,8 @@
 
 .companion__face[data-mood="happy"] .kat-eyes--open {
   display: none;
+  /* hidden eyes don't blink (it would wake the page every frame) */
+  animation: none;
 }
 
 .companion__face[data-mood="happy"] .kat-eyes--happy {

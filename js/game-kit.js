@@ -37,7 +37,6 @@ import { leaveTo } from "./transition.js";
 import { gateNeeded, showGate } from "./gate.js";
 import "./cheers.js"; // the family's cheers pop up on game pages too
 import { keep } from "./journal.js";
-import { restUnseen } from "./quiet.js";
 
 // photos already known to load (checked when the game starts, so the win screen can show them at once)
 const loadsNow = new Set();
@@ -291,7 +290,3 @@ export function shuffle(items) {
   }
   return a;
 }
-
-// looping animations rest while nobody can see them (the chef when he's out of
-// sight, say: js/quiet.js)
-restUnseen();
