@@ -1309,15 +1309,6 @@ html:has(> body.book-page) {
   transform: rotate(14deg);
 }
 
-/* a P.S. squeezed in under the signature */
-.bk-ps {
-  margin-top: 0.5em !important;
-  font-size: 22px;
-  line-height: 1.12;
-  transform: rotate(-1.5deg);
-  transform-origin: left center;
-}
-
 /* ==========================================================================
    Contents
    ========================================================================== */

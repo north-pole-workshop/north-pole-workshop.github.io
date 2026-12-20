@@ -7,6 +7,7 @@
 import { config } from "../js/config.js";
 import { firstGiftAfter, pauseAfterFirstGift } from "../js/progress.js";
 import { head } from "./mistletoe.js";
+import { giftNameOf, guessedPresent } from "../js/wishes.js";
 
 const CAT = config.catName ?? "Mistletoe";
 
@@ -81,7 +82,9 @@ export function demoSources() {
   // everything after her first present happens a pause later
   const later = (time) => (giftAt && time > giftAt ? time + pause + 4 * 60000 : time);
   const final = real.filter((id) => id !== early);
-  const guess = [...final.slice(0, 1), ...ORDER.filter((id) => !real.includes(id)).slice(0, 1)];
+  // her guess: the thing she really gets from the first one, and something she doesn't get
+  const keyOf = (id, real = true) => (byId[id].items.find((item) => item.real === real) ?? byId[id].items[0]).key;
+  const guess = [...final.slice(0, 1).map((id) => keyOf(id)), ...ORDER.filter((id) => !real.includes(id)).slice(0, 1).map((id) => keyOf(id, false))];
 
   const entries = [
     { k: "flight", t: at(0), step: "gate" },
@@ -124,7 +127,7 @@ export function demoSources() {
     { k: "question", t: at(70) },
     { k: "guess", t: at(71, 30), ids: guess },
     { k: "opening", t: at(74) },
-    ...final.map((id, i) => ({ k: "unwrap-gift", t: at(75, i * 20), title: byId[id].title, wish: byId[id].wish || byId[id].title, guessed: guess.includes(id) })),
+    ...final.map((id, i) => ({ k: "unwrap-gift", t: at(75, i * 20), title: byId[id].title, wish: giftNameOf(byId[id]), guessed: guessedPresent(byId[id], guess) })),
     { k: "unveil", t: at(76) },
     { k: "finale", t: at(78) },
     { k: "secret", t: at(81) },
@@ -133,7 +136,7 @@ export function demoSources() {
   if (early) {
     entries.push(
       { k: "gift1-opening", t: giftAt + 40000 },
-      { k: "gift1-open", t: giftAt + 100000, id: early, wish: byId[early].wish || byId[early].title },
+      { k: "gift1-open", t: giftAt + 100000, id: early, wish: giftNameOf(byId[early]) },
       ...(pause ? [
         { k: "pause", t: giftAt + 160000 },
         { k: "cheer", t: giftAt + 9 * 60000, text: "Oma is blij met haar sjaal!" },

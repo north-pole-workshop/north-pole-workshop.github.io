@@ -224,6 +224,8 @@ export function firstGift() {
     const state = !saved.opened ? "due" : saved.pauseOver || !pauseAfterFirstGift() ? "done" : "paused";
     return { state, present: picked, go: Boolean(saved.go), opened: saved.opened ?? null, pauseOver: saved.pauseOver ?? null, at: saved.at ?? null };
   }
+  // (the big present already opened without one, e.g. with an older js/config.js: no early present any more)
+  if (revealedYear()) return null;
   const played = playedInOrder(progress);
   if (played.length < n) return { state: "coming", present: null };
   // the newest real one among her first games (the room steers her so there is one);

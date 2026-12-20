@@ -23,6 +23,16 @@ const BURNT = 1;               // and this is too far
 const GOLD_FULL = 0.62;        // (the golden colour is complete here)
 const DARK_FROM = 0.74;        // (and the dark colour starts here)
 
+// The timing. First a moment to read what to do (the cookies sit there pale),
+// then one cookie after another starts to brown. Each takes about 2.7 seconds
+// to turn golden, stays golden for about 2.5, and has another 2.4 before it
+// burns; the next one starts about 1.5 seconds after the one before. About
+// 15 seconds in all.
+const READ_FIRST = 3.2;        // seconds before the first one starts to brown
+const NEXT_EVERY = 1.55;       // seconds between one cookie and the next (and up to SPREAD more)
+const SPREAD = 0.35;
+const SPEED = [0.085, 0.1];    // how fast they bake: doneness per second, slowest and fastest
+
 // three cookies on each shelf, in oven coordinates (the last number is the size)
 const OVEN = [[214, 300, 0.68], [300, 300, 0.68], [386, 300, 0.68], [214, 404, 0.72], [300, 404, 0.72], [386, 404, 0.72]];
 // where they land on the counter, left to right
@@ -58,8 +68,8 @@ export function play({ chef, meter, full = false }) {
     const order = shuffle([0, 1, 2, 3, 4, 5]);
     const cookies = OVEN.map(([x, y, size], i) => {
       const k = order.indexOf(i);
-      const speed = 0.17 + Math.random() * 0.05;                       // doneness per second
-      const start = now + (0.5 + k * 0.78 + Math.random() * 0.22) * 1000; // when it starts to brown
+      const speed = SPEED[0] + Math.random() * (SPEED[1] - SPEED[0]);                         // doneness per second
+      const start = now + (READ_FIRST + k * NEXT_EVERY + Math.random() * SPREAD) * 1000; // when it starts to brown
       return { i, x, y, size, shape: shapes[i], speed, start, out: false, result: null, el: null };
     });
 
@@ -92,10 +102,19 @@ export function play({ chef, meter, full = false }) {
     chef.say("Deze oven bakt een beetje scheef! Tik elk koekje eruit zodra het goudbruin is.", "wow");
     liveEvent("bake-oven", {});
 
-    // a music-box note as each one turns golden (it twinkles too), and a burnt one comes out by itself
+    // a music-box note as each one turns golden (it twinkles too), and a burnt one comes out by itself.
+    // The very first golden one: Mistletoe says so, in case she's still reading
     const timers = [];
+    let toldGolden = false;
     cookies.forEach((cookie, k) => {
-      timers.push(setTimeout(() => !cookie.out && sfx("note", 2 + (k % 5)), secondsUntil(cookie, GOLDEN[0]) * 1000));
+      timers.push(setTimeout(() => {
+        if (cookie.out) return;
+        sfx("note", 2 + (k % 5));
+        if (!toldGolden && landed === 0) {
+          toldGolden = true;
+          chef.say("Kijk, die is goudbruin! Tik hem er nu uit.", "wow");
+        }
+      }, secondsUntil(cookie, GOLDEN[0]) * 1000));
       timers.push(setTimeout(() => !cookie.out && takeOut(cookie, { auto: true }), (secondsUntil(cookie, BURNT) + 0.45) * 1000));
     });
     // the oven timer ticks

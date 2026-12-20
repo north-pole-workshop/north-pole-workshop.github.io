@@ -30,6 +30,7 @@ import { liveEvent } from "./live.js";
 import { burst } from "./confetti.js";
 import { photoFor, loads } from "./photos.js";
 import { WRAPS } from "./room.js";
+import { giftNameOf } from "./wishes.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const BOW_OFF = 62;       // pull the bow this far (in the drawing's units) and it comes off
@@ -260,7 +261,7 @@ export function setupUnwrap({ dialog, present, setStage, isGuessed, onDone }) {
     setTimeout(() => burst(box.left + box.width / 2, box.top + box.height / 2, 150, dialog), 200);
 
     const item = gift.present;
-    const name = capitalise(item.wish || item.title);
+    const name = capitalise(giftNameOf(item)); // what she really gets (js/config.js: giftName)
     const guessed = isGuessed(item.id);
     $("unwrap-heading").textContent = `${name}!`;
     pop($("unwrap-heading"));
@@ -278,7 +279,7 @@ export function setupUnwrap({ dialog, present, setStage, isGuessed, onDone }) {
         img.hidden = false;
       });
     }
-    liveEvent("unwrap-gift", { title: item.title, wish: item.wish || item.title, guessed, n: giftIndex + 1, of: gifts.length });
+    liveEvent("unwrap-gift", { title: item.title, wish: giftNameOf(item), guessed, n: giftIndex + 1, of: gifts.length });
     // time to take it in, then the next one (a tap goes on straight away)
     nextTimer = setTimeout(nextGift, Math.min(note ? 9000 : 6500, 3200 + (name.length + note.length) * 45 + (photo ? 1800 : 0)));
   }

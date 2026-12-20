@@ -14,12 +14,16 @@
 //            once she's started playing, or that present wraps itself up again)
 //    title   what the gift tag says: the name of the game
 //    wish    the thing on her wish list the game is about. She sees it on her
-//            list once she has played the game, and picks from these when she
-//            guesses at the end. Write it plainly or keep it vague.
-//    real    true if she actually gets this one. She unwraps it herself, in
-//            this same wrapping paper: one of them early, as her first
-//            present (see `firstGift`), the others inside the big present at
-//            the very end.
+//            list once she has played the game. Write it plainly or keep it vague.
+//    items   optional: the wish thing by thing, when it's more than one. She
+//            guesses them one by one at the end, and only the ones marked
+//            `real: true` come out of the present. `gift` is what it really
+//            is, if that's a bit different from her list (shown when she
+//            unwraps it). Without `items` the whole wish is one thing.
+//    real    true if she actually gets this one (with `items`: some of it).
+//            She unwraps it herself, in this same wrapping paper: one of them
+//            early, as her first present (see `firstGift`), the others inside
+//            the big present at the very end.
 //    realPhoto  optional, for a real one: a photo of the actual present
 //            (e.g. "photos/echt-bakken.jpg"), shown when she unwraps it
 //    realMessage  optional, for a real one: a line shown with it when she
@@ -132,9 +136,7 @@ export const config = {
       id: "bakken",
       title: "Kerstbakkerij",
       wish: "Houten keukengerei",
-      real: true,
-      realPhoto: null, // e.g. "photos/echt-bakken.jpg": shown when she unwraps it
-      realMessage: "", // e.g. "Ze liggen klaar als je thuiskomt!": shown with it
+      real: false, // true if you're giving her the kitchen utensils
       color: "cranberry",
       spot: "couch",
       game: "games/bakken/",
@@ -162,7 +164,13 @@ export const config = {
       id: "dobbelen",
       title: "Dobbelavond",
       wish: "Keer op Keer deluxe & Clever deluxe",
-      real: false, // true if you're getting her the dice games (or one of them: say which in `reveal`)
+      real: true,
+      items: [
+        { name: "Keer op Keer deluxe", real: true, gift: "Keer op Keer 3" },
+        { name: "Clever deluxe" },
+      ],
+      realPhoto: null, // e.g. "photos/echt-dobbelen.jpg": shown when she unwraps it
+      realMessage: "", // e.g. "Hij ligt klaar als je thuiskomt!": shown with it
       color: "gold",
       spot: "stocking",
       game: "games/dobbelen/",
@@ -176,7 +184,14 @@ export const config = {
       id: "potten",
       title: "Kerst in een pot",
       wish: "Voorraadpotten, precisieweegschaal & kookboeken",
-      real: false, // true if you're giving her (some of) these: say which in `reveal`
+      real: true,
+      items: [
+        { name: "Voorraadpotten", real: true },
+        { name: "Precisieweegschaal" },
+        { name: "Kookboeken" },
+      ],
+      realPhoto: null, // e.g. "photos/echt-potten.jpg": shown when she unwraps it
+      realMessage: "", // e.g. "Ze staan klaar als je thuiskomt!": shown with it
       color: "plum",
       spot: "armchair",
       game: "games/potten/",
@@ -272,4 +287,28 @@ for (const present of config.presents) {
     present.hint.message = "Zou je het echt krijgen? Of was het alleen een spelletje?";
     config.unfilled.push(`hint:${present.id}`);
   }
+}
+
+// Each wish thing by thing (`items`; without them the whole wish is one
+// thing). Every item gets a `key` for her guess: the present's id when it's
+// the only one, otherwise "id:0", "id:1", ... Which of them she really gets
+// follows `real` (a present with `real: false` gives nothing, whatever its
+// items say; with `real: true` and no item marked, all of it). `giftName` is
+// what she really gets from it, by name: shown when she unwraps it, in the
+// reveal, on her wish list and in her book.
+const joinNames = (names) => (names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} & ${names.at(-1)}`);
+for (const present of config.presents) {
+  const given = Array.isArray(present.items) && present.items.length ? present.items : [{ name: present.wish || present.title }];
+  const items = given.map((item) => (typeof item === "string" ? { name: item } : { ...item }));
+  const marked = items.some((item) => item.real);
+  items.forEach((item, i) => {
+    item.name = String(item.name ?? "").trim() || present.wish || present.title;
+    item.key = items.length === 1 ? present.id : `${present.id}:${i}`;
+    item.real = Boolean(present.real) && (marked ? Boolean(item.real) : true);
+  });
+  present.items = items;
+  present.real = Boolean(present.real);
+  const real = items.filter((item) => item.real).map((item) => String(item.gift ?? "").trim() || item.name);
+  // (a single item without a gift name: the wish as written)
+  present.giftName = (items.length === 1 && !String(items[0].gift ?? "").trim() ? present.wish || present.title : joinNames(real)) || present.wish || present.title;
 }

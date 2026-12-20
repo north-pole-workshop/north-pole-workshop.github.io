@@ -9,6 +9,7 @@
 import { starsOf, knownReal, firstGift } from "./progress.js";
 import { liveEvent } from "./live.js";
 import { sfx } from "./audio.js";
+import { giftNameOf } from "./wishes.js";
 
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -89,9 +90,10 @@ export function setupHints({ room, wishlist, companion, scrollToSceneX, onReplay
         ${present.game ? '<button class="hint-card__chip" type="button"></button>' : ""}
       </div>
       <span class="hint-card__timer" aria-hidden="true"></span>`;
-    card.querySelector(".hint-card__wish-text").textContent = present.wish || present.title;
-    // once she knows it's real (her first present, or after the reveal), the question mark becomes an exclamation mark
+    // once she knows it's real (her first present, or after the reveal), the question mark becomes
+    // an exclamation mark, and the wish says what she really gets (js/config.js: giftName)
     const real = knownReal(present.id);
+    card.querySelector(".hint-card__wish-text").textContent = real ? giftNameOf(present) : present.wish || present.title;
     const teaser = real
       ? firstGift()?.present?.id === present.id ? "Echt! Dit was je eerste cadeau." : "Echt! Dit krijg je."
       : [present.hint?.heading, present.hint?.message].filter(Boolean).join("\n");

@@ -15,6 +15,7 @@ import { isUnwrapped, presentState, starsOf, revealedYear, savedGuess, knownReal
 import { liveEvent } from "./live.js";
 import { sfx } from "./audio.js";
 import { camera } from "./camera.js";
+import { giftNameOf } from "./wishes.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const LEFT = 1022;      // where the numbers go
@@ -43,7 +44,8 @@ export function setupWishlist({ companion, onBigQuestion = () => {}, onRevealAga
     let y = FIRST_LINE;
     lines.replaceChildren(...config.presents.map((p, i) => {
       const played = isUnwrapped(p.id) && p.id !== unwritten;
-      const parts = played ? wrapWish(p.wish || p.title) : ["? ? ?"];
+      // a real one she knows about says what she really gets (js/config.js: giftName)
+      const parts = played ? wrapWish(knownReal(p.id) ? giftNameOf(p) : p.wish || p.title) : ["? ? ?"];
       const extra = (parts.length - 1) * SUB_LINE;
       const g = svg("g", { class: "r-wish", "data-id": p.id });
       // a generous tap area for the whole line
@@ -63,7 +65,7 @@ export function setupWishlist({ companion, onBigQuestion = () => {}, onRevealAga
         } else if (!revealed) {
           ink.append(svg("text", { class: "r-wish__mark", x: RIGHT, y: last, "text-anchor": "end" }, "?"));
         }
-        if (revealed && guess.has(p.id)) {
+        if (revealed && (guess.has(p.id) || p.items?.some((item) => guess.has(item.key)))) {
           ink.append(svg("text", { class: "r-wish__guess", x: TEXT_X + 1, y: last + 9 }, "jouw gok"));
         }
       } else {

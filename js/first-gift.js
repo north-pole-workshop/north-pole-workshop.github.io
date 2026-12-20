@@ -36,6 +36,7 @@ import { burst } from "./confetti.js";
 import { floatEmoji } from "./cheers.js";
 import { photoFor, loads } from "./photos.js";
 import { WRAPS } from "./room.js";
+import { giftNameOf } from "./wishes.js";
 import { mistletoe } from "../boek/mistletoe.js";
 
 const SELF_OPEN_AFTER = 90 * 1000;       // waiting this long for the family's sign, she may open it herself
@@ -171,12 +172,12 @@ export function setupFirstGift({ dialog, present, unwrap, setStage, tagText, onO
     const box = present.getBoundingClientRect();
     burst(box.left + box.width / 2, box.top + box.height / 3, 200, dialog);
     setTimeout(() => duckMusic(false), 2500);
-    liveEvent("gift1-open", { id: gift.id, title: gift.title, wish: gift.wish || gift.title });
+    liveEvent("gift1-open", { id: gift.id, title: gift.title, wish: giftNameOf(gift) });
     if (matchMedia("(pointer: fine)").matches) $("gift-done").focus({ preventScroll: true });
   }
 
   function render() {
-    $("gift-name").textContent = `${capitalise(gift.wish || gift.title)}!`;
+    $("gift-name").textContent = `${capitalise(giftNameOf(gift))}!`; // what she really gets (js/config.js: giftName)
     $("gift-from").textContent = `Daar ging ${gift.title} dus over!`;
     const note = String(gift.realMessage ?? "").trim();
     $("gift-message").textContent = note;
@@ -187,7 +188,7 @@ export function setupFirstGift({ dialog, present, unwrap, setStage, tagText, onO
       loads(photo.src).then((ok) => {
         if (!ok || stage !== "gift-open") return;
         img.src = photo.src;
-        img.alt = gift.wish || gift.title;
+        img.alt = giftNameOf(gift);
         img.hidden = false;
       });
     }

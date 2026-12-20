@@ -6,6 +6,7 @@
 // ==========================================================================
 
 import { config } from "../js/config.js";
+import { giftNameOf, guessedPresent, nameOf, scoreWords } from "../js/wishes.js";
 
 const get = (key) => {
   try {
@@ -131,7 +132,7 @@ export function buildStory({ progress = {}, journal = {}, prints = [], familyPho
     ? {
         id: early.id,
         title: early.title,
-        wish: early.wish || early.title,
+        wish: giftNameOf(early), // what she really got (js/config.js: giftName)
         color: early.color,
         photo: early.realPhoto ?? null,
         message: String(early.realMessage ?? "").trim(),
@@ -154,17 +155,17 @@ export function buildStory({ progress = {}, journal = {}, prints = [], familyPho
   const giftEntries = all("unwrap-gift");
   const unwrapped = real.map((p) => {
     const entry = giftEntries.find((e) => e.title === p.title);
-    return { id: p.id, title: p.title, wish: p.wish || p.title, color: p.color, guessed: (guessIds ?? []).includes(p.id), t: entry?.t ?? null, photo: p.realPhoto ?? null };
+    return { id: p.id, title: p.title, wish: giftNameOf(p), color: p.color, guessed: guessedPresent(p, guessIds ?? []), t: entry?.t ?? null, photo: p.realPhoto ?? null };
   });
   const ending = {
     question: first("question")?.t ?? null,
     guess: guessIds,
-    guessWishes: (guessIds ?? []).map((id) => byId[id]?.wish ?? id),
+    guessWishes: (guessIds ?? []).map(nameOf),
     guessT: first("guess")?.t ?? null,
     sign: first("opening")?.t ?? null,
     revealed: progress.revealed ?? null,
     unveilT: first("unveil")?.t ?? null,
-    score: first("unveil")?.score ?? scoreText(guessIds ?? [], real),
+    score: first("unveil")?.score ?? scoreWords(real, guessIds ?? []),
     real: unwrapped,
     finale: first("finale")?.t ?? (progress.finale ? -1 : null),
     finaleYear: progress.finale ?? null,
@@ -207,17 +208,6 @@ export function buildStory({ progress = {}, journal = {}, prints = [], familyPho
     maxStars: games.length * 3,
     done,
   };
-}
-
-// The same words as at the reveal (js/question.js)
-function scoreText(guess, real) {
-  const ids = new Set(real.map((p) => p.id));
-  if (!ids.size) return "";
-  const right = guess.filter((id) => ids.has(id)).length;
-  if (!guess.length) return "Je had geen idee... en nu weet je het!";
-  if (right === 0) return "Niet geraden... verrassing!";
-  if (right === ids.size) return guess.length === right ? "Helemaal goed gegokt!" : "Goed gegokt, het zat erbij!";
-  return `Je had er ${right} van de ${ids.size} goed!`;
 }
 
 // ---------- telling the time ----------

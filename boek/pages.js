@@ -125,7 +125,6 @@ export function bookPages(story, { certificate = null } = {}) {
         <p>Alles wat er gebeurde, heb ik voor je opgeschreven. Zodat je het nooit vergeet.</p>
         ${story.games.length > 4 ? "<p>O ja: er zijn peperkoekmannetjes in dit boek verstopt. Vind jij ze?</p>" : ""}
         <p class="bk-sign">Een kopje van ${cat} ${pawPrint("#2c5282")}</p>
-        ${/^mistletoe$/i.test(story.cat) ? `<p class="bk-ps">P.S. Mistletoe is Engels voor maretak. Mare-tak! Geen wonder dat wij zo goed bij elkaar passen.</p>` : ""}
       </div>`,
   });
 

@@ -404,8 +404,7 @@ export function setupMemories({ bubbleAt, scrollToSceneX, companion, onLetterClo
   const CAT_LINES = [
     `Mrrp? Ik ben ${catName}. Vrolijk kerstfeest!`,
     "Prrr... nog vijf minuutjes.",
-    // mistletoe is maretak in Dutch: Mare-tak (the third time she wakes him)
-    /^mistletoe$/i.test(catName) ? "Mare... maretak... Toeval? Ik denk het niet." : "Miauw! Heb je de ontsnapte koekjes al gevangen?",
+    "Prrr... lekker warm hier, bij de open haard.",
     "Heb je de speeldoos al geprobeerd?",
     "Zzz... ik droom van peperkoek.",
   ];

@@ -246,6 +246,7 @@ function giftFromEvent(event) {
 }
 
 scene.addEventListener("pointerdown", (event) => {
+  if (opening) return; // her present is waiting to be opened: a tap opens it (click, below)
   const gift = giftFromEvent(event);
   if (!gift || (gift.state !== "hidden" && gift.state !== "stuck")) return;
   if (event.button > 0) return;
@@ -323,6 +324,10 @@ room.addEventListener(
 
 // Tapping a present she already found: play its game, or read its note
 scene.addEventListener("click", (event) => {
+  if (opening) {
+    opening.open(); // back from a game: any tap in the room opens her present
+    return;
+  }
   if (performance.now() < ignoreClicksUntil) return;
   const gift = giftFromEvent(event);
   if (gift) activate(gift);
@@ -330,6 +335,11 @@ scene.addEventListener("click", (event) => {
 
 scene.addEventListener("keydown", (event) => {
   if (event.key !== "Enter" && event.key !== " ") return;
+  if (opening) {
+    event.preventDefault();
+    opening.open();
+    return;
+  }
   const gift = giftFromEvent(event);
   if (!gift) return;
   event.preventDefault();
@@ -649,8 +659,6 @@ async function welcome() {
   const cat = config.catName ?? "Mistletoe";
   await companion.say([
     { text: `Mrrrauw! ${welcomeWord()}, ${name}! Ik ben ${cat}.`, mood: "happy" },
-    // mistletoe is maretak in Dutch: there's a bit of Mare in his name
-    /^mistletoe$/i.test(cat) ? { text: "Mistletoe is Engels voor maretak. Mare-tak! Daar zit jouw naam gewoon in.", mood: "happy" } : null,
     "Je Secret Santa heeft cadeaus verstopt, hier in de kamer.",
     "In elk cadeau zit een spelletje over iets van je verlanglijstje.",
     { text: firstGiftAfter() ? "Maar wat je écht krijgt... dat blijft nog even een geheim!" : "Maar wat je écht krijgt... dat blijft een geheim tot het eind!", hold: 400 },
@@ -694,7 +702,7 @@ function resetIdle() {
 
 function nudge() {
   const busy = camera.isFocused() || hints.isShowing() || companion.isTalking() || document.querySelector("dialog[open]")
-    || document.getElementById("door-screen")?.hidden === false || drag;
+    || document.getElementById("door-screen")?.hidden === false || drag || opening;
   if (busy) {
     resetIdle();
     return;
@@ -728,6 +736,32 @@ room.addEventListener("scroll", resetIdle, { passive: true });
 //  The unwrap moment, back from a won game
 // ==========================================================================
 
+// Her present waits for her: it rattles, its tag says "Tik om open te maken",
+// and Mistletoe tells her. Any tap in the room opens it.
+let opening = null; // { gift, open } while it waits
+
+function tapToOpen(gift) {
+  return new Promise((resolve) => {
+    let nudge = null;
+    const open = () => {
+      if (opening?.gift !== gift) return;
+      opening = null;
+      clearTimeout(nudge);
+      companion.hush(); // (her "tap it" bubble goes)
+      gift.el.classList.remove("is-ready-to-open");
+      resolve();
+    };
+    opening = { gift, open };
+    gift.el.classList.add("is-ready-to-open");
+    gift.el.querySelector(".g-tag__status").textContent = "Tik om open te maken";
+    fitTag(gift);
+    companion.say({ text: "Daar is je cadeau! Tik erop om het open te maken.", mood: "happy" });
+    nudge = setTimeout(() => {
+      if (opening?.gift === gift) companion.say({ text: "Tik maar op je cadeau!", mood: "happy" });
+    }, 15000);
+  });
+}
+
 async function playUnwrap(id) {
   const gift = gifts.get(id);
   if (!gift) return;
@@ -737,21 +771,22 @@ async function playUnwrap(id) {
   await liveReady();
   await wait(reducedMotion ? 0 : 900); // the wrapping paper tears open first
 
+  // she opens it herself, with a tap (and only after a tap on this page may a
+  // phone play its sound: the pop, the confetti and the ta-da)
+  await tapToOpen(gift);
+
   liveEvent("unwrap", { id, title: gift.present.title, wish: gift.present.wish ?? "" });
   setState(gift, "unwrapped");
   updateProgress();
   grows.refresh({ animate: true });
 
+  sfxAt(gift.el, "surprise"); // the paper, a party popper, confetti glittering down, ta-da (js/audio.js)
   if (!reducedMotion) {
     gift.el.classList.add("is-unwrapping");
-    sfxAt(gift.el, "rip");
     buzz([20, 30, 20]);
-    setTimeout(() => {
-      burstFrom(gift.box);
-      sfx("chime");
-    }, 520);
+    setTimeout(() => burstFrom(gift.box), 520);
     // inside: not the present, just a question mark...
-    setTimeout(() => sfx("wonder"), 900);
+    setTimeout(() => sfx("wonder"), 1150);
     await wait(1900);
     gift.el.classList.remove("is-unwrapping");
   }
@@ -839,6 +874,7 @@ function startQuestion() {
 // The end: the celebration once the big present is open, then the secret behind the frame,
 // and last of all Mistletoe's book about the evening (right away if there's no secret)
 async function celebrate() {
+  wishlist.render(); // her wish list: the real ones circled "Echt!" (by what they really are), her guesses marked
   grows.refresh({ animate: true }); // (the reveal: the star shines, mistletoe above the mantel)
   await finale.maybeCelebrate();
   grows.refresh({ animate: true }); // (the celebration: the fire at its warmest, the cat's hat)

@@ -437,6 +437,20 @@
   100% { transform: scale(1, 1); }
 }
 
+/* back from a won game, it waits for her tap: a rattle every so often, as if
+   something inside wants to get out */
+.room-gift.is-ready-to-open[data-state] .room-gift__body {
+  animation: g-rattle 1.7s ease-in-out infinite;
+}
+
+@keyframes g-rattle {
+  0%, 52%, 100% { transform: translateY(0) rotate(0); }
+  60% { transform: translateY(-12px) rotate(-4deg); }
+  68% { transform: translateY(-4px) rotate(3.5deg); }
+  76% { transform: translateY(-9px) rotate(-2.5deg); }
+  84% { transform: translateY(0) rotate(1deg); }
+}
+
 /* the unwrap moment, back from a won game */
 .room-gift.is-unwrapping .room-gift__body {
   animation: g-shake 420ms ease-in-out both;
@@ -2054,6 +2068,12 @@
   width: min(52vw, 230px, 28dvh);
 }
 
+/* a long list to guess from (every thing on her list, one by one): a smaller present, so it all fits */
+.question.is-many-guesses[data-stage="guess"] .question__present {
+  width: min(56vw, 250px, 26vh);
+  width: min(56vw, 250px, 26dvh);
+}
+
 /* her first present is a bit smaller than the big one at the end */
 .question[data-mode="first"]:not([data-stage="gift-open"]) .question__present {
   width: min(70vw, 300px, 38vh);
@@ -2227,6 +2247,47 @@
   font-size: 1.75rem;
   font-weight: 700;
   line-height: 1.05;
+}
+
+/* more than four things to pick from: a little closer together */
+.guess-list.is-many {
+  gap: 7px;
+}
+
+.guess-list.is-many .guess-option {
+  min-height: 48px;
+  padding: 5px 14px;
+}
+
+.guess-list.is-many .guess-option__wish {
+  font-size: 1.5rem;
+}
+
+/* (and on a small phone, closer still) */
+@media (orientation: portrait) and (max-height: 740px) {
+  .question.is-many-guesses[data-stage="guess"] .question__present {
+    width: min(48vw, 200px, 21vh);
+    width: min(48vw, 200px, 21dvh);
+  }
+
+  .question.is-many-guesses[data-stage="guess"] .question__sub {
+    margin-bottom: 0.6rem;
+    font-size: 0.95rem;
+  }
+
+  .guess-list.is-many {
+    gap: 6px;
+    margin-bottom: 0.8rem;
+  }
+
+  .guess-list.is-many .guess-option {
+    min-height: 42px;
+    padding: 3px 14px;
+  }
+
+  .guess-list.is-many .guess-option__wish {
+    font-size: 1.35rem;
+  }
 }
 
 .guess-option[aria-pressed="true"] {
@@ -2925,6 +2986,21 @@
 
   .guess-option__wish {
     font-size: 1.45rem;
+  }
+
+  /* (more than four: side by side) */
+  .guess-list.is-many {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 8px;
+  }
+
+  .guess-list.is-many .guess-option {
+    min-height: 40px;
+    padding: 3px 12px;
+  }
+
+  .guess-list.is-many .guess-option__wish {
+    font-size: 1.3rem;
   }
 }
 

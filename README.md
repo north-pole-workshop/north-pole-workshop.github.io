@@ -12,9 +12,7 @@ and at your sign she unwraps the big present herself, with her finger: the bow, 
 lid, and then each real present inside.
 No build step, no frameworks, just HTML, CSS and JavaScript modules served by GitHub Pages.
 
-**Mistletoe.** The cat on the armchair, who talks to her all evening, is called Mistletoe:
-English for *maretak*. Mare-tak! He mentions it when he introduces himself, says it again
-the third time she wakes him, and adds a P.S. about it in her book.
+**Mistletoe.** The cat on the armchair, who talks to her all evening, is called Mistletoe.
 
 **She flies in.** Mare is on Bonaire this Christmas, so every visit starts with a short flight
 from Bonaire's pink airport to Rozenburg, and then she knocks on your front door. See "The
@@ -158,8 +156,14 @@ Everything is in `js/config.js`:
   - `id`: a short name, also used to save progress
   - `title`: the game's name, shown on the gift tag
   - `wish`: the thing on her wish list it's about ("Houten keukengerei")
-  - `real`: `true` if she actually gets it. She unwraps it herself: one as her first present
-    after two games, the others in the big present at the end
+  - `items` (optional): the wish thing by thing, when it's more than one. She guesses them
+    one by one at the end, and only the ones marked `real: true` come out of the present.
+    `gift` is what it really is, if that's a bit different from her list:
+    `{ name: "Keer op Keer deluxe", real: true, gift: "Keer op Keer 3" }`. Without `items`
+    the whole wish is one thing.
+  - `real`: `true` if she actually gets it (with `items`: some of it). She unwraps it
+    herself: one as her first present after two games, the others in the big present at
+    the end
   - `realPhoto` and `realMessage` (optional, for a real one): a photo of the actual present
     and a line to go with it ("Ze liggen klaar als je thuiskomt!"), shown when she unwraps it
   - `color` and `spot`: the wrapping paper and where it hides
@@ -172,11 +176,15 @@ Everything is in `js/config.js`:
 - `reveal`: what the big present shows at the end (see below).
 - `secret`: the letter behind the frame, a last surprise after the reveal.
 
-**Two real presents?** Mark both with `real: true`. Right now only Kerstbakkerij is marked
-real, so until you mark your second one every real present waits for the end (the watch
-page's "Klaar voor kerstavond?" reminds you). Which one becomes her first present isn't up
-to you: it depends on which games she picks (see below). So keep each `realMessage` about
-its own present, not about "the first" or "the second".
+**Her two real presents** are set up: the storage jars (Kerst in een pot, `potten`) and
+Keer op Keer 3 (Dobbelavond, `dobbelen`; her list says the deluxe one, so she can guess
+"Keer op Keer deluxe" and it counts, but what comes out is "Keer op Keer 3"). The kitchen
+utensils, the photo printer, Clever, the scale and the cookbooks stay a game only. Which
+of the two becomes her first present isn't up to you: it depends on which games she picks
+(see below). So keep each `realMessage` about its own present, not about "the first" or
+"the second". (With fewer than two presents marked `real: true` there's no early present
+and no pause: everything waits for the end, and the watch page's "Klaar voor kerstavond?"
+says so.)
 
 Right now there are four games: the baking game (`bakken`), the photo printer game
 (`fotoprinter`), the dice game (`dobbelen`) and the jar game (`potten`, "Kerst in een pot").
@@ -198,12 +206,14 @@ what's left to fill in (see "Klaar voor kerstavond?" below).
 
 ## How "Wat zou het worden?" plays
 
-1. **Mistletoe says hello.** The first time, the cat introduces himself ("Mistletoe is Engels
-   voor maretak. Mare-tak! Daar zit jouw naam gewoon in.") and tells her (in a few speech
-   bubbles) that every present holds a game about something on her wish list, and that what
-   she really gets stays a secret for now. Then the room glides over to a sparkling present.
+1. **Mistletoe says hello.** The first time, the cat introduces himself and tells her (in a
+   few speech bubbles) that every present holds a game about something on her wish list, and
+   that what she really gets stays a secret for now. Then the room glides over to a sparkling present.
 2. **After each game** the ribbon's button says "Zet het op je lijstje" (a game doesn't win
-   her the present, only the idea of it). Back in the room the present pops open... and
+   her the present, only the idea of it). Back in the room the present rattles and waits
+   for her: "Daar is je cadeau! Tik erop om het open te maken." (A phone only lets a page
+   make sound once she has tapped it, so this is also what lets the moment be heard.) She
+   taps, the paper tears, a party popper goes off with the confetti and a "ta-da"... and
    inside is a question mark. A hint card
    grows out of it with the thing from her list ("Van je verlanglijstje: Houten
    keukengerei?") and your teaser. After a moment (or a tap) the card flies to the wish list
@@ -219,7 +229,8 @@ what's left to fill in (see "Klaar voor kerstavond?" below).
 4. **The big question.** After the last game a big present with a question mark drops into
    the room (which stays dimly visible behind it): "Alle spelletjes gespeeld! Wat krijg je
    nog meer?" (or, without a first present, "Maar wat krijg je nou écht?").
-5. **Her guess.** She ticks the things she thinks she also gets ("Meer mag ook"), or taps
+5. **Her guess.** She ticks the things she thinks she also gets, one by one ("Meer mag ook"),
+   or taps
    "Ik heb geen idee!". Her first present isn't on that list any more. The family sees her
    guess on the laptop.
 6. **Your moment.** The big present waits for your sign: on the watch page a big button
@@ -292,7 +303,7 @@ played again after the pause.
    uitpakken!". Gather everyone and press it. (Without a watch page she opens it herself;
    after 90 seconds without your sign she may anyway, as at the end.)
 3. She unwraps it by hand, like the big present at the end: the bow, the paper, the lid, and
-   out comes what it is ("Voorraadpotten, precisieweegschaal & kookboeken!") with its
+   out comes what it is ("Voorraadpotten!", only what she really gets) with its
    `realPhoto` and `realMessage`.
 4. **The pause.** "Even pauze. Nu is Rozenburg aan de beurt!" Mistletoe holds up a "Pauze!"
    sign while everyone at home opens their presents. She can send hearts, laughs and
@@ -438,8 +449,9 @@ dark. The presents and the envelope lie on top of the dark layer, so they're alw
   warm glow over the room) and puts a Christmas card on the mantel. Outside the snow gets
   heavier: more and bigger snowflakes, deeper snow, snow on the trees, frost on the glass,
   and a snowman that gets built bit by bit. After the big reveal a sprig of mistletoe hangs
-  above the mantel, with a little tag that says "Mare-tak", and at the celebration the cat
-  on the armchair gets a Christmas hat. It all follows from her progress, so it's the same
+  above the mantel, with a little tag that says "Mare-tak" (mistletoe is *maretak* in Dutch:
+  the only nod to it, on purpose), and at the celebration the cat on the armchair gets a
+  Christmas hat. It all follows from her progress, so it's the same
   after a reload, and the family sees it too. The steps go from 0 (just arrived) to 6 (the
   celebration): one for each game (counted as if there are four), one for the reveal and one
   for the celebration; the sizes for each step are at "The room grows with her evening" in
@@ -483,7 +495,9 @@ It's all synthesised in the browser by `js/audio.js`, so there are no audio file
 - The speaker button (top bar in the room, next to Back in the games) turns all sound and
   vibration off. The music box in the room turns just the music on or off.
 - Nothing plays until her first tap (boarding the plane, or knocking on the door when the
-  flight is off). That's a browser rule. The music box carols start as the front door opens.
+  flight is off). That's a browser rule, and it counts again on every new page: that's why
+  her present, back from a game, waits for her tap before it pops open. The music box
+  carols start as the front door opens.
 - On iPhones with iOS 17 or later, sound plays even with the silent switch on. On older
   iPhones it follows the switch, so tell her to flip it if she hears nothing.
 - Android phones also give a little buzz for big moments.
@@ -520,6 +534,8 @@ New sounds:
 | `seal` | The certificate getting its stamp in the finale |
 | `windup` | Turning the music box on: the key clicking round, then the first note |
 | `fly` | On the family's laptop: a reaction flying across to her phone |
+| `surprise` | Back from a game, she taps her present open: the paper tearing, a party popper with the confetti, glitter and a "ta-da" |
+| `grab`, `ingredient`, `stir`, `dough` | Making the dough in the baking game: picking each ingredient up, each one landing in the bowl its own way (flour, butter, sugar, egg, spices, honey), the wooden spoon going round (gritty, then thick), and the dough coming together |
 | the fire | A soft crackle in the living room (below) |
 
 And better ones: Mistletoe purrs for real (a rumble that breathes in and out) and trills
@@ -776,9 +792,9 @@ Nobody can fail: every step ends, even a burnt cookie (Mistletoe eats that one).
 
 | Step | What she does | Stars for |
 | --- | --- | --- |
-| 1. Deeg maken (`mix.js`) | Drags (or taps) six ingredients into the bowl, then stirs in circles with a wooden spoon | Speed |
+| 1. Deeg maken (`mix.js`) | Drags (or taps) six ingredients into the bowl, then stirs in circles with a wooden spoon. Each ingredient has its own sound as it lands (a puff of flour, the butter's slap, sugar trickling, the egg cracking, the spices shaken, the honey's glug), the spoon sounds gritty at first and thick at the end, and the dough comes together with a flomp | Speed |
 | 2. Rollen & steken (`roll.js`) | Slides the wooden rolling pin up and down until the dough reaches the dashed line, then picks cutters and stamps six cookies | Speed |
-| 3. Bakken (`bake.js`) | The oven bakes unevenly: her six cookies sit on two shelves and each one turns golden in its own time (it twinkles, with a music-box note). She taps each one out right then, before it gets dark; it flies out onto the counter. Too early and it wiggles ("Die is nog bleek!"); left too long it burns and comes out by itself. About 6 to 8 seconds, and busy. The full version then has her slide them onto the cooling rack with the wooden spatula | How many came out golden (all 6: 3 stars) |
+| 3. Bakken (`bake.js`) | The oven bakes unevenly: her six cookies sit on two shelves and each one turns golden in its own time (it twinkles, with a music-box note). She taps each one out right then, before it gets dark; it flies out onto the counter. Too early and it wiggles ("Die is nog bleek!"); left too long it burns and comes out by itself. First a moment to read what to do (the cookies sit there pale for about three seconds), then one after another starts to brown: each takes about 2.7 seconds to turn golden and stays golden for about 2.5 (Mistletoe points out the first one). About 15 seconds in all. The full version then has her slide them onto the cooling rack with the wooden spatula | How many came out golden (all 6: 3 stars) |
 | 4. Versieren (`decorate.js`) | Traces the dotted icing line, taps on candy eyes and buttons, shakes on sprinkles; then her six cookies appear on a platter | Speed |
 
 The shapes she cuts in step 2 are remembered, so the same cookies go into the oven and onto
@@ -838,10 +854,9 @@ prints for the steps before), and `step=3` at the selfie. **Nu winnen** skips th
 
 One present (`games/dobbelen/`, in the stocking), inspired by the two dice games on her list,
 Keer op Keer deluxe and Clever deluxe. It's a game night with Mistletoe: two quick rounds that
-play a real part of each game's loop, on one double-sided board. Like every present it's a
-"maybe": set `real: true` in `js/config.js` if you're giving her the games (if it's only one
-of the two, say which in `reveal.message`). The wish line names both; change it to
-whatever you like.
+play a real part of each game's loop, on one double-sided board. It's one of her real
+presents: Keer op Keer 3 (see `items` in `js/config.js`). The wish line names both games
+on her list; change it to whatever you like.
 
 It starts with a **deluxe box** on the table. She taps it, the lid flies off, and out come a
 wipe-clean board and a dice tray.
@@ -881,8 +896,8 @@ same dice every time. **Nu winnen** skips the whole game.
 One present (`games/potten/`, behind the armchair), inspired by three things on her list: storage
 jars (voorraadpotten), a precision scale for weighing food, and cookbooks. Mistletoe's cookbook
 has recipes for Christmas presents in a jar; she makes one, weighing every layer to the gram,
-and wraps it up. Like every present it's a "maybe": set `real: true` in `js/config.js` if
-you're giving her (some of) these, and say which in `reveal.message`.
+and wraps it up. It's one of her real presents: the jars (see `items` in `js/config.js`: the
+scale and the cookbooks stay a game only).
 
 | Step | What she does | Stars for |
 | --- | --- | --- |
@@ -1089,7 +1104,10 @@ To keep it smooth on both ends:
   message carries her phone's time, and a tick every second lets the laptop line up the two
   clocks; it then stays a fraction of a second behind her (more on a patchy connection, less on
   a good one) so movements come out even instead of in bursts. Her scroll positions arrive about
-  20 times a second, and the laptop glides between them. If a change ever can't be copied, it
+  20 times a second, and the laptop glides between them, on the watch page's own clock: the copy
+  of her page sits in a frame that isn't allowed to run scripts, and Safari then runs nothing
+  timed for that frame, so a glide timed there left the copy standing still while she swiped.
+  If a change ever can't be copied, it
   asks her phone for a fresh copy of the page instead of freezing. (`watchStats` in the browser
   console shows what's coming in.)
 
@@ -1236,7 +1254,7 @@ a change doesn't show up.
   reveal text are in it, so someone who reads the code could peek. If that worries you,
   push the real answer (the marks, the message, the photo) on the day itself.
 - Testing the first present? In dev mode, **Eerste cadeau** in the room sets up two played
-  games and brings it on (mark two presents `real: true` first).
+  games and brings it on (it needs two presents marked `real: true`, as they are now).
 - Missing photos show up as 404 errors in the browser's developer console. That's expected
   and harmless: the painted placeholder shows instead.
 - Testing on your own phone? Add `?start` so you don't have to open the watch page, open

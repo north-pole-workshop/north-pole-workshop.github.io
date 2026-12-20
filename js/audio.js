@@ -328,6 +328,20 @@ function thud(freq, { t = 0, gain = 0.3, knock = 520, decay = 0.12 } = {}) {
   noise({ t, freq: knock, q: 1.4, decay: decay * 0.6, gain: gain * 0.6 });
 }
 
+/** Play the sounds `fn` makes a bit louder or softer (factor) than written. */
+function louder(factor, fn) {
+  const node = ac.createGain();
+  node.gain.value = factor;
+  node.connect(here());
+  const before = callDest;
+  callDest = node;
+  try {
+    fn();
+  } finally {
+    callDest = before;
+  }
+}
+
 const SEMITONES = { C: -9, D: -7, E: -5, F: -4, G: -2, A: 0, B: 2 };
 
 /** "E5" -> 659.25 Hz, "F#4", "Bb3" */
@@ -828,6 +842,127 @@ const SFX = {
     noise({ freq: 600, to: 2400, q: 1, attack: 0.25, decay: 0.5, gain: 0.04 });
     SFX.pop(0.92);
   },
+  // ---------- the mixing bowl (Kerstbakkerij, step 1) ----------
+  // Everything sits in the middle and the top of the range, where a phone's
+  // speaker plays it: a thump is a knock, a plop is a "plip".
+  // picking something up off the counter: a little lift, and its own sound
+  grab(kind = "") {
+    noise({ freq: 2400, q: 2.5, decay: 0.02, gain: 0.12 });
+    if (kind === "honey") {
+      bell(2093, { t: 0.01, decay: 0.28, gain: 0.05 }); // the glass jar
+    } else if (kind === "egg") {
+      tone(1480, { t: 0.005, decay: 0.035, gain: 0.14, type: "triangle" });
+    } else if (kind === "butter") {
+      noise({ t: 0.01, freq: 1300, q: 1.5, decay: 0.06, gain: 0.4 }); // its paper
+    } else if (kind === "spoon") {
+      tone(920, { to: 760, glide: 0.04, decay: 0.05, gain: 0.12, type: "triangle" }); // wood on the bowl
+      noise({ freq: 1500, q: 2, decay: 0.04, gain: 0.14 });
+    } else {
+      noise({ t: 0.01, freq: 3200, to: 1800, q: 0.8, attack: 0.02, decay: 0.12, gain: 0.16 }); // the bag rustles
+    }
+  },
+  // into the bowl, each in its own way (flour, butter, sugar, egg, spices, honey),
+  // and the bowl rings softly under it
+  ingredient(kind = "") {
+    const bowl = (t, gain = 1) => {
+      tone(1046, { t, decay: 0.32, gain: 0.035 * gain });
+      tone(1662, { t, decay: 0.2, gain: 0.02 * gain });
+      tone(2489, { t, decay: 0.12, gain: 0.012 * gain });
+      noise({ t, freq: 900, q: 1.6, decay: 0.05, gain: 0.07 * gain });
+    };
+    // (each a little louder or softer, so they all come out about as loud on a phone)
+    const level = { flour: 1.6, butter: 1.6, sugar: 1.9, egg: 1.3, spices: 2.8, honey: 0.8 }[kind] ?? 1;
+    louder(level, () => {
+      if (kind === "flour") {
+        // pfff: a puff of flour
+        noise({ freq: 1900, to: 650, q: 0.6, attack: 0.02, decay: 0.45, gain: 0.17 });
+        noise({ t: 0.03, type: "highpass", freq: 4800, attack: 0.03, decay: 0.32, gain: 0.03 });
+        noise({ type: "lowpass", freq: 700, decay: 0.07, gain: 0.1 });
+        bowl(0, 0.6);
+      } else if (kind === "butter") {
+        // a soft slap
+        noise({ freq: 1150, q: 1.2, decay: 0.06, gain: 0.22 });
+        tone(440, { to: 230, glide: 0.07, decay: 0.09, gain: 0.12, type: "triangle" });
+        noise({ t: 0.035, freq: 1700, to: 900, q: 3, decay: 0.1, gain: 0.05 }); // squish
+        bowl(0.01, 0.9);
+      } else if (kind === "sugar") {
+        // crystals trickling in
+        for (let i = 0; i < 18; i++) {
+          noise({ t: (i / 18) ** 1.3 * 0.38 + Math.random() * 0.02, freq: 3800 + Math.random() * 3400, q: 4, decay: 0.012, gain: 0.04 + Math.random() * 0.035 });
+        }
+        noise({ type: "highpass", freq: 3800, attack: 0.04, hold: 0.16, decay: 0.16, gain: 0.03 });
+        bowl(0.02, 0.7);
+      } else if (kind === "egg") {
+        // krak! the shell, and the egg dropping in
+        for (const t of [0, 0.045]) noise({ t, freq: 2900, q: 1.5, decay: 0.016, gain: 0.3 });
+        for (let i = 0; i < 5; i++) noise({ t: 0.05 + i * 0.012 + Math.random() * 0.008, freq: 3600 + Math.random() * 2000, q: 3, decay: 0.01, gain: 0.07 });
+        tone(980, { t: 0.17, to: 520, glide: 0.08, decay: 0.1, gain: 0.13 });
+        noise({ t: 0.17, freq: 1200, q: 2, decay: 0.05, gain: 0.06 });
+        bowl(0.17, 0.5);
+      } else if (kind === "spices") {
+        // a few shakes of the shaker, and the spice dust settling
+        for (const t of [0, 0.11, 0.22]) {
+          noise({ t, type: "highpass", freq: 5000, decay: 0.04, gain: 0.08 });
+          noise({ t: t + 0.005, freq: 2600, q: 1, decay: 0.05, gain: 0.045 });
+        }
+        noise({ t: 0.25, type: "highpass", freq: 6000, attack: 0.05, decay: 0.3, gain: 0.015 });
+        bowl(0.05, 0.4);
+      } else if (kind === "honey") {
+        // a slow, sticky glug, and the last drop
+        tone(640, { to: 340, glide: 0.26, attack: 0.03, decay: 0.36, gain: 0.13, vibrato: 4 });
+        tone(1280, { to: 680, glide: 0.26, attack: 0.03, decay: 0.24, gain: 0.03, type: "triangle" });
+        tone(1150, { t: 0.32, to: 720, glide: 0.05, decay: 0.07, gain: 0.06 });
+        bowl(0.05, 0.4);
+      } else {
+        SFX.plop();
+      }
+    });
+  },
+  // stirring with the wooden spoon, a little bit at a time (it's played over and
+  // over while she stirs): dry and gritty at first, thick and soft once the dough
+  // comes together (thick: 0 to 1)
+  stir(thick = 0) {
+    const k = Math.max(0, Math.min(1, thick));
+    noise({ freq: 1700 + Math.random() * 600, q: 1.1, attack: 0.04, decay: 0.16, gain: 0.03 + 0.012 * (1 - k) }); // the spoon on the bowl
+    if (k < 0.5) {
+      for (let i = 0; i < 3; i++) noise({ t: Math.random() * 0.15, freq: 3500 + Math.random() * 2500, q: 3, decay: 0.012, gain: 0.032 * (1 - k * 1.6) });
+    }
+    noise({ freq: 1100 - k * 250 + Math.random() * 120, q: 2 + k * 2, attack: 0.05, decay: 0.2, gain: 0.025 + 0.05 * k }); // the dough
+    if (Math.random() < 0.25 + k * 0.4) {
+      tone(640 - k * 120, { t: 0.05, to: 470 - k * 50, glide: 0.12, attack: 0.03, decay: 0.12, gain: 0.02 + 0.03 * k, type: "triangle" });
+    }
+  },
+  // the dough comes together into a ball: a soft flomp and two happy notes
+  dough() {
+    noise({ type: "lowpass", freq: 1100, to: 450, attack: 0.01, decay: 0.24, gain: 0.16 });
+    tone(360, { to: 210, glide: 0.1, decay: 0.16, gain: 0.14, type: "triangle" });
+    noise({ freq: 800, q: 1.4, decay: 0.07, gain: 0.12 });
+    tine(hz("E6"), { t: 0.16, decay: 0.8, gain: 0.07 });
+    tine(hz("A6"), { t: 0.28, decay: 1, gain: 0.07 });
+  },
+  // ---------- her present, back from a won game ----------
+  // she taps it open: the paper tearing, a party popper going off as the lid
+  // flies, confetti glittering down, and a bright "ta-da" (the confetti bursts
+  // at 0.52 s, js/hub.js)
+  surprise() {
+    for (let i = 0; i < 7; i++) {
+      noise({ t: i * 0.05 + Math.random() * 0.02, freq: 2200 + Math.random() * 2800, q: 2.2, decay: 0.05, gain: 0.16 });
+    }
+    noise({ freq: 900, to: 3200, q: 0.8, attack: 0.28, decay: 0.2, gain: 0.06 }); // building up...
+    // pop!
+    noise({ t: 0.5, freq: 1500, q: 0.7, decay: 0.06, gain: 0.34 });
+    noise({ t: 0.5, type: "highpass", freq: 3200, decay: 0.03, gain: 0.2 });
+    tone(760, { t: 0.5, to: 190, glide: 0.07, decay: 0.11, gain: 0.2, type: "triangle" });
+    // confetti: glitter, thicker at first, and the paper bits rustling down
+    for (let i = 0; i < 26; i++) {
+      const t = 0.54 + (i / 26) ** 1.6 * 1.15 + Math.random() * 0.03;
+      bell(4200 + Math.random() * 3600, { t, decay: 0.08 + Math.random() * 0.12, gain: 0.012 + Math.random() * 0.014 });
+    }
+    noise({ t: 0.55, type: "highpass", freq: 4200, attack: 0.06, hold: 0.3, decay: 0.7, gain: 0.025 });
+    // ta-da
+    ["C5", "E5", "G5", "C6"].forEach((n, i) => tine(hz(n), { t: 0.55 + i * 0.025, decay: 1.4, gain: 0.075 }));
+    bell(hz("C7"), { t: 0.66, decay: 0.9, gain: 0.05 });
+  },
 };
 
 // The everyday sounds come out a little different every time (pitch and level),
@@ -836,6 +971,7 @@ const VARY = new Set([
   "tick", "pop", "tug", "stuck", "land", "rip", "tear", "knock", "whoosh", "mrrp", "purr", "squeak", "shake",
   "plop", "poof", "swish", "roll", "stamp", "scrape", "squeeze", "paper", "click", "scribble", "shutter",
   "dice", "marker", "wipe", "pour", "clack", "flip", "settle", "wrap", "bubble", "hammer", "slide",
+  "grab", "ingredient", "stir",
 ]);
 
 // How loud each sound effect is, so they sit together: measured as a phone
@@ -851,10 +987,16 @@ const LEVELS = {
   squeak: 1.67, squeeze: 9.72, stamp: 1.26, step: 0.98, stuck: 0.99, swish: 6.32, tear: 2.73, tick: 2.53,
   touchdown: 0.86, tug: 1.23, tweet: 2.99, whoosh: 2.16, wipe: 6.35, wonder: 0.88, wrap: 3.59,
   windup: 1, settle: 3.1,
+  grab: 1.2, ingredient: 1.4, stir: 3.2, dough: 1.4, surprise: 1.12,
 };
 
 // The music dips for a moment under every sound, except these little ones.
-const NO_DIP = new Set(["tick", "bubble", "pour", "focus", "beep", "swish"]);
+const NO_DIP = new Set(["tick", "bubble", "pour", "focus", "beep", "swish", "grab", "stir"]);
+
+// Little sounds that belong to the very moment of a touch. Before the phone has
+// let the page play sound (the first tap), they would only come out late, at the
+// end of the touch: those are left out then.
+const ONLY_ON_TIME = new Set(["grab", "stir"]);
 
 function dipMusic() {
   if (!music.timer) return;
@@ -990,6 +1132,7 @@ export function onSfx(fn) {
 
 function trigger(name, args, pan) {
   if (!ac || !unlocked) return;
+  if (ac.state !== "running" && ONLY_ON_TIME.has(name)) return;
   sfxListeners.forEach((fn) => {
     try {
       fn(name, args);

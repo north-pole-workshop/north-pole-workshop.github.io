@@ -977,14 +977,21 @@ function resync(session) {
 
 // ---------- Making the copy look exactly like her phone ----------
 
+// Her CSS files in the copy have loaded (or the wait is over). Checked from
+// here every 50 ms: Safari doesn't run event listeners inside the copy's
+// sandboxed frame, so a "load" listener there would only ever time out.
 function stylesReady(doc, timeout = 2500) {
   if (!doc) return Promise.resolve();
   const links = [...doc.querySelectorAll('link[rel~="stylesheet"]')].filter((link) => !link.sheet);
-  const loaded = links.map((link) => new Promise((resolve) => {
-    link.addEventListener("load", resolve, { once: true });
-    link.addEventListener("error", resolve, { once: true });
-  }));
-  return Promise.race([Promise.all(loaded), new Promise((resolve) => setTimeout(resolve, timeout))]);
+  if (!links.length) return Promise.resolve();
+  const until = Date.now() + timeout;
+  return new Promise((resolve) => {
+    const check = () => {
+      if (Date.now() >= until || links.every((link) => link.sheet || !link.isConnected)) resolve();
+      else setTimeout(check, 50);
+    };
+    check();
+  });
 }
 
 function prepareFrame(session) {
@@ -1017,12 +1024,26 @@ function setInsets(session, insets) {
 // Her scroll positions come in about 20 times a second; glide from one to the
 // next (like an online game shows other players) instead of jumping. Each
 // glide takes as long as the wait for that position, so the motion is even.
+//
+// The glide runs on this page's own clock and animation frames, never the
+// copy's: the copy's frame is sandboxed without scripts, and Safari then runs
+// nothing timed for it (no animation frames, no event listeners). A glide
+// timed there never moved, and the copy stayed put while she swiped.
 function smoothScrolling(win) {
   const proto = win.Element?.prototype;
   if (!proto || proto.__glide) return;
   const native = proto.scrollTo;
   const glides = new WeakMap();   // element -> { frame, last }
   proto.__glide = true;
+  // straight to a position (a browser without "instant": by setting it)
+  const jump = (el, left, top) => {
+    try {
+      native.call(el, { left, top, behavior: "instant" });
+    } catch {
+      el.scrollLeft = left;
+      el.scrollTop = top;
+    }
+  };
   proto.scrollTo = function (a, b) {
     const options = typeof a === "object" && a ? a : { left: a, top: b };
     const el = this;
@@ -1031,24 +1052,23 @@ function smoothScrolling(win) {
     const from = { left: el.scrollLeft, top: el.scrollTop };
     const state = glides.get(el) ?? { frame: 0, last: 0 };
     glides.set(el, state);
-    if (state.frame) win.cancelAnimationFrame(state.frame);
-    const start = win.performance.now();
+    if (state.frame) cancelAnimationFrame(state.frame);
+    const start = performance.now();
     const gap = state.last ? start - state.last : 90;
     state.last = start;
     const far = Math.abs(left - from.left) > el.clientWidth * 1.5 || Math.abs(top - from.top) > el.clientHeight * 1.5;
     if (far) {
       state.frame = 0;
-      native.call(el, { left, top, behavior: "instant" });
+      jump(el, left, top);
       return;
     }
     const duration = Math.min(180, Math.max(40, gap));
-    const step = (now) => {
-      // (a frame's timestamp can be a little before `start`: never step backwards)
-      const k = Math.min(1, Math.max(0, (now - start) / duration));
-      native.call(el, { left: from.left + (left - from.left) * k, top: from.top + (top - from.top) * k, behavior: "instant" });
-      state.frame = k < 1 ? win.requestAnimationFrame(step) : 0;
+    const step = () => {
+      const k = Math.min(1, Math.max(0, (performance.now() - start) / duration));
+      jump(el, from.left + (left - from.left) * k, from.top + (top - from.top) * k);
+      state.frame = k < 1 ? requestAnimationFrame(step) : 0;
     };
-    state.frame = win.requestAnimationFrame(step);
+    state.frame = requestAnimationFrame(step);
   };
 }
 

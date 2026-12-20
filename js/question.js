@@ -29,6 +29,7 @@ import { burst } from "./confetti.js";
 import { photoFor, loads } from "./photos.js";
 import { setupUnwrap } from "./unwrap.js";
 import { setupFirstGift, paintPresent } from "./first-gift.js";
+import { nameOf, giftNameOf, guessedPresent, guessOptions, scoreWords } from "./wishes.js";
 
 const $ = (id) => document.getElementById(id);
 const SELF_OPEN_AFTER = 90 * 1000; // waiting this long for the family's sign, she may open it herself
@@ -49,9 +50,10 @@ export function setupQuestion({ onDone = () => {}, onFirstGiftOpened = () => {},
     const gift = firstGift();
     return gift?.opened ? gift.present : null;
   };
-  const withWish = () => config.presents.filter((p) => p.wish && p.id !== firstOne()?.id);
+  // what she can guess: every thing on her list, one by one (js/wishes.js), but not her first present
+  const withWish = () => guessOptions(firstOne());
   const realOnes = () => config.presents.filter((p) => p.real && p.id !== firstOne()?.id);
-  const wishOf = (id) => config.presents.find((p) => p.id === id)?.wish ?? id;
+  const wishOf = nameOf;
   const familyButton = () => config.reveal?.familyButton !== false;
 
   function setStage(next) {
@@ -65,7 +67,7 @@ export function setupQuestion({ onDone = () => {}, onFirstGiftOpened = () => {},
     dialog,
     present,
     setStage,
-    isGuessed: (id) => (savedGuess() ?? []).includes(id),
+    isGuessed: (id) => guessedPresent(config.presents.find((p) => p.id === id), savedGuess() ?? []),
     onDone: revealAll,
   });
 
@@ -113,19 +115,21 @@ export function setupQuestion({ onDone = () => {}, onFirstGiftOpened = () => {},
       return;
     }
     const list = $("guess-list");
-    list.replaceChildren(...options.map((p) => {
+    list.classList.toggle("is-many", options.length > 4);
+    dialog.classList.toggle("is-many-guesses", options.length > 4);
+    list.replaceChildren(...options.map((thing) => {
       const item = document.createElement("li");
       const button = document.createElement("button");
       button.type = "button";
       button.className = "guess-option";
-      button.dataset.id = p.id;
+      button.dataset.id = thing.key;
       button.setAttribute("aria-pressed", "false");
       const box = document.createElement("span");
       box.className = "guess-option__box";
       box.setAttribute("aria-hidden", "true");
       const label = document.createElement("span");
       label.className = "guess-option__wish";
-      label.textContent = p.wish;
+      label.textContent = thing.name;
       button.append(box, label);
       button.addEventListener("click", () => {
         const on = button.getAttribute("aria-pressed") !== "true";
@@ -233,7 +237,7 @@ export function setupQuestion({ onDone = () => {}, onFirstGiftOpened = () => {},
     burst(box.left + box.width / 2, box.top + box.height / 3, 220, dialog);
     setTimeout(() => duckMusic(false), 2500);
     const guess = savedGuess() ?? [];
-    liveEvent("unveil", { real: realOnes().map((p) => p.wish || p.title), first: firstOne() ? firstOne().wish || firstOne().title : null, guess: guess.map(wishOf), score: scoreText(guess) });
+    liveEvent("unveil", { real: realOnes().map(giftNameOf), first: firstOne() ? giftNameOf(firstOne()) : null, guess: guess.map(wishOf), score: scoreText(guess) });
     if (matchMedia("(pointer: fine)").matches) $("unveil-close").focus({ preventScroll: true });
   }
 
@@ -251,14 +255,14 @@ export function setupQuestion({ onDone = () => {}, onFirstGiftOpened = () => {},
     list.replaceChildren(...[...real, ...(known ? [known] : [])].map((p, i) => {
       const item = document.createElement("li");
       item.style.animationDelay = `${300 + i * 250}ms`;
-      item.textContent = p.wish || p.title;
+      item.textContent = giftNameOf(p);
       const badge = document.createElement("span");
       if (p === known) {
         item.classList.add("is-earlier");
         badge.className = "real-list__guessed real-list__earlier";
         badge.textContent = "je eerste cadeau";
         item.append(badge);
-      } else if (guess.includes(p.id)) {
+      } else if (guessedPresent(p, guess)) {
         badge.className = "real-list__guessed";
         badge.textContent = "goed gegokt!";
         item.append(badge);
@@ -288,16 +292,7 @@ export function setupQuestion({ onDone = () => {}, onFirstGiftOpened = () => {},
   }
 
   function scoreText(guess) {
-    const real = new Set(realOnes().map((p) => p.id));
-    if (!real.size) return "";
-    const right = guess.filter((id) => real.has(id)).length;
-    if (!guess.length) return "Je had geen idee... en nu weet je het!";
-    if (right === 0) return "Niet geraden... verrassing!";
-    if (right === real.size) {
-      if (guess.length === right) return "Helemaal goed gegokt!";
-      return real.size === 1 ? "Goed gegokt, het zat erbij!" : "Goed gegokt, ze zaten er allemaal bij!";
-    }
-    return `Je had er ${right} van de ${real.size} goed!`;
+    return scoreWords(realOnes(), guess);
   }
 
   // ---------- Closing: on to the celebration ----------

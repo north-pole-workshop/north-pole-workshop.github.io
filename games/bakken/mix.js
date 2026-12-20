@@ -57,6 +57,7 @@ export function play({ chef, meter }) {
           lastX = p.x;
           tilt = 0;
           item.classList.add("is-held");
+          sfx("grab", item.dataset.kind);
         },
         onMove(p) {
           tilt += (clamp((p.x - lastX) * 1.8, -16, 16) - tilt) * 0.3;
@@ -75,7 +76,8 @@ export function play({ chef, meter }) {
           }
         },
         async onTap() {
-          // a tap sends it flying into the bowl
+          // a tap sends it flying into the bowl (it was picked up in onStart)
+          sfx("whoosh");
           await glide(item, home, { x: BOWL.x, y: BOWL.y - 20, s: 0.8 }, 420, 80);
           item.classList.remove("is-held");
           addToBowl(item);
@@ -95,7 +97,7 @@ export function play({ chef, meter }) {
       blobs.append(wrap);
       flash(stage, kind === "flour" ? PUFF : SPARKLE, BOWL.x + Number(look.at.split(" ")[0]), BOWL.y + Number(look.at.split(" ")[1]));
 
-      sfx(kind === "flour" ? "poof" : "plop");
+      sfx("ingredient", kind); // each one its own sound: pfff, a slap, crystals, krak!, shakes, a glug (js/audio.js)
       buzz(10);
       // the bowl gives a little bounce as it lands (two classes, so it plays every time)
       const body = stage.querySelector(".bowl-body");
@@ -126,6 +128,7 @@ export function play({ chef, meter }) {
       spoon.classList.remove("spoon-rest");
       await glide(spoon, { x: 560, y: 592, r: 90 }, { x: BOWL.x + 70, y: BOWL.y, r: 0 }, 500, 60);
       placeSpoon(BOWL.x + 70, BOWL.y);
+      sfx("grab", "spoon"); // the wooden spoon goes into the bowl
     }
 
     track(stage, stage, {
@@ -165,11 +168,14 @@ export function play({ chef, meter }) {
         turned += Math.abs(delta);
         spin += (delta * 180) / Math.PI;
         swishTurn += Math.abs(delta);
-        if (swishTurn > 1.1) {
+        const progress = clamp(turned / (TURNS_NEEDED * Math.PI * 2));
+        // the spoon in the dough: a bit of sound every so far round, so it keeps
+        // going while she stirs (gritty at first, thick and soft at the end)
+        if (swishTurn > 0.75) {
           swishTurn = 0;
-          sfx("swish");
+          sfx("stir", progress);
         }
-        showMixing(clamp(turned / (TURNS_NEEDED * Math.PI * 2)));
+        showMixing(progress);
       }
       lastAngle = angle;
     }
@@ -200,6 +206,7 @@ export function play({ chef, meter }) {
       phase = "done";
       const seconds = (performance.now() - startedAt) / 1000;
       chef.say("Prrrfect deeg!", "happy");
+      sfx("dough");
       ball.setAttribute("opacity", "1");
       ball.querySelector(".ball-shape").classList.add("ball-in");
       dough.setAttribute("opacity", "0");
