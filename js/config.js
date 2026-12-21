@@ -170,7 +170,7 @@ export const config = {
         { name: "Clever deluxe" },
       ],
       realPhoto: null, // e.g. "photos/echt-dobbelen.jpg": shown when she unwraps it
-      realMessage: "", // e.g. "Hij ligt klaar als je thuiskomt!": shown with it
+      realMessage: "Hij ligt klaar voor als je thuiskomt. Dan spelen we hem samen!", // e.g. "Hij ligt klaar als je thuiskomt!": shown with it
       color: "gold",
       spot: "stocking",
       game: "games/dobbelen/",
@@ -191,7 +191,7 @@ export const config = {
         { name: "Kookboeken" },
       ],
       realPhoto: null, // e.g. "photos/echt-potten.jpg": shown when she unwraps it
-      realMessage: "", // e.g. "Ze staan klaar als je thuiskomt!": shown with it
+      realMessage: "Speciaal voor je eerste eigen voorraadkast.", // e.g. "Ze staan klaar als je thuiskomt!": shown with it
       color: "plum",
       spot: "armchair",
       game: "games/potten/",
@@ -235,7 +235,7 @@ export const config = {
   // that this shows, with all of them.
   reveal: {
     heading: "Dit krijg je écht!",
-    message: "Schrijf hier wat ze echt krijgt.", // while it still says "Schrijf hier", she sees no message
+    message: "Voorraadpotten voor je eigen keuken! Dan kun je al je bloem, suiker en pasta mooi op een rij zetten. Ze staan voor je klaar als je weer thuis bent.", // while it still says "Schrijf hier", she sees no message
     photo: null, // e.g. "photos/onthulling.jpg", a picture of the real present
     video: null, // e.g. "photos/onthulling.mp4", the family showing it
     // true: she may only start unwrapping once you press the big button on
@@ -251,7 +251,16 @@ export const config = {
   secret: {
     afterReveal: true, // only once the big reveal is done (false: any time)
     heading: "Een geheimpje, alleen voor jou",
-    message: "Schrijf hier je geheime bericht.", // while it still says "Schrijf hier", there's no envelope
+    message: `Lieve Mare,
+
+Ook al ben je dit jaar duizenden kilometers van ons vandaan, vanavond hoorde je er natuurlijk gewoon bij.
+
+Geniet nog van je laatste dagen daar! We missen je gezelligheid aan tafel en hopen je snel weer te zien.
+
+Vrolijk kerstfeest en tot snel!
+
+Liefs,
+Jouw Secret Santa 🎅`, // while it still says "Schrijf hier", there's no envelope
     video: null, // e.g. "photos/message.mp4"
   },
 };
