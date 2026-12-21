@@ -1273,6 +1273,46 @@ html.is-arriving::after {
   transform: translateY(-70vh) rotate(-25deg) scale(1.2);
 }
 
+/* a game page: the paper waits for her tap (js/transition.js), the bow bobbing */
+.wrap-reveal.is-waiting {
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wrap-reveal.is-waiting .wrap-reveal__bow {
+  animation: wrap-bow-bob 1.6s ease-in-out infinite;
+}
+
+@keyframes wrap-bow-bob {
+  0%, 100% { transform: scale(1) rotate(0); }
+  45% { transform: scale(1.08) rotate(-3deg); }
+  70% { transform: scale(1.02) rotate(2deg); }
+}
+
+.wrap-reveal__tap {
+  position: absolute;
+  top: calc(50% + 52px);
+  left: 50%;
+  translate: -50% 0;
+  padding: 0.4em 1em 0.45em;
+  border-radius: 999px;
+  border: 3px solid var(--ribbon);
+  background: #fff8ec;
+  color: #4a1f14;
+  font-family: var(--font-hand);
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.25);
+  transition: opacity 200ms ease;
+}
+
+.wrap-reveal.is-open .wrap-reveal__tap {
+  opacity: 0;
+}
+
 /* ==========================================================================
    Game pages
    ========================================================================== */

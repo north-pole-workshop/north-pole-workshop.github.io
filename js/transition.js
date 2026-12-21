@@ -12,6 +12,15 @@
 //  Every page has a tiny script in its <head> that covers the page in the
 //  paper before anything is drawn (so nothing flashes in between). If this
 //  file didn't load for some reason, the paper fades away by itself.
+//
+//  On a game page (and her book) the paper waits for her tap before it tears
+//  open ("Tik om open te scheuren"). A phone only lets a page make sound once
+//  it has been tapped, and on an iPhone dragging doesn't count: the first
+//  thing most games ask (and the book's pages turn with a swipe). This tap
+//  gives the whole page its sound, from the first ingredient on. The page
+//  itself waits for it too (`arrived`). If such a page reloads (a phone does
+//  that to a page left in the background), it's wrapped again and waits for
+//  her tap again, for the same reason.
 // ==========================================================================
 
 import { WRAPS } from "./room.js";
@@ -21,6 +30,11 @@ import { sfx } from "./audio.js";
 const KEY = "secret-santa-wrap";
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const root = document.documentElement;
+const TAP_TO_OPEN = /\/(games|boek)\//.test(location.pathname);
+
+let arrive = () => {};
+/** Resolves once the paper is out of the way (at once, without paper). */
+export const arrived = new Promise((resolve) => (arrive = resolve));
 
 let leaving = false;
 
@@ -63,16 +77,22 @@ function paper(wrap, ribbon, className) {
 // ---------- Arriving: tear the paper open ----------
 
 function unwrap() {
-  if (!root.classList.contains("is-arriving")) return;
+  if (!root.classList.contains("is-arriving")) {
+    arrive();
+    return;
+  }
   const wrap = root.style.getPropertyValue("--wrap") || WRAPS.cranberry[0];
   const ribbon = root.style.getPropertyValue("--ribbon") || WRAPS.cranberry[1];
   try {
-    sessionStorage.removeItem(KEY);
+    // a game (or the book) keeps its paper for a reload: the page then waits for her tap again (for its sound)
+    if (TAP_TO_OPEN) sessionStorage.setItem(KEY, JSON.stringify({ wrap, ribbon, t: 0, page: location.pathname }));
+    else sessionStorage.removeItem(KEY);
   } catch {
     // fine
   }
-  if (reducedMotion) {
+  if (reducedMotion && !TAP_TO_OPEN) {
     root.classList.remove("is-arriving");
+    arrive();
     return;
   }
   // two halves of paper (and the bow) take over from the cover, then part
@@ -87,8 +107,40 @@ function unwrap() {
       <rect x="-11" y="-17" width="22" height="22" rx="7" fill="${ribbon}"/></svg>`;
   document.body.append(reveal);
   root.classList.remove("is-arriving");
-  requestAnimationFrame(() => requestAnimationFrame(() => reveal.classList.add("is-open")));
-  setTimeout(() => reveal.remove(), 1300);
+  const open = () => {
+    arrive();
+    if (reducedMotion) {
+      reveal.remove();
+      return;
+    }
+    requestAnimationFrame(() => requestAnimationFrame(() => reveal.classList.add("is-open")));
+    setTimeout(() => reveal.remove(), 1300);
+  };
+  if (!TAP_TO_OPEN) {
+    open();
+    return;
+  }
+  // a game or the book: the paper waits for her tap (and that tap lets the page make sound)
+  const tag = document.createElement("span");
+  tag.className = "wrap-reveal__tap";
+  tag.textContent = "Tik om open te scheuren";
+  reveal.append(tag);
+  reveal.classList.add("is-waiting");
+  reveal.setAttribute("role", "button");
+  reveal.setAttribute("tabindex", "0");
+  reveal.setAttribute("aria-label", "Tik om open te scheuren");
+  reveal.removeAttribute("aria-hidden");
+  const tear = (event) => {
+    if (event.type === "keydown" && event.key !== "Enter" && event.key !== " ") return;
+    event.preventDefault();
+    reveal.removeEventListener("click", tear);
+    removeEventListener("keydown", tear);
+    reveal.classList.remove("is-waiting");
+    sfx("rip");
+    open();
+  };
+  reveal.addEventListener("click", tear);
+  addEventListener("keydown", tear);
 }
 
 if (document.body) unwrap();
@@ -99,5 +151,6 @@ addEventListener("pageshow", (event) => {
   if (!event.persisted) return;
   leaving = false;
   root.classList.remove("is-arriving");
-  document.querySelectorAll(".wrap-cover, .wrap-reveal").forEach((el) => el.remove());
+  // (paper that still waits for her tap stays: the game starts on that tap)
+  document.querySelectorAll(".wrap-cover, .wrap-reveal:not(.is-waiting)").forEach((el) => el.remove());
 });

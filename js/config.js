@@ -208,18 +208,24 @@ export const config = {
 
   // Her first real present, early in the evening: right after her first
   // two games, and always one that goes with a game she has just played.
-  // (The room sees to that: if her first game isn't one of your real
-  // presents, the other presents wait a moment, so that her second game is.)
+  // Until then only the presents in `before` are in the room (one of them
+  // real: that one becomes her first present); the others aren't there at
+  // all, and turn up in their hiding places once the break is over.
   // She unwraps it by hand once you press the button on the watch page,
   // like the big present at the end. Then it's pause time: everyone at home
   // opens their own presents, and she waits (and can send you hearts). When
   // you're done, press "Mare mag weer verder" on the watch page and she
   // plays on. The rest of the real presents stay a mystery until the end.
   // It needs at least two presents marked `real: true`; with fewer, every
-  // real present waits for the big present at the end, as before.
+  // real present waits for the big present at the end, and all of them are
+  // in the room from the start.
   firstGift: {
     afterGames: 2, // after how many games (0: no early present, all of them at the end)
     pause: true,   // false: no pause, she plays on straight after unwrapping it
+    // the presents in the room before the break: as many as `afterGames`, at least
+    // one of them real (otherwise the room picks: the first real one, and the first
+    // that isn't)
+    before: ["bakken", "dobbelen"],
   },
 
   // The big reveal, once every game is played. First she guesses which

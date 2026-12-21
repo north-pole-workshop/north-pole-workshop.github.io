@@ -43,6 +43,7 @@ const stepText = document.querySelector("[data-step]");
 run();
 
 async function run() {
+  await game.arrived; // she tears the wrapping paper open first (and with that tap the game has sound)
   const start = startingPoint();
   const stars = start.stars;
   let last = null;

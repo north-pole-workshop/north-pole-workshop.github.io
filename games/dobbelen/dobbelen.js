@@ -384,6 +384,7 @@ async function partRibbon(index, result) {
 // ==========================================================================
 
 async function run() {
+  await game.arrived; // she tears the wrapping paper open first (and with that tap the game has sound)
   let saved = load();
   const devStep = Number(params.get("step"));
   if (game.isDev && devStep === 2) saved = { part: 2, worp: { stars: 3, throws: 7, points: 12 } };

@@ -9,7 +9,7 @@
 import { config } from "../js/config.js";
 import { startLive, liveEvent, liveReady } from "../js/live.js";
 import { sfx, soundButton } from "../js/audio.js";
-import { leaveTo } from "../js/transition.js";
+import { leaveTo, arrived } from "../js/transition.js";
 import { HUB_URL, markBookOpened, bookOpened } from "../js/progress.js";
 import { remember } from "../js/journal.js";
 import { drawCertificate } from "../js/certificate.js";
@@ -123,8 +123,11 @@ function hint(text) {
   clearTimeout(hint.timer);
   hint.timer = setTimeout(() => (el.hidden = true), 6000);
 }
-if (sideways()) hint("Tip: houd je telefoon rechtop, dan is de bladzijde groter");
-else if (!readPosition() || demo) hint("Veeg of tik op de rand om te bladeren");
+// (once her wrapping paper is open; `saved` is from before this visit saved her page)
+arrived.then(() => {
+  if (sideways()) hint("Tip: houd je telefoon rechtop, dan is de bladzijde groter");
+  else if (!saved || demo) hint("Veeg of tik op de rand om te bladeren");
+});
 let toldSideways = sideways();
 addEventListener("resize", () => {
   if (!toldSideways && sideways()) {

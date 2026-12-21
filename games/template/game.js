@@ -10,6 +10,11 @@
 //  the living room the present unwraps and its hint card comes out (no
 //  popups to close anywhere). Give game.win() stars: 1 to 3 for a rating.
 //  Open it with ?dev in the URL to get a "Nu winnen" button while testing.
+//
+//  The game starts under its wrapping paper, which waits for her tap. If
+//  something in your game starts by itself (a timer, someone talking), start
+//  it after `await game.arrived`: then the paper is open, and that tap has
+//  also given the page its sound.
 // ==========================================================================
 
 import { setupGame } from "../../js/game-kit.js";

@@ -170,21 +170,26 @@ Everything is in `js/config.js`:
   - `game`: its folder, or `null` while you're still making it
   - `hint`: the card that comes out of the present after she wins it, a teaser and not the answer
 - `firstGift`: her first real present, early in the evening: `afterGames: 2` (after how
-  many games; `0` keeps every real present for the end) and `pause: true` (a pause after it
-  while everyone at home opens theirs; `false` lets her play on straight away). It needs at
-  least two presents marked `real: true`. See "Her first present, and the pause" below.
+  many games; `0` keeps every real present for the end), `before: ["bakken", "dobbelen"]`
+  (the only presents in the room before the break: as many as `afterGames`, and at least one
+  of them real) and `pause: true` (a pause after it while everyone at home opens theirs;
+  `false` lets her play on straight away). It needs at least two presents marked
+  `real: true`. See "Her first present, and the pause" below.
 - `reveal`: what the big present shows at the end (see below).
 - `secret`: the letter behind the frame, a last surprise after the reveal.
 
 **Her two real presents** are set up: the storage jars (Kerst in een pot, `potten`) and
 Keer op Keer 3 (Dobbelavond, `dobbelen`; her list says the deluxe one, so she can guess
 "Keer op Keer deluxe" and it counts, but what comes out is "Keer op Keer 3"). The kitchen
-utensils, the photo printer, Clever, the scale and the cookbooks stay a game only. Which
-of the two becomes her first present isn't up to you: it depends on which games she picks
-(see below). So keep each `realMessage` about its own present, not about "the first" or
-"the second". (With fewer than two presents marked `real: true` there's no early present
-and no pause: everything waits for the end, and the watch page's "Klaar voor kerstavond?"
-says so.)
+utensils, the photo printer, Clever, the scale and the cookbooks stay a game only. Before
+the break only Kerstbakkerij and Dobbelavond are in the room (`firstGift.before`), so her
+first present is Keer op Keer 3 and the storage jars come in the big present at the end.
+To swap them, put `potten` in `before` instead of `dobbelen` (and, for example,
+`fotoprinter` instead of `bakken`). Keep each `realMessage` about its own present, not
+about "the first" or "the second", so a swap never needs more changes. (With fewer than two
+presents marked `real: true` there's no early present and no pause: every present is in the
+room from the start and everything waits for the end, and the watch page's "Klaar voor
+kerstavond?" says so.)
 
 Right now there are four games: the baking game (`bakken`), the photo printer game
 (`fotoprinter`), the dice game (`dobbelen`) and the jar game (`potten`, "Kerst in een pot").
@@ -286,13 +291,15 @@ You're giving her two presents, and the first one comes early: right after her f
 games. It always goes with one of the games she played, so the moment makes sense ("Daar
 ging Kerst in een pot dus over!").
 
-**How the room makes sure of that.** She can pick any game first. If that one is one of your
-real presents, nothing changes: her second game can be anything. If it isn't, the room quietly
-holds the other presents back for a moment (they're "stuck", or say "Nog niet") and leaves
-just one real present to play, and Mistletoe points her to it. The presents that wait are
-always one real and one not, so they give nothing away about which is which. If both of her
-first two games are real presents, she gets the one she just played. All presents can be
-played again after the pause.
+**How the room makes sure of that.** Before the break, only two presents are in the room:
+the ones in `firstGift.before` (right now Kerstbakkerij and Dobbelavond). The other two aren't
+there at all yet, so there's never a present she can't open, and nothing to wonder about. She
+plays the two in any order, and the real one among them becomes her first present. When the
+pause is over and she's back in the room, the other two pop up in their hiding places, one
+after the other with a sparkle, and Mistletoe says "En kijk: er zijn nog twee cadeaus
+verstopt in de kamer! Zoek maar!". The presents she already played can be played again
+then, too. (If `before` doesn't fit, say a name is misspelled or neither is real, the room
+picks for itself: the first real present and the first one that isn't.)
 
 **The moment itself**, after the hint card of her second game has flown onto her wish list:
 
@@ -320,8 +327,9 @@ A reload carries on where she was (waiting for your sign, unwrapping, or the pau
 
 **Getting ready.** While she plays her second game, the watch page's list says "Na dit
 spelletje krijgt Mare haar eerste cadeau!", so you can get your own presents out.
-`firstGift.pause: false` skips the pause; `firstGift.afterGames: 0` keeps every real
-present for the big present at the end, as before.
+`firstGift.pause: false` skips the pause (the other presents then turn up right after her
+first present); `firstGift.afterGames: 0` keeps every real present for the big present at
+the end, with every present in the room from the start.
 
 ## No popups: how the room talks to her
 
@@ -346,9 +354,14 @@ There are no notes or windows with a close button. Instead:
   (about 4 seconds between steps, 5 to 9 after a win, depending on how much there is to
   read). Tapping the tag itself stops the countdown if she wants a longer look.
 - **Wrapping paper** (`js/transition.js`). Tapping a present to play wraps the screen in that
-  present's paper, growing from the present; the game page tears it open. Coming back to the
-  room works the same way. Each page has a one-line script in its `<head>` for this; keep it
-  in new games (it's in `games/template/index.html`).
+  present's paper, growing from the present. On the game page (and in her book) the paper
+  waits for her tap ("Tik om open te scheuren"), then rips open and the game starts. That
+  tap is what lets the page make sound (see "Sound"); a game page that reloads is wrapped
+  again, for the same reason. Coming back to the room, the paper tears open by itself. Each
+  page has a one-line script in its `<head>` for this; keep it in new games (it's in
+  `games/template/index.html`). In a new game, anything that starts by itself (a timer,
+  someone talking) waits for `await game.arrived` first, so nothing happens under the
+  paper (see `games/template/game.js`).
 - The only full-screen moment left is the big question at the end, on purpose.
 
 ## The flight from Bonaire
@@ -496,8 +509,11 @@ It's all synthesised in the browser by `js/audio.js`, so there are no audio file
   vibration off. The music box in the room turns just the music on or off.
 - Nothing plays until her first tap (boarding the plane, or knocking on the door when the
   flight is off). That's a browser rule, and it counts again on every new page: that's why
-  her present, back from a game, waits for her tap before it pops open. The music box
-  carols start as the front door opens.
+  her present, back from a game, waits for her tap before it pops open, and why every game
+  (and her book) starts with "Tik om open te scheuren" on its wrapping paper. On an iPhone
+  only a real tap counts, not a drag: without that tap the baking game, which starts with
+  dragging, stayed silent until she first tapped something. The music box carols start as
+  the front door opens.
 - On iPhones with iOS 17 or later, sound plays even with the silent switch on. On older
   iPhones it follows the switch, so tell her to flip it if she hears nothing.
 - Android phones also give a little buzz for big moments.
@@ -711,7 +727,9 @@ under his chin; when she pokes him, now and then he says he's writing everything
 spieken!"). After your letter (or right after the celebration if there is no letter) the
 notebook becomes a red book with a gold ribbon on the armrest, Mistletoe tells her about it, and
 a book button appears in the top bar. Either one opens it (`boek/`), wrapped in paper like a
-present. On a reload it's still there, glowing until she has opened it.
+present: as in the games, she taps the paper open ("Tik om open te scheuren"), which also
+gives the page turns their sound. On a reload it's still there, glowing until she has
+opened it.
 
 **What's in it**, in the order it happened (a chapter only comes in if it happened):
 
@@ -1035,7 +1053,8 @@ far" list next to it. Connect the laptop to a TV if you can.
   "Geluid uit"). Her music box and the crackling fire stay on her phone.
 - Her confetti, at the same spot on her screen.
 - Between pages, the present's wrapping paper stays over her screen until the next page
-  arrives, then tears open, just as it did for her.
+  arrives, then tears open, just as it did for her. Going into a game, you see her paper
+  wait with "Tik om open te scheuren" until she taps it.
 - When she switches to another app for a moment, her screen dims with "Mare kijkt even
   ergens anders"; if her connection hiccups, a small note says so.
 - The "now" line above the list follows along ("Mare kijkt rond in de woonkamer", "Mare gaat

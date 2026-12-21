@@ -437,6 +437,18 @@
   100% { transform: scale(1, 1); }
 }
 
+/* after the break, the presents that weren't in the room yet pop up in their
+   hiding places, one after the other */
+.room-gift.is-arriving[data-state] .room-gift__body {
+  animation: g-arrive 900ms cubic-bezier(0.3, 1.5, 0.5, 1) var(--arrive-delay, 0ms) both;
+}
+
+@keyframes g-arrive {
+  from { opacity: 0; transform: translateY(26px) scale(0.55); }
+  60% { opacity: 1; }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
 /* back from a won game, it waits for her tap: a rattle every so often, as if
    something inside wants to get out */
 .room-gift.is-ready-to-open[data-state] .room-gift__body {

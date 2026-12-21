@@ -120,6 +120,7 @@ const camera = setupViewfinder();
 if (game.isDev) window.fotoDev = { camera, printer }; // for testing: fotoDev.camera.lookAt(x, y, zoom)
 
 async function run() {
+  await game.arrived; // she tears the wrapping paper open first (and with that tap the game has sound)
   let state = load() ?? { step: 0, pair: null, photos: [], selfie: null };
 
   // dev: jump to a step, with stand-in prints for the steps before it

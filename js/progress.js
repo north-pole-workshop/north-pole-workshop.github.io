@@ -266,36 +266,59 @@ export function knownReal(id) {
 }
 
 /**
- * Presents that wait until after her first present (shown as "Nog niet"):
- * - while it's being handed over and during the pause: every game she hasn't played
- * - before it: when her next game is her last one before it and none so far was
- *   real, every present but one real one (so the first present can go with a
- *   game she played, and the ones waiting say nothing about which are real)
+ * The presents in the room before the break (config.firstGift.before): as many
+ * as her games before her first present, one of them real (that one becomes her
+ * first present). Null when there's no early present: then every present is in
+ * the room from the start.
+ */
+export function beforeBreak() {
+  const n = firstGiftAfter();
+  if (!n) return null;
+  const games = config.presents.filter((p) => p.game);
+  const wanted = Array.isArray(config.firstGift?.before) ? config.firstGift.before : [];
+  const chosen = wanted.map((id) => games.find((p) => p.id === id)).filter((p, i, all) => p && all.indexOf(p) === i);
+  if (chosen.length === n && chosen.some((p) => p.real)) return chosen.map((p) => p.id);
+  // otherwise: the first real one, and the first ones that aren't (more real ones if needed)
+  const real = games.filter((p) => p.real);
+  const others = [...games.filter((p) => !p.real), ...real.slice(1)];
+  return [real[0], ...others.slice(0, n - 1)].map((p) => p.id);
+}
+
+/**
+ * A present that isn't in the room yet: before the break is over, every present
+ * but the ones for before it (one she has already found or played stays, e.g.
+ * from an evening started with another js/config.js).
+ */
+function awayTillAfterBreak(id, progress) {
+  if (config.sequential) return false;
+  const before = beforeBreak();
+  if (!before || before.includes(id) || progress.unwrapped[id] || progress.found[id]) return false;
+  const gift = firstGift();
+  return Boolean(gift && gift.state !== "done");
+}
+
+/**
+ * Presents that wait until after her first present (shown as "Nog niet"): while
+ * it's being handed over and during the pause, every game she hasn't played.
+ * (Before the break that never happens: only the presents for before it are in
+ * the room, see beforeBreak. Only one she found from an older evening can wait.)
  */
 function heldBack(id, progress) {
   if (config.sequential || !firstGiftAfter()) return false;
   const gift = firstGift();
   if (!gift || gift.state === "done") return false;
   if (gift.state !== "coming") return true;
-  const played = playedInOrder(progress);
-  if (played.some((p) => p.real) || firstGiftAfter() - played.length > 1) return false;
-  return id !== steeredTo(progress)?.id;
-}
-
-/** The present left open when her next game has to be a real one: one she has already found, if she has. */
-function steeredTo(progress) {
-  const open = config.presents.filter((p) => p.game && p.real && !progress.unwrapped[p.id]);
-  return open.find((p) => progress.found[p.id]) ?? open[0] ?? null;
+  const before = beforeBreak();
+  // (one from outside the presents for before the break, while a present for before it is still to play)
+  return !before.includes(id) && before.some((b) => !progress.unwrapped[b]);
 }
 
 /** Dev mode: two games played (the second one real), and her first present about to come. */
 export function devToFirstGift() {
   const n = firstGiftAfter();
   if (!n) return;
-  const games = config.presents.filter((p) => p.game);
-  const real = games.filter((p) => p.real);
-  const rest = [...games.filter((p) => !p.real), ...real.slice(1)];
-  const played = [...rest.slice(0, n - 1), real[0]];
+  // the presents for before the break (beforeBreak), the real one last
+  const played = beforeBreak().map(findPresent).sort((a, b) => Number(a.real) - Number(b.real));
   const progress = loadProgress();
   const start = Date.now() - 60000;
   progress.unwrapped = {};
@@ -370,6 +393,7 @@ export function findPresent(id) {
  *   "unwrapped"  already won
  *   "ready"      can be played now
  *   "locked"     an earlier present must be unwrapped first (sequential mode)
+ *   "away"       not in the room yet: it turns up once the break is over (see beforeBreak)
  *   "later"      waits until after her first real present (see heldBack)
  *   "wrapping"   no game yet (game: null in config)
  */
@@ -383,7 +407,9 @@ export function presentState(id) {
     const earlierOpen = config.presents.slice(0, index).some((p) => !isUnwrapped(p.id));
     if (earlierOpen) return "locked";
   }
-  if (heldBack(id, loadProgress())) return "later";
+  const progress = loadProgress();
+  if (awayTillAfterBreak(id, progress)) return "away";
+  if (heldBack(id, progress)) return "later";
   return "ready";
 }
 

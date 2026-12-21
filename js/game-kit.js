@@ -33,7 +33,7 @@ import { burst } from "./confetti.js";
 import { photoFor, loads } from "./photos.js";
 import { startLive, liveEvent } from "./live.js";
 import { sfx, buzz, soundButton } from "./audio.js";
-import { leaveTo } from "./transition.js";
+import { leaveTo, arrived } from "./transition.js";
 import { gateNeeded, showGate } from "./gate.js";
 import "./cheers.js"; // the family's cheers pop up on game pages too
 import { keep } from "./journal.js";
@@ -55,8 +55,8 @@ export function setupGame(id, { photo: winPhoto = id } = {}) {
 
   if (!present) {
     console.warn(`[game-kit] No present with id "${id}" in js/config.js, so a win won't show on the hub.`);
-  } else if (["locked", "later"].includes(presentState(id)) && !dev) {
-    location.replace(HUB_URL); // not its turn yet (an earlier present first, or her first real present)
+  } else if (["locked", "later", "away"].includes(presentState(id)) && !dev) {
+    location.replace(HUB_URL); // not its turn yet (an earlier present first, her first real present, or not in the room before the break)
   }
 
   // "Terug": back to the living room, wrapped in this present's paper
@@ -106,7 +106,9 @@ export function setupGame(id, { photo: winPhoto = id } = {}) {
     addDevBar([{ label: "Nu winnen", onClick: () => win({ message: "Overgeslagen met de dev-modus." }) }]);
   }
 
-  return { id, present, win, isDev: dev, full };
+  // `arrived`: once the wrapping paper is torn open (on her tap: js/transition.js).
+  // Start the game then, so it has sound and she sees it begin.
+  return { id, present, win, isDev: dev, full, arrived };
 }
 
 function showWin({ id, kicker, heading, stars, message, replay, photo }) {

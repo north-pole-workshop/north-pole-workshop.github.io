@@ -113,8 +113,10 @@ const gifts = new Map();
 function stateOf(present) {
   if (present.id === justUnwrapped) return "found"; // stays closed until the unwrap moment
   if (isUnwrapped(present.id)) return "unwrapped";
+  const state = presentState(present.id);
+  if (state === "away") return "away"; // not in the room yet: it turns up after the break
   if (isFound(present.id)) return "found";
-  return presentState(present.id) === "ready" ? "hidden" : "stuck";
+  return state === "ready" ? "hidden" : "stuck";
 }
 
 function tagStatus(gift) {
@@ -188,6 +190,12 @@ function setState(gift, state) {
   gift.el.dataset.state = state;
   gift.el.querySelector(".g-tag__status").textContent = tagStatus(gift);
 
+  if (state === "away") {
+    // not in the room at all until the break is over (js/progress.js, beforeBreak)
+    gift.el.remove();
+    gift.zone.remove();
+    return;
+  }
   if (state === "hidden" || state === "stuck") {
     document.getElementById(`slot-${gift.spotKey}`).append(gift.el);
     zoneLayer.append(gift.zone);
@@ -821,7 +829,9 @@ async function afterHint() {
 function sayHowManyLeft() {
   const left = config.presents.filter((p) => !isUnwrapped(p.id)).length;
   const played = config.presents.length - left;
-  const line = left === 1 ? "Nog één cadeau te gaan!" : `Nog ${left} cadeaus te gaan!`;
+  // (with presents still to come after the break, no count: she'd look for ones that aren't there)
+  const coming = [...gifts.values()].some((g) => g.state === "away");
+  const line = coming ? "Op naar het volgende cadeau!" : left === 1 ? "Nog één cadeau te gaan!" : `Nog ${left} cadeaus te gaan!`;
   // the room grows along (js/room-grows.js): point it out now and then
   const cosy = played === 1 ? "Zie je het vuur? Bij elk spelletje wordt het hier een beetje gezelliger."
     : played === 3 ? "En kijk eens naar buiten: het sneeuwt steeds harder!" : null;
@@ -843,10 +853,14 @@ function startFirstGift() {
   question.startFirstGift();
 }
 
-// After her first present (and the pause): every present can be played again
+// After her first present (and the pause): every present can be played again, and the
+// ones that weren't in the room yet turn up in their hiding places
 function afterFirstGift() {
+  const arriving = [];
   for (const gift of gifts.values()) {
+    const was = gift.state;
     if (gift.state !== "unwrapped") setState(gift, stateOf(gift.present));
+    if (was === "away" && gift.state !== "away") arriving.push(gift);
     if (gift.state === "found" && presentState(gift.present.id) === "ready") warmUp(gift.present.game, { delay: 2500 });
   }
   updateProgress();
@@ -854,13 +868,23 @@ function afterFirstGift() {
     setTimeout(startQuestion, 900);
     return;
   }
+  // the new ones pop up in their hiding places, one after the other, with a sparkle
+  if (!reducedMotion) {
+    arriving.forEach((gift, i) => {
+      gift.el.classList.add("is-arriving");
+      gift.el.style.setProperty("--arrive-delay", `${600 + i * 450}ms`);
+      setTimeout(() => sfxAt(gift.el, "sparkle"), 600 + i * 450);
+      setTimeout(() => gift.el.classList.remove("is-arriving"), 2600 + i * 450);
+    });
+  }
   const left = config.presents.filter((p) => !isUnwrapped(p.id)).length;
-  const next = [...gifts.values()].find((g) => g.state === "found") ?? [...gifts.values()].find((g) => g.state === "hidden");
+  const next = [...gifts.values()].find((g) => g.state === "found") ?? arriving[0] ?? [...gifts.values()].find((g) => g.state === "hidden");
   if (next) pointAt(next);
-  companion.say([
-    { text: "Daar ben je weer! Wat een cadeau, hè?", mood: "happy" },
-    left === 1 ? "Nog één cadeau te gaan. Zoek maar!" : `Nog ${left} cadeaus te gaan. Zoek maar!`,
-  ]);
+  const NUMBER = { 2: "twee", 3: "drie", 4: "vier", 5: "vijf" };
+  const news = arriving.length === 1 ? "En kijk: er is nog een cadeau verstopt in de kamer! Zoek maar!"
+    : arriving.length > 1 ? `En kijk: er zijn nog ${NUMBER[arriving.length] ?? arriving.length} cadeaus verstopt in de kamer! Zoek maar!`
+    : left === 1 ? "Nog één cadeau te gaan. Zoek maar!" : `Nog ${left} cadeaus te gaan. Zoek maar!`;
+  companion.say([{ text: "Daar ben je weer! Wat een cadeau, hè?", mood: "happy" }, news]);
 }
 
 // The big question takes the whole screen: everything else in the room steps back first
@@ -905,7 +929,7 @@ config.presents.forEach((present, index) => {
   const gift = createGift(present, index);
   if (gift) setState(gift, stateOf(present));
 });
-document.fonts?.ready.then(() => gifts.forEach((gift) => gift.state && gift.state !== "hidden" && fitTag(gift)));
+document.fonts?.ready.then(() => gifts.forEach((gift) => gift.state && gift.state !== "hidden" && gift.state !== "away" && fitTag(gift)));
 
 updateProgress();
 fillPhotos(scene);
