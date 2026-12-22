@@ -169,7 +169,7 @@ export const config = {
         { name: "Keer op Keer deluxe", real: true, gift: "Keer op Keer 3" },
         { name: "Clever deluxe" },
       ],
-      realPhoto: null, // e.g. "photos/echt-dobbelen.jpg": shown when she unwraps it
+      realPhoto: photos/echt-dobbelen.jpg, // e.g. "photos/echt-dobbelen.jpg": shown when she unwraps it
       realMessage: "Hij ligt klaar voor als je thuiskomt. Dan spelen we hem samen!", // e.g. "Hij ligt klaar als je thuiskomt!": shown with it
       color: "gold",
       spot: "stocking",
@@ -190,7 +190,7 @@ export const config = {
         { name: "Precisieweegschaal" },
         { name: "Kookboeken" },
       ],
-      realPhoto: null, // e.g. "photos/echt-potten.jpg": shown when she unwraps it
+      realPhoto: photos/echt-potten.jpg, // e.g. "photos/echt-potten.jpg": shown when she unwraps it
       realMessage: "Speciaal voor je eerste eigen voorraadkast.", // e.g. "Ze staan klaar als je thuiskomt!": shown with it
       color: "plum",
       spot: "armchair",
