@@ -641,7 +641,34 @@ swiping). On a phone that can use up the graphics memory, the likely cause of pa
 screen turning black and the page then crashing. Every animation loops exactly as it did
 before again.
 
-If you change things, four rules keep it this way:
+**The end of the evening.** The frames dropped as the room went dark and the confetti
+sprayed. On an iPhone (Safari, and every other browser there, which all use Safari's
+engine) nothing inside a drawing like the living room can be left to the graphics chip:
+when the dark comes down over the whole room, the phone repaints the whole room for every
+frame of the fade. At the end that happened all at once: the dark, the fire's warm glow
+growing over the whole room, the confetti, the banner and the certificate being painted.
+What changed, while she sees the same:
+
+- **The dark comes down in 16 small steps on an iPhone**, not on every frame of the screen,
+  and the soft glows that grow with the room (the warmth over the room, the firelight, the
+  star) in 4. That's the `@supports (-webkit-touch-callout: none)` block in
+  `css/room.css`: only iPhones and iPads match it. Elsewhere the graphics chip does these
+  fades by itself, so they stay smooth there.
+- **The confetti draws one shape per colour per frame**, not a separate drawing for each of
+  the 200 pieces: 15 drawing steps a frame instead of about 1,150. Pieces off the screen
+  aren't drawn, it stops as soon as the last piece has fallen out, and the pieces move
+  in 60ths of a second whatever the screen does.
+- **The certificate is painted once the confetti has come down.** It isn't needed until
+  after the banner.
+- **The light from the big present** (when the lid comes off, and while she looks at her
+  presents) is a drawing of its own behind the present, which the graphics chip moves.
+
+Estimated the way Safari paints (Safari itself can't run where this was built; every change
+inside a drawing repaints that part of the screen): in the first 3 seconds of the celebration the phone repainted about 32 screens'
+worth per second, now 18; while she looks at her presents, about 17, now 6. In Chrome, which
+already hands these fades to the graphics chip, it measured the same before and after.
+
+If you change things, five rules keep it this way:
 
 - In anything that loops, animate only `transform` and `opacity`. A looping shadow, filter,
   background position or clip path makes the phone repaint on every frame.
@@ -654,6 +681,10 @@ If you change things, four rules keep it this way:
   makes the phone redo the page's styles on every frame.
 - Only change the page when something actually changed: the live view copies every change
   to the laptop.
+- Inside a drawing (an `<svg>`, like the living room or the big present), don't fade or move
+  anything big: on an iPhone it's repainted on every frame. Something big that moves gets a
+  drawing of its own (like the present's light), and a fade over the whole room gets steps
+  on an iPhone (the `@supports` block in `css/room.css`).
 
 ## Her photos and the surprise
 

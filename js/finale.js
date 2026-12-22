@@ -40,7 +40,9 @@ export function setupFinale({ scene, scrollToSceneX, roomLife, runawayTotal, com
     if (finaleYear() || !allUnwrapped() || !revealedYear()) return;
     markFinale();
     liveEvent("finale", {});
-    const painting = paintWall();
+    // the certificate is painted once the confetti has come down (it's only needed after the
+    // banner): painting it is a lot of work for the phone, which would make the confetti stutter
+    const painting = wait(reducedMotion ? 0 : 2800).then(paintWall);
 
     roomLife.setNight(true, { quiet: true });
     sfx("fanfare");

@@ -194,7 +194,7 @@ export function bookPages(story, { certificate = null } = {}) {
         ${note(f?.welcome ? `Ik heb de hele middag geoefend. ${welcome}! ${welcome}! ${welcome}!` : "Ik heb niet zelf opengedaan. Katten hebben geen sleutels.", { side: "right", className: "bk-note--door" })}
         ${hide({ x: 404, y: 322, rotate: 12, size: 28 })}
         <div class="bk-story bk-small">
-          <p class="bk-dropcap">${om(knock)} stond ${name} voor een groene deur met een krans erop. Huisnummer 24, natuurlijk. Ze klopte: klop, klop!</p>
+          <p class="bk-dropcap">${om(knock)} stond ${name} voor een groene deur met een krans erop, huisnummer 5. Ze klopte: klop, klop!</p>
           <p>De deur ging open, de warmte kwam naar buiten, en ${cat} zei: <span class="bk-hand bk-big bk-quote">“${welcome}!”</span>${f?.welcome ? ` (Dat is ${welcomeLanguage(f.welcome)} voor welkom.)` : ""}</p>
           ${story.family.watching ? `<p>Achter de laptop zat de hele familie al klaar om mee te kijken.</p>` : ""}
         </div>
@@ -447,6 +447,9 @@ export function bookPages(story, { certificate = null } = {}) {
     });
     // the letter itself; a long one goes over two pages (split between paragraphs)
     const lines = message.split(/\n+/).filter((line) => line.trim());
+    // a letter that signs off by itself ("Liefs, jouw Secret Santa") gets no second signature under it
+    const signer = String(story.from ?? "").replace(/^\s*(je|jouw|jullie)\s+/i, "").trim().toLowerCase();
+    const signed = Boolean(signer) && String(lines.at(-1) ?? "").toLowerCase().includes(signer);
     const parts = [lines];
     if (message.length > 1000 && lines.length > 1) {
       let count = 0;
@@ -464,7 +467,7 @@ export function bookPages(story, { certificate = null } = {}) {
           <div class="bk-letter${long ? " bk-letter--long" : ""}${last ? "" : " bk-letter--first"}" data-fit>
             ${i === 0 ? `<p class="bk-letter__heading">${t(story.secret.heading)}</p>` : ""}
             ${part.map((line) => `<p>${t(line)}</p>`).join("")}
-            ${last ? `<p class="bk-letter__from">${t(cap(story.from))}</p>` : `<p class="bk-letter__more">(lees verder)</p>`}
+            ${last ? (signed ? "" : `<p class="bk-letter__from">${t(cap(story.from))}</p>`) : `<p class="bk-letter__more">(lees verder)</p>`}
           </div>
           ${last ? note("Dit stuk heb ik niet geschreven. Het is van hen. Ik heb wel heel even meegelezen.", { side: "right", className: "bk-note--small", style: "position:absolute;left:42px;right:42px;bottom:58px" }) : ""}`,
       });
@@ -548,7 +551,7 @@ export function bookPages(story, { certificate = null } = {}) {
     html: `
       <div class="bk-back">
         ${pawPrint("url(#bk-foil)")}
-        <p class="bk-back__line">Gemaakt met liefde<br>in ${t(f?.to ?? "Rozenburg")}</p>
+        <p class="bk-back__line">Met liefde gemaakt</p>
         <p class="bk-back__year">Kerst ${t(story.year)}</p>
         <p class="bk-back__isbn">Prijs: onbetaalbaar</p>
       </div>`,

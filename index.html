@@ -1667,9 +1667,6 @@
             <clipPath id="paper-body-clip"><rect x="-120" y="-100" width="240" height="160" rx="10"/></clipPath>
             <clipPath id="paper-lid-clip"><rect x="-134" y="-132" width="268" height="44" rx="10"/></clipPath>
           </defs>
-          <g class="mystery__rays">
-            <path d="M 0 -96 L -46 -340 L 46 -340 Z M 0 -96 L 190 -310 L 256 -246 Z M 0 -96 L -190 -310 L -256 -246 Z M 0 -96 L 336 -120 L 336 -36 Z M 0 -96 L -336 -120 L -336 -36 Z" fill="url(#mystery-light)"/>
-          </g>
           <ellipse cx="0" cy="62" rx="150" ry="16" fill="#000" opacity="0.35"/>
           <g class="mystery__body">
             <!-- under the paper: a plain cream gift box -->
@@ -1709,6 +1706,11 @@
               <circle r="17" fill="none" stroke="#fff" stroke-width="3" opacity="0.9"/>
             </g>
           </g>
+        </svg>
+        <!-- the light that shines out once the lid is off: a drawing of its own, behind the
+             present, so the phone's graphics chip can move it (css/room.css, .mystery__rays) -->
+        <svg class="mystery__rays" viewBox="-170 -250 340 330" aria-hidden="true">
+          <path d="M 0 -96 L -46 -340 L 46 -340 Z M 0 -96 L 190 -310 L 256 -246 Z M 0 -96 L -190 -310 L -256 -246 Z M 0 -96 L 336 -120 L 336 -36 Z M 0 -96 L -336 -120 L -336 -36 Z" fill="url(#mystery-light)"/>
         </svg>
       </button>
 

@@ -236,8 +236,8 @@ export function doorScene() {
     <rect x="98" y="42" width="124" height="238" fill="none" stroke="#24473a" stroke-width="3"/>
     <rect x="112" y="150" width="40" height="56" rx="3" fill="none" stroke="#24473a" stroke-width="3"/><rect x="168" y="150" width="40" height="56" rx="3" fill="none" stroke="#24473a" stroke-width="3"/>
     <rect x="112" y="216" width="40" height="44" rx="3" fill="none" stroke="#24473a" stroke-width="3"/><rect x="168" y="216" width="40" height="44" rx="3" fill="none" stroke="#24473a" stroke-width="3"/>
-    <!-- the house number: 24, of course -->
-    <rect x="144" y="50" width="32" height="20" rx="3" fill="#e2a73a"/><text x="160" y="65" text-anchor="middle" font-family="Grandstander, sans-serif" font-weight="800" font-size="15" fill="#3b2a1f">24</text>
+    <!-- the house number -->
+    <rect x="148" y="50" width="24" height="20" rx="3" fill="#e2a73a"/><text x="160" y="65" text-anchor="middle" font-family="Grandstander, sans-serif" font-weight="800" font-size="15" fill="#3b2a1f">5</text>
     <!-- the wreath -->
     <g transform="translate(160 104)">
       <circle r="32" fill="none" stroke="#2f7a55" stroke-width="16"/>

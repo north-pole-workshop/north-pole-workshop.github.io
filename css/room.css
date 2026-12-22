@@ -1452,6 +1452,28 @@
   transition: opacity 1.2s ease, visibility 0s;
 }
 
+/* On an iPhone (Safari, and every browser there) a fade of something inside the room
+   drawing can't be left to the graphics chip: the phone redraws the room for every
+   frame of it. The dark coming down covers the whole room (and at the end it comes
+   with the confetti), so there it fades in 16 small steps instead of on every frame:
+   it looks the same, at a fraction of the work. The soft glows that grow when the
+   room grows (the fire's warmth over the room, the firelight, the star's glow) change
+   so little at a time that 4 steps are plenty. */
+@supports (-webkit-touch-callout: none) {
+  .r-night,
+  .is-night .r-night {
+    transition-timing-function: steps(16, jump-none);
+  }
+
+  .r-warmth,
+  .r-floor-glow,
+  .r-fire-glow,
+  .r-night-fireglow,
+  .r-star-glow {
+    transition-timing-function: steps(4, jump-none);
+  }
+}
+
 /* ...but a little light stays around the things she can still tap (the pools in
    #r-night-mask, and a warm glow around the main ones): the certificate once it
    hangs on the wall, her book once she has it */
@@ -2521,7 +2543,6 @@
 
 .mystery__body,
 .mystery__tag,
-.mystery__rays,
 .u-lid,
 .u-bow,
 .u-ribbon,
@@ -2578,7 +2599,7 @@
   isolation: isolate;
 }
 
-.question:is([data-stage="waiting"], [data-stage="gift-wait"]) .question__present svg {
+.question:is([data-stage="waiting"], [data-stage="gift-wait"]) .question__present svg:not(.mystery__rays) {
   filter: drop-shadow(0 0 6px rgb(255 214 120 / 0.3));
 }
 
@@ -2648,9 +2669,21 @@
   to { transform: translate(-70px, -300px) rotate(-40deg) scale(0.8); opacity: 0; }
 }
 
+/* The light from inside: a drawing of its own (index.html), right behind the present's.
+   It shines and sways for as long as she looks at her presents; as a drawing of its
+   own the phone's graphics chip moves it, instead of the phone redrawing the present
+   for every frame. */
+.question__present {
+  position: relative;
+  isolation: isolate;
+}
+
 .mystery__rays {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   opacity: 0;
-  transform-origin: 50% 78%; /* the middle of the box's opening */
+  transform-origin: 50% 44.6%; /* the middle of the box's opening (0, -103 in the drawing) */
 }
 
 .question.u-lid-off .mystery__rays {

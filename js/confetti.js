@@ -59,6 +59,14 @@ export function burstInside(box, shot) {
 
 // The pieces fly in the screen's own CSS pixels; `measure` says how big the
 // canvas is and how much to scale them.
+//
+// Light on the phone: every frame draws one shape per colour (all the pieces of
+// that colour together), not a separate drawing for each of the 200 pieces, and
+// pieces off the screen aren't drawn at all. The pieces move in steps of a 60th
+// of a second, whatever the screen does: on a busy frame they catch up instead of
+// slowing down, and on a 120 Hz screen they don't fly twice as fast.
+const STEP = 1000 / 60;
+
 function play(canvas, { x, y, count, width }, measure) {
   const dpr = Math.min(devicePixelRatio || 1, 2);
   const ctx = canvas.getContext("2d");
@@ -83,19 +91,15 @@ function play(canvas, { x, y, count, width }, measure) {
       h: 3 + Math.random() * 4,
       rot: Math.random() * Math.PI,
       spin: (Math.random() - 0.5) * 0.35,
-      color: COLORS[(Math.random() * COLORS.length) | 0],
+      color: (Math.random() * COLORS.length) | 0,
     };
   });
+  const byColor = COLORS.map((_, c) => pieces.filter((p) => p.color === c));
 
   const start = performance.now();
+  let steps = 0;
 
-  function frame(now) {
-    const t = now - start;
-    if (Math.round(size.width * dpr) !== canvas.width) resize();
-    ctx.setTransform(dpr * size.scale, 0, 0, dpr * size.scale, 0, 0);
-    ctx.clearRect(0, 0, size.width / size.scale, size.height / size.scale);
-    ctx.globalAlpha = Math.max(0, 1 - Math.max(0, t - DURATION * 0.6) / (DURATION * 0.4));
-
+  function move() {
     for (const p of pieces) {
       p.vy += 0.28 * scale;      // gravity
       p.vx *= 0.985;             // air drag
@@ -103,17 +107,55 @@ function play(canvas, { x, y, count, width }, measure) {
       p.x += p.vx;
       p.y += p.vy;
       p.rot += p.spin;
+    }
+  }
 
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.rotate(p.rot);
-      ctx.scale(1, Math.cos(p.rot * 2)); // fake 3D flutter
-      ctx.fillStyle = p.color;
-      ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
-      ctx.restore();
+  function frame(now) {
+    const t = now - start;
+    if (Math.round(size.width * dpr) !== canvas.width) resize();
+    // as many 60ths of a second as have passed (at least one on the first frame, at most 6 at once)
+    const due = Math.min(steps + 6, Math.max(1, Math.floor(t / STEP) + 1));
+    while (steps < due) {
+      move();
+      steps += 1;
     }
 
-    if (t < DURATION) requestAnimationFrame(frame);
+    const w = size.width / size.scale;
+    const h = size.height / size.scale;
+    ctx.setTransform(dpr * size.scale, 0, 0, dpr * size.scale, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    ctx.globalAlpha = Math.max(0, 1 - Math.max(0, t - DURATION * 0.6) / (DURATION * 0.4));
+
+    let left = 0; // pieces that can still be seen (or come back into view)
+    for (let c = 0; c < COLORS.length; c++) {
+      let drawn = 0;
+      ctx.beginPath();
+      for (const p of byColor[c]) {
+        if (p.y > h + 20 && p.vy > 0) continue; // fallen out at the bottom: gone for good
+        left += 1;
+        if (p.x < -20 || p.x > w + 20 || p.y < -20) continue; // off the screen for now
+        drawn += 1;
+        // the piece: a rectangle turned by `rot`, squashed by the flutter (a fake 3D tumble)
+        const cos = Math.cos(p.rot);
+        const sin = Math.sin(p.rot);
+        const hw = p.w / 2;
+        const hh = (p.h / 2) * Math.abs(Math.cos(p.rot * 2));
+        const ax = cos * hw;
+        const ay = sin * hw;
+        const bx = -sin * hh;
+        const by = cos * hh;
+        ctx.moveTo(p.x - ax - bx, p.y - ay - by);
+        ctx.lineTo(p.x + ax - bx, p.y + ay - by);
+        ctx.lineTo(p.x + ax + bx, p.y + ay + by);
+        ctx.lineTo(p.x - ax + bx, p.y - ay + by);
+        ctx.closePath();
+      }
+      if (!drawn) continue;
+      ctx.fillStyle = COLORS[c];
+      ctx.fill();
+    }
+
+    if (t < DURATION && left > 0) requestAnimationFrame(frame);
     else canvas.remove();
   }
 

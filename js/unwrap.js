@@ -48,7 +48,7 @@ export function setupUnwrap({ dialog, present, setStage, isGuessed, onDone }) {
   const svg = present.querySelector("svg");
   const bow = svg.querySelector(".u-bow");
   const lid = svg.querySelector(".u-lid");
-  const rays = svg.querySelector(".mystery__rays");
+  const rays = present.querySelector(".mystery__rays"); // a drawing of its own, behind the present
   const inside = svg.querySelector(".mystery__inside");
   const torn = svg.querySelector(".u-torn");
   const inner = svg.querySelector(".u-inner");
