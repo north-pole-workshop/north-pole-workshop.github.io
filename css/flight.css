@@ -697,27 +697,6 @@
   2% { opacity: 0.95; }
 }
 
-/* What isn't in view yet (or not any more) keeps still: while she reads her boarding
-   pass only the wing light blinks, and in the air only what goes by moves. */
-.flight:not(.is-taxi) .fv-flamingos *,
-.flight.is-night .fv-flamingos *,
-.flight:not(.is-takeoff) .fv-cloudsea__drift,
-.flight:not(.is-ocean) .fv-stars *,
-.flight:not(.is-night) :is(.fv-nl, .fv-snow) *,
-.flight.is-landing :is(.fv-cloudsea__drift, .fv-stars *) {
-  animation: none;
-}
-
-/* on an iPhone the wing light flashes in steps: then nothing at the gate needs a new frame
-   every 1/60 s (css/room.css, "one beat") */
-@supports (-webkit-touch-callout: none) or (-apple-pay-button-style: inherit) {
-  .fmap__ping { animation-timing-function: steps(18); }
-
-  .fv-strobe {
-    animation-timing-function: steps(2);
-  }
-}
-
 /* taxi: the terminal slides by */
 .flight.is-taxi .fv-gate {
   transform: translateX(-150px);

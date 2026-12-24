@@ -217,11 +217,13 @@ canvas {
 .btn--quiet {
   color: var(--snow);
   text-shadow: none;
-  background: rgb(8 26 21 / 0.5);
+  background: rgb(8 26 21 / 0.38);
   box-shadow:
     inset 0 0 0 1.5px rgb(255 255 255 / 0.28),
     inset 0 1px 0 rgb(255 255 255 / 0.12),
     0 4px 12px rgb(0 0 0 / 0.18);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
 }
 
 .btn--quiet:active {
@@ -602,11 +604,11 @@ dialog {
   overflow: visible;
 }
 
-/* (nowhere on the site is anything blurred that lies behind something else: on a phone that's
-   work for the graphics chip on every frame) */
 dialog::backdrop {
   background:
-    radial-gradient(ellipse at 50% 45%, rgb(20 40 32 / 0.68), rgb(3 10 8 / 0.9));
+    radial-gradient(ellipse at 50% 45%, rgb(20 40 32 / 0.55), rgb(3 10 8 / 0.86));
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
 }
 
 /* Writing paper: faint lines, a margin, a soft grain and slightly warm edges */
@@ -1320,10 +1322,6 @@ html.is-arriving::after {
   flex-direction: column;
   min-height: 100vh;
   min-height: 100dvh;
-  /* something that sticks out for a moment (the eraser over the edge of the board) doesn't
-     make the page slide sideways */
-  overflow-x: hidden;
-  overflow-x: clip;
   /* stop accidental text selection and callouts while tapping fast */
   user-select: none;
   -webkit-user-select: none;
@@ -1749,8 +1747,10 @@ html.is-arriving::after {
   font-weight: 600;
   white-space: nowrap;
   color: var(--snow);
-  background: rgb(8 20 16 / 0.72);
+  background: rgb(8 20 16 / 0.55);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14), 0 4px 14px rgb(0 0 0 / 0.25);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
   pointer-events: none;
   opacity: 0;
   transform: translate(-50%, 140%);
@@ -1760,36 +1760,6 @@ html.is-arriving::after {
 .live-badge.is-on {
   opacity: 1;
   transform: translate(-50%, 0);
-}
-
-/* In a game, on a phone with the browser's bars in view, the button she plays with is right
-   there at the bottom ("Gooien", the camera's shutter). So there it's a small "Live" in the
-   corner: she knows it from the living room, with who's watching on it. */
-@media (max-height: 830px) {
-  .game-page .live-badge {
-    left: auto;
-    right: max(8px, var(--safe-right, env(safe-area-inset-right)));
-    gap: 6px;
-    padding: 5px 10px 5px 8px;
-    font-size: 0.75rem;
-    transform: translateY(140%);
-  }
-
-  .game-page .live-badge.is-on {
-    transform: none;
-  }
-
-  .game-page .live-badge__who {
-    display: none;
-  }
-}
-
-/* (sideways the board is on the right: the other corner then) */
-@media (orientation: landscape) and (max-height: 560px) {
-  .game-page .live-badge {
-    right: auto;
-    left: max(8px, var(--safe-left, env(safe-area-inset-left)));
-  }
 }
 
 .live-badge__dot {
@@ -1963,43 +1933,6 @@ html.is-arriving::after {
   from { opacity: 0; transform: translate(-50%, 30px) scale(0.8); }
 }
 
-/* In a game it drops in at the top, over the bar, and a bit smaller: lower down it would lie on
-   the dice, on the scale she's reading or on the camera's shutter for five seconds. The same with
-   her presents: there the words, the photo and the buttons are at the bottom. (While she's
-   unwrapping it stays low: her hands are at the top then.) */
-:is(
-  .game-page,
-  .question:is([data-stage="guess"], [data-stage="gift-open"], [data-stage="pause"], [data-stage="pause-over"], [data-stage="revealed"]),
-  .question.is-photo[data-stage="gifts"]
-) .cheer-message {
-  top: max(6px, var(--safe-top, env(safe-area-inset-top)));
-  bottom: auto;
-  padding: 6px 16px 8px;
-  animation-name: cheer-in-top;
-}
-
-:is(
-  .game-page,
-  .question:is([data-stage="guess"], [data-stage="gift-open"], [data-stage="pause"], [data-stage="pause-over"], [data-stage="revealed"]),
-  .question.is-photo[data-stage="gifts"]
-) .cheer-message.is-leaving {
-  transform: translate(-50%, -14px);
-}
-
-.game-page .cheer-message small {
-  font-size: 0.72rem;
-}
-
-.game-page .cheer-message p {
-  margin-top: 0;
-  font-size: 1.5rem;
-  line-height: 1.05;
-}
-
-@keyframes cheer-in-top {
-  from { opacity: 0; transform: translate(-50%, -30px) scale(0.8); }
-}
-
 .hug-btn[hidden] {
   display: none;
 }
@@ -2019,7 +1952,9 @@ html.is-arriving::after {
     max(16px, var(--safe-right, env(safe-area-inset-right)))
     max(16px, var(--safe-bottom, env(safe-area-inset-bottom)))
     max(16px, var(--safe-left, env(safe-area-inset-left)));
-  background: radial-gradient(ellipse at 50% 45%, rgb(14 34 27 / 0.76), rgb(4 12 9 / 0.91));
+  background: radial-gradient(ellipse at 50% 45%, rgb(14 34 27 / 0.6), rgb(4 12 9 / 0.86));
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
   animation: gate-in 400ms ease both;
 }
 

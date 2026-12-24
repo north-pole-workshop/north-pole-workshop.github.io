@@ -25,7 +25,7 @@
       <span class="status__route" id="status-route" hidden></span>
     </p>
     <h1><span id="watch-title">We kijken mee</span><small class="watch-local" id="watch-local" hidden></small></h1>
-    <button class="btn btn--quiet btn--small" id="watch-sound" type="button">Zet geluid aan</button>
+    <button class="btn btn--quiet btn--small" id="watch-sound" type="button" aria-pressed="false">Geluid uit</button>
     <button class="btn btn--quiet btn--small" id="fullscreen" type="button">Volledig scherm</button>
   </header>
 
@@ -81,12 +81,6 @@
         <p class="unveil__guess" id="pause-time"></p>
         <button class="btn unveil__btn" id="pause-btn" type="button">Ze mag weer verder!</button>
         <p class="unveil__hint" id="pause-hint">Pak jullie eigen cadeaus uit. Zij wacht zolang. Klaar? Druk dan op de knop, dan speelt ze verder.</p>
-      </section>
-
-      <!-- While she plays the game before her first present: get your own presents ready -->
-      <section class="unveil unveil--soon" id="heads-up" hidden aria-live="polite">
-        <p class="unveil__label" id="heads-up-title">Na dit spelletje krijgt ze haar eerste cadeau!</p>
-        <p class="unveil__hint" id="heads-up-text">Daarna is het pauze: tijd om jullie eigen cadeaus uit te pakken. Leg ze maar vast klaar!</p>
       </section>
 
       <section class="now" aria-live="polite">

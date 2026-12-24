@@ -20,7 +20,6 @@
 import { config } from "./config.js";
 import { loadProgress } from "./progress.js";
 import { sfx, ambience } from "./audio.js";
-import { throwSparks, roomIsStill } from "./lights.js";
 
 const NS = "http://www.w3.org/2000/svg";
 const ORNAMENT_SPOTS = [[372, 612], [556, 606], [512, 492], [470, 392], [506, 716], [424, 506]];
@@ -46,7 +45,7 @@ export function setupRoomGrows({ scene }) {
     o.setAttribute("transform", `translate(${x} ${y})`);
     o.dataset.note = String(ORNAMENT_NOTES[i]);
     o.dataset.present = present.id;
-    o.innerHTML = `<g class="r-ornament__swing" style="--turn:${15 + i}"><circle r="20" fill="transparent" pointer-events="all"/>
+    o.innerHTML = `<g class="r-ornament__swing"><circle r="20" fill="transparent" pointer-events="all"/>
       <path d="M 0 -27 V -14" stroke="#c9a06c" stroke-width="1.4"/>${ornamentArt(kind, present)}</g>`;
     tree?.append(o);
     ornaments.set(present.id, o);
@@ -70,12 +69,9 @@ export function setupRoomGrows({ scene }) {
 
   let shown = null; // what was applied last ({ level, hung, cards })
 
-  /**
-   * Show the room as far as she is. animate: the changes since last time grow in (fire, snow, cards...).
-   * progress: as far as she was then (normally: right now).
-   */
-  function refresh({ animate = false, progress = null } = {}) {
-    const p = progress ?? loadProgress();
+  /** Show the room as far as she is. animate: the changes since last time grow in (fire, snow, cards...). */
+  function refresh({ animate = false } = {}) {
+    const p = loadProgress();
     const n = level(p);
     if (!animate) scene.classList.add("is-growing-quiet");
     scene.dataset.level = String(n);
@@ -127,7 +123,7 @@ export function setupRoomGrows({ scene }) {
     spark.innerHTML = `<g class="r-tree-spark__y"><circle r="14" fill="url(#r-bulb-glow)"/><circle r="3.4" fill="#fff8dc"/></g>`;
     spark.style.transform = `translateX(${from.x}px)`;
     spark.firstElementChild.style.transform = `translateY(${from.y}px)`;
-    document.getElementById("scene-top").append(spark);
+    scene.append(spark);
     requestAnimationFrame(() => requestAnimationFrame(() => {
       spark.style.transform = `translateX(${to[0]}px)`;
       spark.firstElementChild.style.transform = `translateY(${to[1] - 12}px)`;
@@ -142,12 +138,26 @@ export function setupRoomGrows({ scene }) {
 
   // ---------- the fire, once it's really going: a spark now and then ----------
 
+  const sparks = document.getElementById("sparks");
   let sparking = 0;
   function sparkTimer(n) {
     clearInterval(sparking);
-    if (n < 4 || reducedMotion) return;
+    if (n < 4 || reducedMotion || !sparks) return;
     sparking = setInterval(() => {
-      if (!roomIsStill()) throwSparks(2 + Math.floor(Math.random() * 3));
+      if (document.hidden) return;
+      for (let i = 0; i < 2 + Math.floor(Math.random() * 3); i++) {
+        const spark = document.createElementNS(NS, "circle");
+        spark.setAttribute("class", "r-spark");
+        spark.setAttribute("cx", (1300 + (Math.random() - 0.5) * 50).toFixed(1));
+        spark.setAttribute("cy", (712 + Math.random() * 20).toFixed(1));
+        spark.setAttribute("r", (1.2 + Math.random() * 1.8).toFixed(1));
+        spark.setAttribute("fill", Math.random() < 0.5 ? "#ffd166" : "#ff9b3d");
+        spark.style.setProperty("--dx", `${((Math.random() - 0.5) * 60).toFixed(0)}px`);
+        spark.style.setProperty("--dy", `${(-(60 + Math.random() * 70)).toFixed(0)}px`);
+        spark.style.setProperty("--d", `${(0.8 + Math.random() * 0.6).toFixed(2)}s`);
+        sparks.append(spark);
+        setTimeout(() => spark.remove(), 1500);
+      }
     }, n >= 6 ? 2600 : 4200);
   }
 

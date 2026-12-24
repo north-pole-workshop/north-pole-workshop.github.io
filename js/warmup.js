@@ -2,40 +2,37 @@
 //  Warming up the games. Once she has found a present, its game's files are
 //  fetched quietly in the background while she looks around the room, one
 //  at a time, so tapping the present opens the game straight away, even on
-//  a slow connection on Bonaire. At the end the same goes for her book. It only
-//  fills the browser's normal cache; nothing else is stored, and a failed fetch
-//  is simply skipped.
+//  a slow connection on Bonaire. It only fills the browser's normal cache;
+//  nothing else is stored, and a failed fetch is simply skipped.
 // ==========================================================================
 
 const SITE_ROOT = new URL("../", import.meta.url);
-const MAX_FILES = 80;  // per game, more than any game here has
+const MAX_FILES = 60;  // per game, more than any game here has
 const queue = [];
 const fetched = new Set(); // every file warmed up this visit
 let busy = false;
 
-/** Warm up a game: its page, stylesheets, pictures and every module it imports. Resolves when that's done. */
-export async function warmUp(gameFolder, { delay = 0 } = {}) {
+/** Warm up a game: its page, stylesheets and every module it imports. */
+export function warmUp(gameFolder, { delay = 0 } = {}) {
   if (!gameFolder) return;
   const url = new URL(gameFolder, SITE_ROOT).href;
-  if (fetched.has(url) || queue.some((job) => job.url === url)) return;
-  if (delay) await new Promise((resolve) => setTimeout(resolve, delay));
-  await new Promise((done) => {
-    queue.push({ url, done });
+  if (fetched.has(url) || queue.includes(url)) return;
+  setTimeout(() => {
+    queue.push(url);
     run();
-  });
+  }, delay);
 }
 
 async function run() {
   if (busy) return;
   busy = true;
   while (queue.length) {
-    const { url, done } = queue.shift();
+    const page = queue.shift();
     try {
-      await warmGame(url);
+      await warmGame(page);
     } catch {
       // offline for a moment: the game just loads as usual later
     }
-    done();
   }
   busy = false;
 }
@@ -45,13 +42,6 @@ async function get(url) {
   const response = await fetch(url, { priority: "low" });
   return response.ok ? response.text() : "";
 }
-
-// what a file asks for in turn: the modules a script imports (import ... from "./x.js",
-// export ... from, import("./y.js")), the pictures and fonts of a stylesheet
-const ASKS = {
-  ".js": /(?:\bfrom\s*|\bimport\s*\(?\s*)["'](\.{1,2}\/[^"']+)["']/g,
-  ".css": /\burl\(\s*["']?(?!data:|#)([^"')]+)["']?\s*\)/g,
-};
 
 async function warmGame(pageUrl) {
   const html = await get(pageUrl);
@@ -67,9 +57,9 @@ async function warmGame(pageUrl) {
     if (fetched.has(file) || !file.startsWith(SITE_ROOT.href) || file.includes("/vendor/")) continue;
     count += 1;
     const text = await get(file);
-    const asks = ASKS[/\.\w+$/.exec(file)?.[0]];
-    if (!asks) continue;
-    for (const match of text.matchAll(asks)) {
+    if (!file.endsWith(".js")) continue;
+    // the modules this one imports (import ... from "./x.js", export ... from, import("./y.js"))
+    for (const match of text.matchAll(/(?:\bfrom\s*|\bimport\s*\(?\s*)["'](\.{1,2}\/[^"']+)["']/g)) {
       const next = new URL(match[1], file).href;
       if (!fetched.has(next) && !todo.includes(next)) todo.push(next);
     }

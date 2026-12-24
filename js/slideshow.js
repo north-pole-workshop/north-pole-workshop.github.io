@@ -22,7 +22,6 @@
 //  copy keeps that quick.
 // ==========================================================================
 
-import { roomIsStill } from "./lights.js";
 import { albumCandidates, loads, markFamilySeen, familySeenUpTo } from "./photos.js";
 
 const PERIOD = 7000;       // how long each photo stays (the two frames take turns, half of this apart)
@@ -188,7 +187,7 @@ export function setupSlideshow({ onNewPrints = () => {} } = {}) {
   let turn = 0;
   function tick() {
     turn += 1;
-    if (roomIsStill()) return; // (behind the pause, say: nobody would see it)
+    if (document.hidden) return;
     const f = turn % 2 ? mantel : wall; // the little frame, then the big one, and so on
     if (!f || f.held || f.busy || Date.now() < f.notBefore) return;
     change(f);

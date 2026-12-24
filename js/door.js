@@ -3,9 +3,8 @@
 //  knocks, and the door swings open into the living room. Her first tap
 //  also switches the sound on (browsers need a tap before playing sound).
 //
-//  Not shown when she comes back from a game, or when she opens the link
-//  again halfway through the evening (js/hub.js). Add ?door to the address
-//  to see it again while testing.
+//  Not shown when she comes back from a game. Add ?door to the address to
+//  see it again while testing.
 // ==========================================================================
 
 import { config } from "./config.js";
@@ -16,22 +15,11 @@ const ENTERED_KEY = "secret-santa-entered";
 
 export function doorNeeded({ force = false, returning = false } = {}) {
   if (force) return true;
-  if (returning) {
-    markEntered(); // (and she stays inside when she comes back from a game or her book)
-    return false;
-  }
+  if (returning) return false;
   try {
     return sessionStorage.getItem(ENTERED_KEY) !== "1";
   } catch {
     return true;
-  }
-}
-
-function markEntered() {
-  try {
-    sessionStorage.setItem(ENTERED_KEY, "1");
-  } catch {
-    // fine
   }
 }
 
@@ -103,7 +91,11 @@ export function showDoor(onEntered) {
     // the living room comes out from behind the door (js/hub.js kept it hidden)
     document.body.classList.remove("is-outdoors");
     screen.classList.add("is-entering");
-    markEntered();
+    try {
+      sessionStorage.setItem(ENTERED_KEY, "1");
+    } catch {
+      // fine
+    }
     setLivePage({ kind: "hub" });
     liveEvent("door", { step: "inside" });
     await wait(reducedMotion ? 300 : 1150);

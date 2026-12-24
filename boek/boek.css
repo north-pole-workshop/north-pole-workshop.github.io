@@ -195,28 +195,6 @@ html:has(> body.book-page) {
   transform: translate(-50%, 0);
 }
 
-/* On a phone with the browser's bars in view it would lie on the page: a small "Live" in the
-   corner then, next to the page buttons (as in the games) */
-@media (orientation: portrait) and (max-height: 830px) {
-  .book-page .live-badge {
-    top: auto;
-    bottom: max(10px, var(--safe-bottom, env(safe-area-inset-bottom)));
-    left: max(8px, var(--safe-left, env(safe-area-inset-left)));
-    gap: 6px;
-    padding: 5px 10px 5px 8px;
-    font-size: 0.75rem;
-    transform: translateY(140%);
-  }
-
-  .book-page .live-badge.is-on {
-    transform: none;
-  }
-
-  .book-page .live-badge__who {
-    display: none;
-  }
-}
-
 @keyframes bk-hint {
   0% { opacity: 0; transform: translate(-50%, 10px); }
   10%, 82% { opacity: 1; transform: translate(-50%, 0); }
@@ -1141,13 +1119,6 @@ html:has(> body.book-page) {
   0%, 78%, 100% { transform: rotate(0); }
   84% { transform: rotate(-10deg); }
   90% { transform: rotate(5deg); }
-}
-
-/* on an iPhone in small steps, so the phone can rest while he sits still (css/room.css,
-   "On an iPhone: one beat") */
-@supports (-webkit-touch-callout: none) or (-apple-pay-button-style: inherit) {
-  .bk-eyes { animation-timing-function: steps(4); }
-  .bk-tail { animation-timing-function: steps(8); }
 }
 
 @media print {

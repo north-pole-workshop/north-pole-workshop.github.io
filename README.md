@@ -14,9 +14,9 @@ No build step, no frameworks, just HTML, CSS and JavaScript modules served by Gi
 
 **Mistletoe.** The cat on the armchair, who talks to her all evening, is called Mistletoe.
 
-**She flies in.** Mare is on Bonaire this Christmas, so it starts with a short flight from
-Bonaire's pink airport to Rozenburg, and then she knocks on your front door. See "The flight
-from Bonaire" below.
+**She flies in.** Mare is on Bonaire this Christmas, so every visit starts with a short flight
+from Bonaire's pink airport to Rozenburg, and then she knocks on your front door. See "The
+flight from Bonaire" below.
 
 **She keeps the evening.** At the very end Mistletoe gives her a book about her whole evening,
 written from what actually happened: her flight, the cookie she iced, her prints, the jar she
@@ -63,8 +63,6 @@ js/flight.js           the flight from Bonaire to Rozenburg at the start of each
 js/door.js             the front door she knocks on when she lands
 js/room-life.js        lamp, sleigh, fire, ornament notes, music box, stocking names
 js/room-grows.js       the room growing with her evening: ornaments, the fire, the snow, cards
-js/lights.js           the lights that twinkle over the room, and the fire's sparks
-js/beat.js             on an iPhone: everything that keeps moving steps on one beat (stays cool)
 js/village.js          the gingerbread village the caught cookies build (drawn in here too)
 js/runaways.js         the five runaway gingerbread cookies
 js/finale.js           the celebration after the reveal, and the certificate on the wall
@@ -74,8 +72,7 @@ js/storybook.js        Mistletoe's notebook on the armchair, which becomes her b
 js/audio.js            all music and sound effects, made in the browser
 js/cheers.js           the family's cheers popping up on her screen, and her hugs back
 js/progress.js         saves progress in the browser (localStorage)
-js/version.js          when this version was made (shown on the watch page, before she's on)
-js/warmup.js           loads the games in the background, so they open quickly
+js/warmup.js           loads a found present's game in the background, so it opens quickly
 js/game-kit.js         what every game imports: setupGame(), win(), showRibbon(), shuffle()
 js/confetti.js         the confetti burst
 js/live.js             sends her screen to the watch page (live view)
@@ -104,8 +101,7 @@ games/template/        a starter to copy for each new game
 games/memory/          a finished example game (memory) you can use or copy
 
 assets/                icons, link preview image, fonts (+ their licenses)
-assets/scenes/         the rooms the games are played in: walls, garlands, counters, furniture;
-                       and the darkness and the fire's warmth over the living room (room-*.webp)
+assets/scenes/         the rooms the games are played in: walls, garlands, counters, furniture
 photos/                <- her photos go here (see photos/README.txt for the file names)
 ```
 
@@ -138,7 +134,7 @@ and open `http://<your-computer's-local-IP>:8000` on the phone. Or just push and
 | `boek/?demo` | Her Christmas book, filled with a made-up evening, to look at before Christmas Eve. Nothing is saved. In dev mode the room also has **Kerstboek** (her real book so far) and **Voorbeeldboek** (this one). |
 | `?dev=off` | Leave dev mode. |
 | `?reset` | Clear all progress on this device: the games she played, games left halfway, her prints, the family's photos and the journal of her evening (her book starts over too). |
-| `?door` | Show the flight and the front door again (normally once per visit, and not halfway through the evening). |
+| `?door` | Show the flight and the front door again (normally once per visit). |
 | `?noflight` | Skip the flight this time and start at the front door. |
 | `?start` | Play without the family watching: skips the waiting screen ("Even wachten...") until this browser tab is closed. For testing, and the way out on the day if the live view won't work at all. |
 | `?live=off` | Stop this device from sending to the watch page, remembered on this device (no waiting screen either). Use it on your own phone while testing. `?live=on` undoes it. |
@@ -227,8 +223,6 @@ what's left to fill in (see "Klaar voor kerstavond?" below).
    grows out of it with the thing from her list ("Van je verlanglijstje: Houten
    keukengerei?") and your teaser. After a moment (or a tap) the card flies to the wish list
    on the wall and the line writes itself, and Mistletoe says how many presents are left.
-   There's no button on that card on purpose: a lone "Nog een keer spelen" there looks like
-   the way on. It's on the card when she taps an opened present later.
    The room grows along: the fire burns bigger, the snow outside gets heavier and a card
    joins the others on the mantel (see "The room grows with her evening" below).
 3. **Her wish list** is a paper taped to the wall between the photo frame and the fireplace:
@@ -317,9 +311,7 @@ picks for itself: the first real present and the first one that isn't.)
    after 90 seconds without your sign she may anyway, as at the end.)
 3. She unwraps it by hand, like the big present at the end: the bow, the paper, the lid, and
    out comes what it is ("Voorraadpotten!", only what she really gets) with its
-   `realPhoto` and `realMessage`. The photo is always shown whole, as big as it can be with
-   the words and "Verder" still in view (the sizes are in `css/room.css`, "What she really
-   gets, in a photo").
+   `realPhoto` and `realMessage`.
 4. **The pause.** "Even pauze. Nu is Rozenburg aan de beurt!" Mistletoe holds up a "Pauze!"
    sign while everyone at home opens their presents. She can send hearts, laughs and
    claps from her screen; they float up over the watch page. Your cheers, messages and photos
@@ -329,18 +321,12 @@ picks for itself: the first real present and the first one that isn't.)
 5. When you press it, her screen says "De pauze is voorbij! Je mag weer verder!", and with
    "Verder spelen" she's back in the room, where every present can be played again.
 
-**Her phone is locked when you press?** Or she's answering a message: her phone then puts the
-page to sleep, and nothing arrives. The laptop remembers it, says "Doorgegeven!" and "Zodra
-Mare haar telefoon weer voor zich heeft, speelt ze verder", and says it again until her page has
-heard it, which is as soon as she's back. "Ze mag uitpakken!" works the same way. A message on
-WhatsApp gets her back sooner.
-
 **Just in case.** Without a watch page, or when the laptop has been gone for a minute, she
 sees "Verder spelen" herself. After half an hour, a small "Zelf verder spelen" appears anyway.
 A reload carries on where she was (waiting for your sign, unwrapping, or the pause).
 
-**Getting ready.** While she plays her second game, a gold card at the top of the watch page
-says "Na dit spelletje krijgt Mare haar eerste cadeau!", so you can get your own presents out.
+**Getting ready.** While she plays her second game, the watch page's list says "Na dit
+spelletje krijgt Mare haar eerste cadeau!", so you can get your own presents out.
 `firstGift.pause: false` skips the pause (the other presents then turn up right after her
 first present); `firstGift.afterGames: 0` keeps every real present for the big present at
 the end, with every present in the room from the start.
@@ -362,7 +348,7 @@ There are no notes or windows with a close button. Instead:
   (at most three times a visit).
 - **Hint cards** (`js/hints.js`) grow out of the opened present, with a thin bar showing how
   long until they go by themselves. A tap anywhere puts it away (a fresh one flies to the wish
-  list). Tapping the opened present later brings it back, then with "Nog een keer spelen".
+  list). Tapping the opened present again brings it back, with "Nog een keer spelen".
 - **In the games** a win or a finished baking step shows a gift tag on a ribbon across the
   screen (`showRibbon()` in `js/game-kit.js`). Its button fills up and it carries on by itself
   (about 4 seconds between steps, 5 to 9 after a win, depending on how much there is to
@@ -380,10 +366,7 @@ There are no notes or windows with a close button. Instead:
 
 ## The flight from Bonaire
 
-A visit starts on Bonaire. (Not when she opens the link again halfway through the evening,
-from the chat with you, say: then she's straight back where she was. Once Mistletoe has given
-her the book, the next visit starts with the flight again.) Through an aeroplane window she
-sees the pink terminal of
+Each visit starts on Bonaire. Through an aeroplane window she sees the pink terminal of
 Flamingo Airport with its palm trees, and her boarding pass lies in front of her: Kerstvlucht
 KV 2512, Bonaire to Rozenburg, seat 24A, class "Familie". She taps it to board (that tap also
 switches the sound on, which browsers only allow after a tap). Then, in about 15 seconds:
@@ -459,18 +442,13 @@ To move a hiding spot or where presents land, edit the numbers in `js/room.js` (
 spot's `zone` is the invisible area she can grab). The drawing itself is plain SVG in
 `index.html`: each `slot-*` group sits just behind the furniture that hides its present.
 
-**In the dark** (the lamp off, and after the celebration) a dark picture lies over the room,
-see-through around the things she can still tap: `assets/scenes/room-dark-1.webp`, `-2` once
-the certificate hangs on the wall, and `-3` once she has her book. (They cover x -1000 to 2600
-and y -125 to 1125 of the drawing.) Over it come the lights that burn in the dark (`#night` in
-`index.html`), with a warm glow (`.r-halo`) around the main things. The gingerbread village
-has light of its own, and its finished buildings' windows glow in the dark. The presents and
-the envelope lie on top of the darkness, so they're always bright.
-
-**The layers.** The room is one drawing, with a few layers over it (`.stage` in `index.html`):
-the fire's warmth and the darkness (pictures), the lights in the dark and the things she picks
-up (drawings), and the lamps (`js/lights.js`): the snow outside the window, a little glow over
-every light in the drawing, and the fire's sparks. "Keeping her phone cool" explains why.
+**In the dark** (the lamp off, and after the celebration) a dark layer lies over the room
+(`#night` in `index.html`), with holes of light around the things she can tap: one ellipse
+per thing in `#r-night-mask`, plus a warm glow (`.r-halo`) around the main ones. Add or move
+an ellipse there to light something else. The certificate's and the book's only show once
+they're there, the mistletoe's after the reveal (`css/room.css`, "A room that reacts"). The
+gingerbread village has a pool of its own, and its finished buildings' windows glow in the
+dark. The presents and the envelope lie on top of the dark layer, so they're always bright.
 
 ## Extras that make the room come alive
 
@@ -517,7 +495,7 @@ every light in the drawing, and the fire's sparks. "Keeping her phone cool" expl
   above the armchair: the real certificate, painted into the frame, listing every game with
   her stars and the runaways she caught. Tapping it zooms in; "Opslaan als foto" saves it to
   her phone as `Kerstdiploma.png` (or shares it straight to WhatsApp and the like).
-- **Play again.** Tap a played present: its hint card shows her best stars and a "Nog een keer
+- **Play again.** A played present's hint card shows her best stars and a "Nog een keer
   spelen" button ("Ga voor drie sterren" below three), so she can go for three stars. The
   certificate always shows her best.
 
@@ -610,69 +588,103 @@ the old music box did (`MUSIC_LEVEL`).
 
 ## Keeping her phone cool
 
-Her phone has a long evening: an hour and a half or more of moving pictures, with the family
-watching along. This was measured in Safari's engine, which every browser on an iPhone uses
-(WebKitGTK: the same engine for the page itself, on a virtual screen of 390 x 844 with 2x
-pixels). It's how many milliseconds of every second the processor is at work on the page and on
-painting it, while nobody touches it, and how many frames a second came out:
+Her phone was working hard all evening: measured like her phone (Chrome's engine at
+390×844 with 3× pixels, the family's watch page connected), the flight, the front door,
+the living room and the ending kept a whole processor core busy, and each game more than
+half of one. Now it does a lot less, and nothing she sees or does has changed:
 
-| While nothing is touched | Before | Now |
-| --- | --- | --- |
-| The flight | 652 ms, 7 frames | 62 ms, 54 frames |
-| The front door | 432 ms, 20 frames | 206 ms, 52 frames |
-| The living room | 566 ms, 9 frames | 274 ms, 28 frames |
-| ...by the fire, later on | 518 ms, 9 frames | 224 ms, 30 frames |
-| ...with her photos in the frames | 642 ms, 7 frames | 316 ms, 24 frames |
-| ...in the dark | 680 ms, 4 frames | 420 ms, 18 frames |
-| The pause | 240 ms, 3 frames | 12 ms, 60 frames |
-| The celebration, as it gets dark (1x pixels) | 695 ms, 7 frames | 207 ms, 30 frames |
+| Part of the evening | Before | After | The page's own thread, before → after |
+| --- | --- | --- | --- |
+| The flight | 97% | 29% | 97% → 4% |
+| The front door | 94% | 24% | 89% → 4% |
+| Living room, early | 94% | 45% | 86% → 8% |
+| Living room, late | 93% | 48% | 86% → 8% |
+| Kerstbakkerij | 61% | 50% | 18% → 1% |
+| Klik & Print | 58% | 51% | 14% → 1% |
+| Dobbelavond | 57% | 49% | 16% → 1% |
+| Kerst in een pot | 63% | 53% | 19% → 1% |
+| Her Christmas book | 27% | 25% | 5% → 3% |
+| The ending, lights down | 100% | 79% | 97% → 33% |
 
-(A real iPhone gets more frames out of both: there a graphics chip puts the layers together,
-here the processor had to do that as well. The work in the table is the phone's either way.)
+(CPU of the whole browser, in % of one core; the old and new version measured in turns,
+two runs each. The page's own thread runs the scripts, styles, layout and painting: when
+it's busy, taps wait and the phone gets warm. What's left is mostly the graphics chip
+moving the animations you can see, which is what it's built for, and the music. In this
+test the processor also does the graphics chip's part, so the totals overstate that part.)
 
-**The one thing to know about an iPhone.** Its graphics chip can move, turn and fade a whole
-element (a `<div>`, an `<img>`, a complete `<svg>`) by itself, for next to nothing. Whatever
-moves *inside* a drawing, the phone paints again: for every frame, with everything under it. The
-living room is one big drawing with a hundred little things that move, all over the place, so an
-iPhone used to paint nearly the whole room 60 times a second, all evening. (Chrome's engine
-gives such things to the graphics chip as well, so there it never showed.) That's why:
+What made the difference:
 
-- **The lights, the snow and the sparks are elements of their own**, in a layer over the
-  drawing (`js/lights.js`, `.lamps` in `css/room.css`). Each lamp takes its place, colour and
-  rhythm from the light it lies over; the drawn one burns low and still underneath.
-- **What does move in a drawing goes in small steps, all on the same beat** of a tenth of a
-  second, and in between the phone rests (`css/room.css`, "On an iPhone: one beat", and
-  `js/beat.js`). The steps are too small to see. Everything that swings now and then (the
-  stockings, the baubles, the sign) hangs still most of the time. Elsewhere nothing changed.
-- **The darkness and the fire's warmth are pictures** that fade as a layer. The darkness was a
-  mask over the whole room, by far the slowest thing on the page.
-- **Behind a dialog the room stands still** (`is-still` on the page): the pause can take half
-  an hour. And nothing on the site is blurred that lies behind something else any more: that
-  kept the graphics chip busy for as long as it showed.
-- **The celebration has the phone to itself.** Only the fire moves while the confetti flies
-  (`is-party` on the room). The certificate, her wish list and the darkness are painted
-  beforehand, while she looks at her presents; the snow, the mistletoe and Mistletoe's words
-  each wait for their turn.
+- **The live badge.** The red dot in "Live met de familie" pulsed with an animated
+  shadow. A shadow has to be repainted on every frame, and with it the phone redid the
+  whole living room drawing: all evening, as long as the family watched. Its ring now
+  grows and fades (transform and opacity), which the graphics chip does by itself.
+- **No looping shadows or filters.** The kitchen meter's stripes slide instead of being
+  redrawn; the dice felt's glow, the mystery present's glow and the watch page's glowing
+  buttons fade a ready-made glow in and out; the boarding pass's shadow is painted once
+  and floats along with it; the book title's glint runs once every seven seconds.
+- **The living room hides behind the flight and the front door** (`is-outdoors` on the
+  page, switched off once by `js/door.js` as she walks in). Until then it has nothing to draw.
+- **Hidden eyes don't blink.** The chef cat (and Mistletoe in the room) swap their open eyes
+  for happy ones while they cheer. The blink kept running on the hidden eyes, and an
+  animation on something hidden can't be left to the graphics chip, so it woke the page on
+  every frame during the dice and jar games. Now only eyes that show blink.
+- **Sound.** The soft notes under the tune have fewer parts, and the music box and the fire
+  wake up half as often.
+- **The flight's clock** only changes the page when the minutes or kilometres change (every
+  change is also copied to the family's laptop).
 
-If you change things, these rules keep it this way:
+What was tried and taken out again: switching off the room's looping animations that were
+off the screen while she swiped (and making the dust motes and fairy lights move in small
+steps). It saved more in the measurements, but switching hundreds of animations on and off
+made the phone rebuild its drawing layers over and over (five times the drawing work while
+swiping). On a phone that can use up the graphics memory, the likely cause of parts of the
+screen turning black and the page then crashing. Every animation loops exactly as it did
+before again.
+
+**The end of the evening.** The frames dropped as the room went dark and the confetti
+sprayed. On an iPhone (Safari, and every other browser there, which all use Safari's
+engine) nothing inside a drawing like the living room can be left to the graphics chip:
+when the dark comes down over the whole room, the phone repaints the whole room for every
+frame of the fade. At the end that happened all at once: the dark, the fire's warm glow
+growing over the whole room, the confetti, the banner and the certificate being painted.
+What changed, while she sees the same:
+
+- **The dark comes down in 16 small steps on an iPhone**, not on every frame of the screen,
+  and the soft glows that grow with the room (the warmth over the room, the firelight, the
+  star) in 4. That's the `@supports (-webkit-touch-callout: none)` block in
+  `css/room.css`: only iPhones and iPads match it. Elsewhere the graphics chip does these
+  fades by itself, so they stay smooth there.
+- **The confetti draws one shape per colour per frame**, not a separate drawing for each of
+  the 200 pieces: 15 drawing steps a frame instead of about 1,150. Pieces off the screen
+  aren't drawn, it stops as soon as the last piece has fallen out, and the pieces move
+  in 60ths of a second whatever the screen does.
+- **The certificate is painted once the confetti has come down.** It isn't needed until
+  after the banner.
+- **The light from the big present** (when the lid comes off, and while she looks at her
+  presents) is a drawing of its own behind the present, which the graphics chip moves.
+
+Estimated the way Safari paints (Safari itself can't run where this was built; every change
+inside a drawing repaints that part of the screen): in the first 3 seconds of the celebration the phone repainted about 32 screens'
+worth per second, now 18; while she looks at her presents, about 17, now 6. In Chrome, which
+already hands these fades to the graphics chip, it measured the same before and after.
+
+If you change things, five rules keep it this way:
 
 - In anything that loops, animate only `transform` and `opacity`. A looping shadow, filter,
-  background position or clip path makes the phone paint on every frame.
-- Something new that keeps moving: make it an element of its own if you can. If it has to be
-  inside a drawing, give it `steps()` in the "one beat" block, each step a tenth of a second.
-- Nothing that moves by itself goes *inside* `#scene`; the lamps lie beside it. The camera
-  makes `#scene` bigger to look at something closely, and with a moving layer in it an iPhone
-  stretches the picture it had instead of drawing it sharp.
-- Don't switch animations on and off again and again to save work, as she looks around for
-  instance. It was tried: it made phones rebuild their layers over and over, until parts of the
-  screen turned black and the page crashed. Once, at the start or the end of something (the
-  front door, a dialog), is fine.
+  background position or clip path makes the phone repaint on every frame.
+- Don't switch animations on and off while she plays to save work (on many things at once
+  least of all): leave loops running. Switching a whole part of the page once, the way the
+  front door uncovers the room, is fine.
 - Something hidden with `display: none` shouldn't keep a looping animation: give it
   `animation: none` in the same rule that hides it. And don't pause animations
-  (`animation-play-state: paused`): in Chrome that makes the phone redo the page's styles on
-  every frame.
-- Only change the page when something actually changed: the live view copies every change to
-  the laptop.
+  (`animation-play-state: paused`, or `.pause()` on them): in Chrome a paused animation
+  makes the phone redo the page's styles on every frame.
+- Only change the page when something actually changed: the live view copies every change
+  to the laptop.
+- Inside a drawing (an `<svg>`, like the living room or the big present), don't fade or move
+  anything big: on an iPhone it's repainted on every frame. Something big that moves gets a
+  drawing of its own (like the present's light), and a fade over the whole room gets steps
+  on an iPhone (the `@supports` block in `css/room.css`).
 
 ## Her photos and the surprise
 
@@ -862,7 +874,7 @@ present (her stars: the average of pairing and photos). Like every present it's 
 
 | Step | What she does | Stars for |
 | --- | --- | --- |
-| 1. Koppelen (`pair.js`) | Taps the printer to switch it on, and a Bluetooth list fills up: three MiniPrints and some silly devices ("Rudolf's rode neus", "Oma's breimachine"). She flips the printer over to read its name on the label, picks hers, then taps back the colour code its light blinks (3 colours the first time, 4 in the full version; it blinks it again after ten quiet seconds). A test print rolls out: "Hallo Mare!" | Few mistakes |
+| 1. Koppelen (`pair.js`) | Taps the printer to switch it on, and a Bluetooth list fills up: three MiniPrints and some silly devices ("Rudolf's rode neus", "Oma's breimachine"). She flips the printer over to read its name on the label, picks hers, then taps back the colour code its light blinks (3 colours the first time, 4 in the full version). A test print rolls out: "Hallo Mare!" | Few mistakes |
 | 2. Fotojacht (`hunt.js`) | Looks through a camera at a snowy Dutch village: swipe to look around, pinch (or 1×/2×/3×) to zoom. The photos to take: the robin while it sings, Mistletoe while he waves from one of his hiding spots, and (in the full version) Santa's sleigh in front of the moon. Each photo gets stars and a tip from Mistletoe; she prints it or tries again | Big enough, in the middle, the right moment, and not blurry (hold still) |
 | 3. Kerst-selfie (`selfie.js`) | Asked first. With "Camera aan" her front camera fills the viewfinder, she drags a Santa hat, antlers and a red nose onto her face, and a 3-2-1 countdown takes the photo. With "Liever niet" (or no camera) Mistletoe prints a selfie of his own instead, or your `photos/fotoprinter.jpg` if you add one | |
 
@@ -1069,7 +1081,7 @@ far" list next to it. Connect the laptop to a TV if you can.
 
 - The same page, with the same CSS files and her phone's own notch and home-bar margins.
 - Her sounds: every sound effect on her phone plays on the laptop too (switch sound on with
-  "Zet geluid aan"). Her music box and the crackling fire stay on her phone.
+  "Geluid uit"). Her music box and the crackling fire stay on her phone.
 - Her confetti, at the same spot on her screen.
 - Between pages, the present's wrapping paper stays over her screen until the next page
   arrives, then tears open, just as it did for her. Going into a game, you see her paper
@@ -1080,14 +1092,11 @@ far" list next to it. Connect the laptop to a TV if you can.
   naar Kerstbakkerij", "Mare is even in een andere app").
 
 While the watch page is connected, her screen shows a small "Live met de familie" badge,
-so she knows. (In the games and the book it's only "Live", in a corner: on an iPhone with
-Safari's bars in view, the button she plays with is right at the bottom.) Only the quest's own
-pages are shared, never the rest of her phone.
+so she knows. Only the quest's own pages are shared, never the rest of her phone.
 
 **Cheer her on** ("Moedig Mare aan"). The watch page has buttons for hearts, applause and
 the like, a few quick phrases ("Je kunt het!", "Bijna!") and a box to type a short message.
-They pop up on her screen while she plays; in a game at the top, so they never lie on the dice
-or the scale. To change the quick phrases, edit the `data-say`
+They pop up on her screen while she plays. To change the quick phrases, edit the `data-say`
 buttons in `watch/index.html`. While the family is watching, a heart appears in her top
 bar: tapping it sends a hug ("Stuur de familie een knuffel"), which fills the laptop with
 hearts. The reveal at the end has a hug button too.
@@ -1120,12 +1129,11 @@ day or two before and have a look.
 "Een écht cadeau voor Mare!", with "Ze mag uitpakken!": then she unwraps her first present.
 After it, a green one for the pause, "Mare mag weer verder!" (see "Her first present, and the
 pause" above). At the end, when she has guessed, the gold panel comes back with her guess.
-They're yours to press (and if her phone is locked just then, it still gets there: see the same
-part above). Then she unwraps the present herself, with her finger (the bow, the
+They're yours to press: then she unwraps the present herself, with her finger (the bow, the
 paper, the lid, then each real present), and you see every rip of the paper (see "How Wat zou
 het worden? plays" above).
 
-**Sound on the laptop.** Click "Zet geluid aan" in the top bar to switch on the laptop's sound: it
+**Sound on the laptop.** Click "Geluid uit" in the top bar to switch on the laptop's sound: it
 then plays every sound effect she hears (and a few bells when she's waiting for your sign).
 
 **How it works.** Her page and the watch page connect directly with WebRTC through
@@ -1157,8 +1165,7 @@ To keep it smooth on both ends:
 
 At the start of each visit her phone shows a waiting screen, "Even wachten... De familie in
 Rozenburg zet het scherm klaar", until the watch page is connected and showing her screen.
-Then it says "De familie kijkt mee!" and she can tap her boarding pass (or she's back where she
-was, when she opens the link again halfway). A game page she opens
+Then it says "De familie kijkt mee!" and she can tap her boarding pass. A game page she opens
 straight from a link waits the same way. Once she's in, she stays in for the rest of the visit:
 if the connection drops halfway through a game, her game carries on and the live view
 reconnects by itself.
@@ -1227,7 +1234,7 @@ the plan B handy:
 - Open the watch page a few minutes before she starts, and leave it open. Keep the laptop
   plugged in, and set it not to sleep (the watch page asks the laptop to keep its screen on,
   but a power plan can still win). Check that "Klaar voor kerstavond?" says all is well, and
-  click "Zet geluid aan" once so you hear her sounds too.
+  click "Geluid uit" once so you hear her sounds too.
 - She's waiting and nothing happens? After 15 seconds read her the code from the laptop.
 - Her waiting screen says "Is je internet aan?": her phone can't reach anything; check her
   Wi-Fi or data.
@@ -1281,8 +1288,7 @@ git push
 
 GitHub Pages updates a minute or two after each push (check the **Actions** tab).
 Browsers may keep the old version for up to 10 minutes, so test in a private tab if
-a change doesn't show up. The watch page says which version is online: open it before she's
-on, and look under "Klaar voor kerstavond?" (the last line, from `js/version.js`).
+a change doesn't show up.
 
 ## Good to know
 

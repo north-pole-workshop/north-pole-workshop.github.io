@@ -280,7 +280,7 @@ export async function playSelfie({ camera, printer, say, talk }) {
       return { src: own.src, caption: own.caption || caption, kind: "photo" };
     }
     say("Dan maak ik wel een selfie. Cheese!", "happy");
-    const village = freeze(camera.scene, { x: 860, y: 160, w: 560, h: 840 });
+    const village = freeze(camera.scene, { x: 860, y: 260, w: 560, h: 840 });
     return { src: await catSelfie(village), caption: `Selfie van ${config.catName ?? "Mistletoe"}`, kind: "cat" };
   }
 }

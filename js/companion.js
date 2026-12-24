@@ -113,12 +113,12 @@ export function setupCompanion({ cat = null } = {}) {
   });
 
   // Keep clear of the greeting, the buttons and the "Live" badge at the top (only the
-  // ones above her; while the camera is close the greeting and the badge fade, so she can go higher)
+  // ones above her; while the camera is close the greeting fades, so she can go higher)
   function placeBelowTopBar() {
     const focused = document.body.classList.contains("is-focused");
     const left = root.getBoundingClientRect().left || 10;
     const right = left + Math.min(440, innerWidth - 20);
-    const parts = [focused ? null : ".room-hud h1", "#hud-tools", focused ? null : ".live-badge.is-on", ".game-bar"]
+    const parts = [focused ? null : ".room-hud h1", "#hud-tools", ".live-badge.is-on", ".game-bar"]
       .filter(Boolean)
       .map((selector) => document.querySelector(selector)?.getBoundingClientRect())
       .filter((r) => r && r.height && r.right > left && r.left < right);
