@@ -1542,6 +1542,13 @@
   pointer-events: none;
 }
 
+/* a little lower on a phone, so it doesn't lie on what Mistletoe says */
+@media (orientation: portrait) {
+  .deluxe-box {
+    padding-top: clamp(130px, 22vh + 44px, 214px);
+  }
+}
+
 .deluxe-box__box,
 .deluxe-box__hint {
   pointer-events: auto;

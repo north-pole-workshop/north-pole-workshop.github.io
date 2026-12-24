@@ -8,6 +8,7 @@
 //  The newest watch page wins: an older one steps aside when asked.
 // ==========================================================================
 
+import { VERSION } from "../js/version.js";
 import { config } from "../js/config.js";
 import { burst, burstInside } from "../js/confetti.js";
 import { configureAudio, sfx, setSound, onSoundChange, soundSettings, engineSound } from "../js/audio.js";
@@ -19,6 +20,7 @@ import { firstGiftAfter, pauseAfterFirstGift } from "../js/progress.js";
 configureAudio({ key: "secret-santa-watch-sound", defaults: { sound: false, music: false }, allowMusic: false });
 
 const QUIET_AFTER_MS = 20000;   // between pages this long = she's probably gone
+const SAY_AGAIN = 3000;         // a sign she hasn't heard yet is said again this often
 const WRAPS = {
   cranberry: ["var(--cranberry)", "var(--gold)"],
   frost: ["var(--frost)", "var(--snow)"],
@@ -65,6 +67,8 @@ let current = null;        // the open connection from her current page
 let sessions = [];         // replay layers, newest last
 let shown = null;          // the layer on screen
 let quietTimer = null;
+let given = null;          // your last sign (she may unwrap, she may go on), until her page has heard it
+let givenTimer = null;
 const unwrapped = new Set();
 let runaways = 0;
 
@@ -198,11 +202,13 @@ function onHerEvent(tag, data = {}) {
         if (typeof data.runaways === "number") runaways = data.runaways;
         renderShelf();
       }
+      forgetOldSign(data);
       if (data.question === "waiting") showUnveil(data.guess);
       else if (data.question === "gift-wait") showGiftSign();
       else hideUnveil();
       if (data.question === "pause") showPause();
       else hidePause();
+      headsUp(""); // (unless she's playing the game before her first present: just below)
       if (data.kind === "door") {
         setNow(`${name} staat`, "voor de voordeur");
         addToFeed(`${name} staat voor de voordeur`);
@@ -567,6 +573,7 @@ function onHerEvent(tag, data = {}) {
     // ---------- her first real present, and the pause after it ----------
 
     case "gift1":
+      headsUp("");
       showGiftSign();
       setNow(`${name} krijgt`, "haar eerste cadeau!");
       addToFeed(`Er is een écht cadeau voor ${name}! Het hoort bij „${data.title}”. Druk op de knop als jullie klaar zijn`, { big: true });
@@ -574,6 +581,7 @@ function onHerEvent(tag, data = {}) {
       break;
 
     case "gift1-opening":
+      signHeard();
       hideUnveil();
       setNow(`${name} mag`, "haar eerste cadeau uitpakken!");
       addToFeed(`${name} mag haar eerste cadeau uitpakken!`, { big: true });
@@ -586,6 +594,7 @@ function onHerEvent(tag, data = {}) {
       break;
 
     case "pause":
+      if (!data.resumed) signHeard(); // a new pause: a sign from before it doesn't count
       showPause();
       setNow("Pauze!", "Nu zijn jullie aan de beurt");
       if (!data.resumed) {
@@ -603,6 +612,7 @@ function onHerEvent(tag, data = {}) {
       break;
 
     case "pause-over":
+      signHeard();
       hidePause();
       setNow(`${name} speelt`, "weer verder!");
       addToFeed(data.by === "self" ? `${name} speelt weer verder` : `${name} mag weer verder!`, { big: true, detail: data.minutes ? `Na ${data.minutes} ${data.minutes === 1 ? "minuut" : "minuten"} pauze` : "" });
@@ -630,6 +640,7 @@ function onHerEvent(tag, data = {}) {
       break;
 
     case "opening":
+      signHeard();
       hideUnveil();
       setNow(`${name} mag`, "het grote cadeau uitpakken!");
       addToFeed(`${name} mag het grote cadeau uitpakken!`, { big: true });
@@ -1348,6 +1359,10 @@ function stepAside() {
   device.classList.remove("is-between", "is-away", "is-stalled");
   curtain.hidden = true;
   setNow("Meekijken gaat verder", "op een ander scherm");
+  signHeard();
+  hideUnveil();
+  hidePause();
+  headsUp("");
   setStatus("replaced");
 }
 
@@ -1556,7 +1571,7 @@ function accept(conn) {
     log("her page's link closed", conn.kind, conn.claimId ?? "");
     current = null;
     setCheerable(false);
-    hideUnveil();
+    if (!given) hideUnveil();
     updateRoute();
     if (engine) {
       engine.stop(0.6);
@@ -1893,20 +1908,24 @@ const unveilButton = $("unveil-btn");
 function showUnveil(guess) {
   $("unveil-label").textContent = `${name} wacht op jullie teken!`;
   $("unveil-guess").textContent = guess?.length ? `Haar gok: ${guess.join(", ")}` : guess ? "Haar gok: geen idee!" : "";
-  $("unveil-hint").textContent = "Druk wanneer jullie er klaar voor zijn. Dan pakt ze het grote cadeau zelf uit, met haar vinger, en jullie kijken mee.";
-  unveilButton.disabled = false;
-  unveilButton.textContent = "Ze mag uitpakken!";
-  unveil.hidden = false;
+  showUnwrapButton("big", "Druk wanneer jullie er klaar voor zijn. Dan pakt ze het grote cadeau zelf uit, met haar vinger, en jullie kijken mee.");
 }
 
 // her first real present, after two games
 function showGiftSign() {
   $("unveil-label").textContent = `Een écht cadeau voor ${name}!`;
   $("unveil-guess").textContent = "";
-  $("unveil-hint").textContent = "Roep iedereen erbij en druk op de knop. Dan pakt ze haar eerste cadeau zelf uit, met haar vinger, en jullie kijken mee.";
+  showUnwrapButton("gift", "Roep iedereen erbij en druk op de knop. Dan pakt ze haar eerste cadeau zelf uit, met haar vinger, en jullie kijken mee.");
+}
+
+let unwrapMoment = ""; // which present the button is for: "gift" (her first) or "big"
+function showUnwrapButton(moment, hint) {
+  unwrapMoment = moment;
+  $("unveil-hint").textContent = hint;
   unveilButton.disabled = false;
   unveilButton.textContent = "Ze mag uitpakken!";
   unveil.hidden = false;
+  if (given?.moment === moment) stillGiven(); // you already pressed it, and now she's back
 }
 
 function hideUnveil() {
@@ -1914,10 +1933,15 @@ function hideUnveil() {
 }
 
 unveilButton.addEventListener("click", () => {
-  if (!current?.open) return;
-  sendToHer("U");
-  unveilButton.disabled = true;
   unveilButton.textContent = "Daar gaat ze...";
+  giveSign({
+    moment: unwrapMoment,
+    text: "U",
+    panel: unveil,
+    button: unveilButton,
+    hint: $("unveil-hint"),
+    later: `Zodra ${name} haar telefoon weer voor zich heeft, mag ze uitpakken. Duurt het lang? Stuur haar even een appje.`,
+  });
 });
 
 // The pause after her first present: your turn to unwrap, then she may go on
@@ -1928,19 +1952,21 @@ let pauseTicker = null;
 $("pause-btn").textContent = `${name} mag weer verder!`;
 
 function showPause() {
-  if (!pause.hidden) return;
-  pauseSince = Date.now();
-  pauseButton.disabled = false;
-  pauseButton.textContent = `${name} mag weer verder!`;
-  $("pause-hint").textContent = `Pak jullie eigen cadeaus uit. ${name} wacht zolang (en stuurt misschien een hartje). Klaar? Druk dan op de knop, dan speelt ze verder.`;
-  const tick = () => {
-    const minutes = Math.floor((Date.now() - pauseSince) / 60000);
-    $("pause-time").textContent = minutes ? `${minutes} ${minutes === 1 ? "minuut" : "minuten"} pauze` : "";
-  };
-  tick();
-  clearInterval(pauseTicker);
-  pauseTicker = setInterval(tick, 15000);
-  pause.hidden = false;
+  if (pause.hidden) {
+    pauseSince = Date.now();
+    pauseButton.disabled = false;
+    pauseButton.textContent = `${name} mag weer verder!`;
+    $("pause-hint").textContent = `Pak jullie eigen cadeaus uit. ${name} wacht zolang (en stuurt misschien een hartje). Klaar? Druk dan op de knop, dan speelt ze verder.`;
+    const tick = () => {
+      const minutes = Math.floor((Date.now() - pauseSince) / 60000);
+      $("pause-time").textContent = minutes ? `${minutes} ${minutes === 1 ? "minuut" : "minuten"} pauze` : "";
+    };
+    tick();
+    clearInterval(pauseTicker);
+    pauseTicker = setInterval(tick, 15000);
+    pause.hidden = false;
+  }
+  if (given?.moment === "pause") stillGiven(); // you already pressed it, and now she's back
 }
 
 function hidePause() {
@@ -1949,11 +1975,65 @@ function hidePause() {
 }
 
 pauseButton.addEventListener("click", () => {
-  if (!current?.open) return;
-  sendToHer("G");
-  pauseButton.disabled = true;
   pauseButton.textContent = "Daar gaat ze weer...";
+  giveSign({
+    moment: "pause",
+    text: "G",
+    panel: pause,
+    button: pauseButton,
+    hint: $("pause-hint"),
+    later: `Zodra ${name} haar telefoon weer voor zich heeft, speelt ze verder. Duurt het lang? Stuur haar even een appje.`,
+  });
 });
+
+// ---------- Your sign, until she has heard it ----------
+//
+// Her phone may be locked, or she's answering a message in another app, just when you
+// press. Then the sign never arrives. So it's kept here and said again, every few
+// seconds and as soon as she's back, until her page has heard it.
+
+function giveSign(sign) {
+  given = sign;
+  sign.button.disabled = true;
+  if (current?.open) sendToHer(sign.text);
+  else {
+    sfx("blip");
+    stillGiven();
+  }
+  clearInterval(givenTimer);
+  givenTimer = setInterval(stillGiven, SAY_AGAIN);
+}
+
+/** She hasn't heard it yet: tell you so, and say it again if she's there. */
+function stillGiven() {
+  if (!given) return;
+  given.button.disabled = true;
+  given.button.textContent = "Doorgegeven!";
+  given.hint.textContent = given.later;
+  if (given.panel.hidden || !current?.open) return;
+  try {
+    current.send(given.text);
+  } catch {
+    // closing: again in a moment
+  }
+}
+
+function signHeard() {
+  given = null;
+  clearInterval(givenTimer);
+}
+
+/** Her page connects: a sign for something she's past by now (or from another evening) is over. */
+function forgetOldSign(data) {
+  if (!given) return;
+  const [stage, waiting] = {
+    gift: ["gift-wait", data.firstGift === "due"],
+    pause: ["pause", data.firstGift === "paused"],
+    big: ["waiting", Array.isArray(data.unwrapped) && data.unwrapped.length >= config.presents.length],
+  }[given.moment] ?? [];
+  // (just after a reload her page doesn't say yet where in the evening she is: keep it then)
+  if (!waiting || (data.question && data.question !== stage)) signHeard();
+}
 
 // "After this game: her first present" (so you can get your own presents ready)
 let announcedFor = "";
@@ -1961,14 +2041,26 @@ function announceFirstGift(data) {
   const n = firstGiftAfter();
   if (!n || data.firstGift !== "coming" || !Array.isArray(data.unwrapped)) return;
   const present = config.presents.find((p) => p.title === data.page);
-  if (!present || data.unwrapped.includes(present.id) || data.unwrapped.length !== n - 1 || announcedFor === present.id) return;
+  if (!present || data.unwrapped.includes(present.id) || data.unwrapped.length !== n - 1) return;
   // (it goes with a game she plays: this one, or one she already played)
   if (!present.real && !data.unwrapped.some((id) => config.presents.find((p) => p.id === id)?.real)) return;
+  const text = `Na dit spelletje krijgt ${name} haar eerste cadeau!`;
+  const detail = pauseAfterFirstGift() ? "Daarna is het pauze: tijd om jullie eigen cadeaus uit te pakken. Leg ze maar vast klaar!" : "";
+  // at the top of the panel for as long as she plays it, and once in the list
+  headsUp(text, detail);
+  if (announcedFor === present.id) return;
   announcedFor = present.id;
-  addToFeed(`Na dit spelletje krijgt ${name} haar eerste cadeau!`, {
-    big: true,
-    detail: pauseAfterFirstGift() ? "Daarna is het pauze: tijd om jullie eigen cadeaus uit te pakken. Leg ze maar vast klaar!" : "",
-  });
+  addToFeed(text, { big: true, detail });
+}
+
+/** The gold card at the top of the panel ("" puts it away). */
+function headsUp(text, detail = "") {
+  const card = $("heads-up");
+  if (!card) return; // (just after an update a browser can still have the old page with this new script)
+  card.hidden = !text;
+  if (!text) return;
+  $("heads-up-title").textContent = text;
+  $("heads-up-text").textContent = detail;
 }
 
 // ...and one line in the list for a flurry of them ("Mare stuurt ❤️😍😂")
@@ -2045,8 +2137,7 @@ soundToggle.addEventListener("click", () => {
   if (on) sfx("chime");
 });
 onSoundChange(({ sound }) => {
-  soundToggle.textContent = sound ? "Geluid aan" : "Geluid uit";
-  soundToggle.setAttribute("aria-pressed", String(sound));
+  soundToggle.textContent = sound ? "Zet geluid uit" : "Zet geluid aan";
 });
 
 function toggleFullscreen() {
@@ -2148,9 +2239,10 @@ async function readyCheck() {
   const there = roomPhotos.filter(([, found]) => found).length;
   if (missing.length) items.push(["tip", `Nog geen foto: ${listOf(missing)} (er hangt nu een geschilderd plaatje)`]);
   else if (there) items.push(["ok", `${there === 1 ? "1 foto" : `${there} foto's`} in de woonkamer`]);
-  if (!soundSettings().sound) items.push(["tip", `Klik bovenaan op „Geluid uit” om haar geluidjes ook op deze laptop te horen`]);
+  if (!soundSettings().sound) items.push(["tip", `Klik bovenaan op „Zet geluid aan” om haar geluidjes ook op deze laptop te horen`]);
   items.push(["tip", `Met „📸 Stuur een foto” krijgt ${name} een foto van jullie op haar scherm (de camera van deze laptop vraagt dan om toestemming)`]);
   items.push(["tip", `Aan het eind geeft ${cat} haar een boek over de hele avond, met jullie berichtjes en foto's erin.`, null, { href: "../boek/?demo", label: "Bekijk een voorbeeld" }]);
+  items.push(["ok", `Versie van de site: ${VERSION}`]);
   return items;
 }
 

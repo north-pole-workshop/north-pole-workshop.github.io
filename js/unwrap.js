@@ -93,6 +93,9 @@ export function setupUnwrap({ dialog, present, setStage, isGuessed, onDone }) {
       const piece = document.createElementNS(NS, "path");
       piece.setAttribute("d", d);
       piece.setAttribute("fill", spec.fill);
+      // a hair bigger than its shape, so the box doesn't shine through between the pieces
+      piece.setAttribute("stroke", spec.fill);
+      piece.setAttribute("stroke-width", "1.4");
       piece.setAttribute("class", "u-piece");
       piece.dataset.cx = cx.toFixed(0);
       piece.dataset.cy = cy.toFixed(0);
@@ -238,6 +241,7 @@ export function setupUnwrap({ dialog, present, setStage, isGuessed, onDone }) {
     $("unwrap-badge").hidden = true;
     $("unwrap-sub").textContent = touch ? "Scheur het papier open." : "Klik erop om het open te scheuren.";
     $("unwrap-photo").hidden = true;
+    dialog.classList.remove("is-photo");
     setTimeout(() => {
       gifts[giftIndex]?.el.classList.add("is-up");
       sfx("whoosh");
@@ -277,6 +281,7 @@ export function setupUnwrap({ dialog, present, setStage, isGuessed, onDone }) {
         img.src = photo.src;
         img.alt = name;
         img.hidden = false;
+        dialog.classList.add("is-photo"); // the big present makes room for it (css/room.css)
       });
     }
     liveEvent("unwrap-gift", { title: item.title, wish: giftNameOf(item), guessed, n: giftIndex + 1, of: gifts.length });

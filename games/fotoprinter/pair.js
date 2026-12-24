@@ -34,6 +34,7 @@ const OTHERS = [
   { name: "Sneeuwpop Henk", icon: "snowman", line: "Een sneeuwpop met bluetooth? Henk is lief, maar hij print niks." },
 ];
 const CODES = ["3K", "7Q", "9X", "5B", "2M", "8T", "4R"];
+const SHOW_AGAIN = 10000; // no colour tapped for this long: the lamp shows the code again
 
 export async function playPair({ printer, say, talk, full = true }) {
   const started = performance.now();
@@ -167,9 +168,23 @@ export async function playPair({ printer, say, talk, full = true }) {
 
   await new Promise((resolve) => {
     let at = 0;
+    let quiet = null;
+    // she was just looking at the family: after a quiet while the lamp shows it once more
+    const againLater = () => {
+      clearTimeout(quiet);
+      quiet = setTimeout(async () => {
+        at = 0;
+        say("Nog een keer! Kijk naar het lampje op je printer...");
+        await showCode();
+        say("Tik nu dezelfde kleuren na!");
+        againLater();
+      }, SHOW_AGAIN);
+    };
+    againLater();
     codeBox.addEventListener("click", async function tap(event) {
       const key = event.target.closest(".code-key");
       if (!key || key.disabled) return;
+      againLater();
       const c = Number(key.dataset.color);
       sfx("led", c);
       printer.led(COLORS[c]);
@@ -178,6 +193,7 @@ export async function playPair({ printer, say, talk, full = true }) {
         dots[at].classList.add("is-done");
         at += 1;
         if (at === code.length) {
+          clearTimeout(quiet);
           codeBox.removeEventListener("click", tap);
           setKeys(false);
           resolve();
@@ -190,8 +206,10 @@ export async function playPair({ printer, say, talk, full = true }) {
       sfx("nope");
       buzz(30);
       say(`Oeps, dat was ${COLOR_NAMES[c]}. Kijk nog eens goed!`, "oops");
+      clearTimeout(quiet);
       await showCode();
       say("Jij weer!");
+      againLater();
     });
   });
 

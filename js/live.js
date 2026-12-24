@@ -909,7 +909,7 @@ function setBadge(on) {
     badge = document.createElement("div");
     badge.className = "live-badge";
     badge.setAttribute("role", "status");
-    badge.innerHTML = `<span class="live-badge__dot" aria-hidden="true"></span>Live met de familie`;
+    badge.innerHTML = `<span class="live-badge__dot" aria-hidden="true"></span><span>Live<span class="live-badge__who"> met de familie</span></span>`;
     document.body.append(badge);
   }
   badge?.classList.toggle("is-on", on);

@@ -36,6 +36,7 @@ import {
   markIntroSeen,
   secretSeen,
   revealedYear,
+  loadProgress,
   resetEnding,
   firstGift,
   firstGiftAfter,
@@ -51,6 +52,8 @@ import { fillPhotos } from "./photos.js";
 import { setupMemories } from "./memories.js";
 import { sfx, sfxAt, buzz, soundButton } from "./audio.js";
 import { setupRoomLife } from "./room-life.js";
+import "./beat.js";
+import { setupLights } from "./lights.js";
 import { setupRoomGrows } from "./room-grows.js";
 import { setupVillage } from "./village.js";
 import { setupRunaways } from "./runaways.js";
@@ -76,7 +79,8 @@ const SCROLL_KEY = "secret-santa-room-scroll";
 const SWIPED_KEY = "secret-santa-room-swiped";
 
 const room = document.getElementById("room");
-const scene = document.getElementById("scene");
+const scene = document.getElementById("scene"); // the whole room, in layers (index.html)
+const drawing = document.getElementById("scene-top"); // one of its drawings: they all have the same units
 const zoneLayer = document.getElementById("zone-layer");
 const outLayer = document.getElementById("out-layer");
 const heldLayer = document.getElementById("held-layer");
@@ -269,7 +273,7 @@ scene.addEventListener("pointerdown", (event) => {
 scene.addEventListener("pointermove", (event) => {
   if (!drag || event.pointerId !== drag.pointerId) return;
   const { gift } = drag;
-  const scale = scene.getScreenCTM()?.a || 1;
+  const scale = drawing.getScreenCTM()?.a || 1;
   const dx = (event.clientX - drag.x0) / scale;
   const dy = (event.clientY - drag.y0) / scale;
   drag.moved = Math.max(drag.moved, Math.hypot(event.clientX - drag.x0, event.clientY - drag.y0));
@@ -514,7 +518,7 @@ const canPan = () => room.scrollWidth > room.clientWidth + 4;
 
 function scrollToSceneX(x, smooth) {
   if (camera.isFocused()) return; // never slide the room away from under a close look at something
-  const matrix = scene.getScreenCTM();
+  const matrix = drawing.getScreenCTM();
   if (!matrix || !canPan()) return;
   const left = matrix.a * x + matrix.e - room.getBoundingClientRect().left + room.scrollLeft;
   room.scrollTo({ left: left - room.clientWidth / 2, behavior: smooth && !reducedMotion ? "smooth" : "auto" });
@@ -898,8 +902,11 @@ function startQuestion() {
 // The end: the celebration once the big present is open, then the secret behind the frame,
 // and last of all Mistletoe's book about the evening (right away if there's no secret)
 async function celebrate() {
-  wishlist.render(); // her wish list: the real ones circled "Echt!" (by what they really are), her guesses marked
-  grows.refresh({ animate: true }); // (the reveal: the star shines, mistletoe above the mantel)
+  if (!listReady) wishlist.render(); // her wish list: the real ones circled "Echt!" (by what they really are), her guesses marked
+  // (the reveal: the star shines, mistletoe above the mantel. Once the confetti has come down:
+  // everything at once is a lot for the phone, and nobody would see it)
+  const revealed = loadProgress();
+  setTimeout(() => grows.refresh({ animate: true, progress: revealed }), finale.hasHappened() || reducedMotion ? 0 : 3600);
   await finale.maybeCelebrate();
   grows.refresh({ animate: true }); // (the celebration: the fire at its warmest, the cat's hat)
   if (memories.hasSecret() && !secretSeen()) whenLookingAround(() => memories.nudgeSecret(), 1200);
@@ -936,6 +943,7 @@ fillPhotos(scene);
 const companion = setupCompanion({ cat: document.getElementById("cat") });
 // the room grows with her evening: ornaments, the fire, the snow... (before roomLife: the
 // ornaments it adds ring a note too)
+setupLights(scene);
 const grows = setupRoomGrows({ scene });
 const roomLife = setupRoomLife({ scene, bubbleAt });
 const village = setupVillage({ companion });
@@ -943,7 +951,23 @@ const runaways = setupRunaways({ scene, bubbleAt, scrollToSceneX, village, compa
 const finale = setupFinale({ scene, scrollToSceneX, roomLife, runawayTotal: runaways.total, companion });
 const memories = setupMemories({ bubbleAt, scrollToSceneX, companion, onLetterClosed: () => whenLookingAround(() => storybook.give(), 900) });
 const storybook = setupStorybook({ companion, scrollToSceneX, hasSecret: () => memories.hasSecret() });
-const question = setupQuestion({ onDone: celebrate, onFirstGiftOpened: () => wishlist.render(), onFirstGiftDone: afterFirstGift });
+let listReady = false; // her wish list shows the real ones already
+const question = setupQuestion({
+  onDone: celebrate,
+  // while she looks at everything she got: get ready what the celebration needs
+  onRevealed: () => {
+    finale.prepare();
+    wishlist.render();
+    listReady = true;
+    warmUp("boek/", { delay: 3000 }); // her book, for after the letter
+  },
+  onFirstGiftOpened: () => wishlist.render(),
+  onFirstGiftDone: afterFirstGift,
+});
+// while that dialog fills the screen, the room behind it stands still (css/room.css)
+const questionDialog = document.getElementById("question");
+new MutationObserver(() => document.body.classList.toggle("is-still", questionDialog.open))
+  .observe(questionDialog, { attributes: true, attributeFilter: ["open"] });
 const wishlist = setupWishlist({
   companion,
   onBigQuestion: () => startQuestion(),
@@ -1000,22 +1024,31 @@ function settleIn() {
   }
 }
 
+// Halfway through the evening (something found, and Mistletoe's book not given yet) she may open
+// the link again, from the chat with the family: then she's straight back where she was, instead
+// of flying in all over again
+const halfway = () => anyFoundNow() && !storybook.isGiven();
+// she only starts once the family is watching (js/gate.js; ?start skips it)
+const gated = gateNeeded();
 if (justUnwrapped) {
   resetIdle();
   playUnwrap(justUnwrapped);
-} else if (doorNeeded({ force: forceDoor })) {
+} else if (doorNeeded({ force: forceDoor, returning: halfway() })) {
   // a new visit: fly in from where she is, then knock on the front door. The
   // living room waits unseen behind both, with nothing to draw until she
   // walks in (js/door.js uncovers it)
   document.body.classList.add("is-outdoors");
   if (flightWanted() && !params.has("noflight")) showFlight(() => showDoor(settleIn));
   else showDoor(settleIn);
-} else {
+} else if (!gated) {
   settleIn();
 }
-// she only starts once the family is watching (js/gate.js; ?start skips it)
-if (gateNeeded()) showGate();
-
+if (gated) {
+  const open = showGate();
+  // straight back in the room: carry on once the gate opens (the pause and the big moments
+  // are dialogs, and those would come out on top of it)
+  if (!justUnwrapped && !document.body.classList.contains("is-outdoors")) open.then(settleIn);
+}
 
 // presents she has found but not played yet: get their games ready in the background
 for (const gift of gifts.values()) {

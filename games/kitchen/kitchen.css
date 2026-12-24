@@ -167,6 +167,14 @@
   92% { transform: rotate(-4deg); }
 }
 
+/* on an iPhone in small steps, so the phone can rest while he sits still (css/room.css,
+   "On an iPhone: one beat") */
+@supports (-webkit-touch-callout: none) or (-apple-pay-button-style: inherit) {
+  .chef__face:is([data-mood="neutral"], [data-mood="oops"]) .chef__eyes--open,
+  .chef__ear--left,
+  .chef__ear--right { animation-timing-function: steps(4); }
+}
+
 /* his words on a little card of warm paper */
 .chef__bubble {
   position: relative;

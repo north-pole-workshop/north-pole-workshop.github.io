@@ -18,6 +18,7 @@ import { sfx } from "./audio.js";
 
 const room = document.getElementById("room");
 const scene = document.getElementById("scene");
+const layers = [scene, document.getElementById("lamps-stage")]; // what the camera moves: the room, and the lamps over it
 const back = document.getElementById("camera-back");
 const chips = document.getElementById("camera-chips");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -57,8 +58,7 @@ export const camera = {
     const { options } = current;
     current = null;
     setChips([]);
-    scene.style.transition = reducedMotion ? "none" : `transform ${DURATION}ms cubic-bezier(0.22, 1, 0.36, 1)`;
-    scene.style.transform = "";
+    move("");
     document.body.classList.remove("is-focused");
     zoomingOut = true;
     listeners.forEach((fn) => fn(false));
@@ -131,9 +131,15 @@ function apply() {
   const tx = free.left + free.width / 2 - s.left - scale * cx;
   const ty = middle - s.top - scale * cy;
 
-  scene.style.transformOrigin = "0 0";
-  scene.style.transition = reducedMotion ? "none" : `transform ${DURATION}ms cubic-bezier(0.22, 1, 0.36, 1)`;
-  scene.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${scale.toFixed(3)})`;
+  move(`translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px) scale(${scale.toFixed(3)})`);
+}
+
+function move(transform) {
+  for (const layer of layers) {
+    layer.style.transformOrigin = "0 0";
+    layer.style.transition = reducedMotion ? "none" : `transform ${DURATION}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+    layer.style.transform = transform;
+  }
 }
 
 // Turn the phone, resize the window: aim again

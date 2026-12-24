@@ -26,7 +26,8 @@ export function setupFinale({ scene, scrollToSceneX, roomLife, runawayTotal, com
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const allUnwrapped = () => config.presents.every((p) => isUnwrapped(p.id));
   const catName = config.catName ?? "Mistletoe";
-  let canvas = null; // the certificate, drawn once per visit (and again after the celebration)
+  let canvas = null;   // the certificate, drawn once per visit (and again after the celebration)
+  let prepared = null; // the certificate for the celebration, painted beforehand
 
   if (finaleYear()) {
     scene.classList.add("is-certified");
@@ -40,16 +41,18 @@ export function setupFinale({ scene, scrollToSceneX, roomLife, runawayTotal, com
     if (finaleYear() || !allUnwrapped() || !revealedYear()) return;
     markFinale();
     liveEvent("finale", {});
-    // the certificate is painted once the confetti has come down (it's only needed after the
-    // banner): painting it is a lot of work for the phone, which would make the confetti stutter
-    const painting = wait(reducedMotion ? 0 : 2800).then(paintWall);
+    // painting the certificate is a lot of work for the phone, which would make the confetti
+    // stutter: it was done while she looked at her presents (prepare), or else it waits until the
+    // confetti has come down
+    const painting = prepared ?? wait(reducedMotion ? 0 : 2800).then(paintWall);
 
+    scene.classList.add("is-party"); // (css/room.css: the dark comes down without painting the room again)
     roomLife.setNight(true, { quiet: true });
     sfx("fanfare");
     setTimeout(() => sfx("bells"), 600);
     buzz([40, 60, 40, 60, 80]);
     burst(innerWidth / 2, innerHeight / 3, 200);
-    letItSnow(18000);
+    setTimeout(() => letItSnow(16600), 1400); // (after the first bang)
 
     const banner = $("finale-banner");
     $("finale-name").textContent = `${config.recipientName}!`;
@@ -70,11 +73,13 @@ export function setupFinale({ scene, scrollToSceneX, roomLife, runawayTotal, com
     sfx("chime");
     setTimeout(() => sfx("seal"), reducedMotion ? 0 : 420);
     await wait(reducedMotion ? 0 : 1100);
-    companion.say([
+    const looking = view();
+    // (Mistletoe speaks up when the camera is there: the two together are a lot for a phone)
+    setTimeout(() => companion.say([
       { text: "Kijk! Je diploma hangt aan de muur.", mood: "happy" },
       "Met al je sterren erop. Je kunt hem ook bewaren als foto!",
-    ], { interrupt: true });
-    await view();
+    ], { interrupt: true }), reducedMotion ? 0 : 750);
+    await looking;
   }
 
   function letItSnow(ms) {
@@ -135,7 +140,7 @@ export function setupFinale({ scene, scrollToSceneX, roomLife, runawayTotal, com
     let left;
     const gone = new Promise((resolve) => (left = resolve));
     const arrived = await camera.focus(frame, { measure: frameEdge, maxScale: 7, pad: 0.05, onRelease: () => left() });
-    scene.classList.remove("is-certifying");
+    scene.classList.remove("is-certifying", "is-party");
     if (arrived) camera.setChips([{ label: "Opslaan als foto", onClick: save }]);
     return gone;
   }
@@ -178,6 +183,12 @@ export function setupFinale({ scene, scrollToSceneX, roomLife, runawayTotal, com
   });
 
   return {
+    /** Everything is open and nothing moves: a good moment to paint what the celebration needs. */
+    prepare() {
+      if (finaleYear() || !allUnwrapped()) return;
+      scene.classList.add("is-party"); // the darkness, still see-through
+      prepared ??= paintWall();
+    },
     /** Run the finale if everything is unwrapped and it hasn't happened yet. */
     maybeCelebrate: () => celebrate(),
     hasHappened: () => Boolean(finaleYear()),

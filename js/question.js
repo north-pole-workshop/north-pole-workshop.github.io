@@ -34,7 +34,7 @@ import { nameOf, giftNameOf, guessedPresent, guessOptions, scoreWords } from "./
 const $ = (id) => document.getElementById(id);
 const SELF_OPEN_AFTER = 90 * 1000; // waiting this long for the family's sign, she may open it herself
 
-export function setupQuestion({ onDone = () => {}, onFirstGiftOpened = () => {}, onFirstGiftDone = () => {} } = {}) {
+export function setupQuestion({ onDone = () => {}, onRevealed = () => {}, onFirstGiftOpened = () => {}, onFirstGiftDone = () => {} } = {}) {
   const dialog = $("question");
   const present = $("question-present");
   const openButton = $("question-open");
@@ -236,6 +236,8 @@ export function setupQuestion({ onDone = () => {}, onFirstGiftOpened = () => {},
     const box = present.getBoundingClientRect();
     burst(box.left + box.width / 2, box.top + box.height / 3, 220, dialog);
     setTimeout(() => duckMusic(false), 2500);
+    // (when the confetti is down and she's looking at what she got)
+    setTimeout(() => dialog.open && stage === "revealed" && onRevealed(), 4000);
     const guess = savedGuess() ?? [];
     liveEvent("unveil", { real: realOnes().map(giftNameOf), first: firstOne() ? giftNameOf(firstOne()) : null, guess: guess.map(wishOf), score: scoreText(guess) });
     if (matchMedia("(pointer: fine)").matches) $("unveil-close").focus({ preventScroll: true });

@@ -11,8 +11,8 @@
 import { config } from "./config.js";
 import { sfx, sfxAt, buzz, setMusic, setSound, soundSettings, onSoundChange, musicPlaying } from "./audio.js";
 import { liveEvent } from "./live.js";
+import { throwSparks, roomIsStill } from "./lights.js";
 
-const NS = "http://www.w3.org/2000/svg";
 const NIGHT_KEY = "secret-santa-night";
 
 export function setupRoomLife({ scene, bubbleAt }) {
@@ -85,13 +85,13 @@ export function setupRoomLife({ scene, bubbleAt }) {
     bubbleAt(glass, "Ho ho ho!");
     liveEvent("sleigh", {});
   });
-  setTimeout(() => !document.hidden && flySleigh(false), 12000);
-  setInterval(() => !document.hidden && flySleigh(false), 50000);
+  // now and then by itself, for whoever happens to look outside (not while the room stands still)
+  setTimeout(() => !roomIsStill() && flySleigh(false), 12000);
+  setInterval(() => !roomIsStill() && flySleigh(false), 50000);
 
   // ---------- the fire: sparks ----------
 
   const fireplace = $("fireplace");
-  const sparks = $("sparks");
   let roarTimer = null;
 
   onActivate($("firebox"), () => {
@@ -104,21 +104,7 @@ export function setupRoomLife({ scene, bubbleAt }) {
       fireplace.classList.remove("is-roaring");
       scene.classList.remove("is-roaring-night");
     }, 1500);
-    if (!reducedMotion) {
-      for (let i = 0; i < 16; i++) {
-        const spark = document.createElementNS(NS, "circle");
-        spark.setAttribute("class", "r-spark");
-        spark.setAttribute("cx", (1300 + (Math.random() - 0.5) * 70).toFixed(1));
-        spark.setAttribute("cy", (720 + Math.random() * 30).toFixed(1));
-        spark.setAttribute("r", (1.5 + Math.random() * 2.5).toFixed(1));
-        spark.setAttribute("fill", Math.random() < 0.5 ? "#ffd166" : "#ff9b3d");
-        spark.style.setProperty("--dx", `${((Math.random() - 0.5) * 120).toFixed(0)}px`);
-        spark.style.setProperty("--dy", `${(-(90 + Math.random() * 120)).toFixed(0)}px`);
-        spark.style.setProperty("--d", `${(0.7 + Math.random() * 0.7).toFixed(2)}s`);
-        sparks.append(spark);
-        setTimeout(() => spark.remove(), 1500);
-      }
-    }
+    if (!reducedMotion) throwSparks(16, { width: 70, from: [720, 750], size: [1.5, 4], drift: 120, rise: [90, 210], time: [0.7, 1.4] });
     sfxAt(fireplace, "crackle");
     buzz(12);
   });

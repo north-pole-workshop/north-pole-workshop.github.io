@@ -926,6 +926,10 @@
   display: none;
 }
 
+.unveil__guess:empty + .unveil__btn {
+  margin-top: 10px;
+}
+
 .unveil__btn {
   position: relative;
   isolation: isolate;
@@ -971,6 +975,20 @@
   margin: 10px 0 0;
   font-size: 0.85rem;
   color: var(--muted);
+}
+
+/* "after this game her first present, and then the pause": a quieter card, nothing to press yet */
+.unveil--soon {
+  padding: 12px 16px;
+  box-shadow: 0 0 0 2px var(--gold), 0 12px 30px rgb(0 0 0 / 0.3);
+  outline: none;
+}
+
+.unveil--soon .unveil__hint {
+  margin-top: 4px;
+  font-size: 1rem;
+  color: var(--snow);
+  text-wrap: pretty;
 }
 
 /* the pause after her first present: green, your turn */
@@ -1207,8 +1225,9 @@ body[data-state="live"] .code-box__details {
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
-    padding-right: 6px;
-    margin-right: -6px;
+    /* (room for the gold edge of the big buttons' cards, which a scrolling panel would cut off) */
+    padding-inline: 6px;
+    margin-inline: -6px;
   }
 
   .story {

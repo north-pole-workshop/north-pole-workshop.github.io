@@ -30,6 +30,10 @@ export function setupHints({ room, wishlist, companion, scrollToSceneX, onReplay
     companion.hush(); // the card has the floor
     const { present } = gift;
     const card = build(present);
+    // straight after her game the card is only there to read: a lone button on it looks like the way
+    // on, and it would take her back into the game she just finished. It's there when she taps the
+    // opened present later.
+    if (fresh) card.querySelector(".hint-card__foot").remove();
     room.append(card);
     place(card, gift.box);
     requestAnimationFrame(() => card.classList.add("is-in"));
@@ -60,7 +64,9 @@ export function setupHints({ room, wishlist, companion, scrollToSceneX, onReplay
         if (event.target.closest(".hint-card__chip")) return;
         finish("tap");
       });
+      const shownAt = performance.now();
       card.querySelector(".hint-card__chip")?.addEventListener("click", () => {
+        if (performance.now() - shownAt < 600) return; // a double tap on the present, not on the button that grew under it
         finish("replay");
         onReplay(gift);
       });
